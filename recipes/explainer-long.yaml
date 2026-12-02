@@ -1,0 +1,12 @@
+name: explainer-long
+description: Video giải thích dài 5–20 phút kiểu YouTube (người dẫn + đồ hoạ nền giấy), dựng theo chương.
+style: paper-explainer
+words: [750, 3000]
+longform: true             # dùng: python3 -m vagent.longform projects/<slug>/video.yaml
+defaults: { format: landscape, captions: true }
+rules: |
+  Bước 1 dàn ý 5–10 chương (mỗi chương 1 câu hỏi). Bước 2 style_bible.md. Bước 3 mỗi chương một file chapters/cNN.yaml
+  (agent con chapter-builder dựng song song). Mỗi chương mở bằng SectionCard câu hỏi. A-roll (type: video, keep_audio) nếu có quay.
+  Mọi số liệu → SOURCES.md (agent fact-checker).
+skeleton:
+  - { id: intro, type: remotion, params: { composition: KineticTitle, props: { kicker: "TODO", words: ["TODO"] } }, narration: "TODO" }

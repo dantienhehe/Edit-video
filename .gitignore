@@ -9,3 +9,5 @@ media_cache/
 *.tmp.mp4
 models/
 templates/remotion/public/brands/
+.cache/
+.studio_env

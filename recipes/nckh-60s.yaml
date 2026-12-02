@@ -1,0 +1,19 @@
+name: nckh-60s
+description: Series Newbie NCKH/KLTN — giải thích 1 kỹ năng viết học thuật trong ~60 giây (UniWrite).
+brand: unigroup/uniwrite
+style: grid-academic
+words: [150, 180]          # tổng số từ lời dẫn
+defaults: { format: landscape, lead: 0.25, tail: 0.5, captions: true }
+rules: |
+  Hook là câu hỏi đúng nỗi đau người học (SectionCard + mascot thinking + badge con số).
+  Một mẹo cốt lõi (MascotSay). Bản đồ tổng quan (SixToThree hoặc IconCards).
+  2–3 cảnh minh hoạ bằng ví dụ thật từ nội dung gốc (AbstractPart/FindingsMap), highlight cụm từ khoá.
+  Checklist trước khi nộp (CheckChain). EndCard contact: auto.
+  Nhận định/ví dụ giả định phải ghi chú "*Ví dụ minh hoạ".
+skeleton:
+  - { id: hook, type: remotion, params: { composition: SectionCard, props: { kicker: "Series Newbie NCKH/KLTN · P__", text: "TODO câu hỏi hook", mascot: thinking, badge: "TODO" } }, narration: "TODO", sfx: [{ file: question, at: 0.7, gain: -4 }] }
+  - { id: tip, type: remotion, params: { composition: MascotSay, props: { text: "TODO mẹo cốt lõi", emphasis: "TODO", mascot: point, side: right } }, narration: "TODO", sfx: [{ file: pop, at: 0.6, gain: -4 }] }
+  - { id: map, type: remotion, params: { composition: IconCards, props: { title: "TODO", items: [{ icon: Lightbulb, label: "TODO" }] } }, narration: "TODO" }
+  - { id: p1, type: remotion, params: { composition: AbstractPart, props: { number: 1, question: "TODO", presenter: point, parts: [{ label: "TODO", sub: "TODO", fill: "#FFEFDA", border: "#FF9101", mark: "#FFD398", text: "TODO", marks: ["TODO"] }] } }, narration: "TODO" }
+  - { id: check, type: remotion, params: { composition: CheckChain, props: { title: "TODO", presenter: cheer, links: [{ a: "TODO", b: "TODO" }] } }, narration: "TODO", sfx: [{ file: success, at: 3.5, gain: -8 }] }
+  - { id: outro, type: remotion, params: { composition: EndCard, props: { headline: "Viết học thuật cùng UniWrite", cta: "Inbox để được mentor 1-1", contact: auto, mascot: thumbs_up } }, narration: "Theo dõi UniWrite để viết học thuật dễ hơn mỗi ngày nhé!", sfx: [{ file: sparkle, at: 0.3, gain: -6 }] }

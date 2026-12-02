@@ -1,0 +1,13 @@
+name: kinetic-short
+description: Video dọc nhịp nhanh, chữ động lớn, số liệu đếm, mascot CTA.
+theme: { bgStyle: grid, decor: true }
+defaults:
+  format: vertical
+  transition: wipe
+  music: { style: upbeat, gain: -22 }
+  caption_style: tiktok
+  lead: 0.15
+  tail: 0.3
+compositions: [KineticTitle, StatReveal, IconCards, MascotSay, StickScene, EndCard]
+sfx: { appear: pop, number: riser, transition: swoosh_fast }
+notes: Hook ≤ 3 giây. Mỗi cảnh 2–6 giây. Nội dung chính ở 60% phía trên khung.

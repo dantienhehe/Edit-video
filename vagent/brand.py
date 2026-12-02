@@ -80,18 +80,44 @@ def detect_sub_brand(data: dict, *texts: str) -> str | None:
     return best
 
 
+def deep_merge(a: dict, b: dict) -> dict:
+    """b wins; dicts merge recursively, everything else is replaced."""
+    out = dict(a)
+    for k, v in (b or {}).items():
+        out[k] = deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def read_brand(key: str) -> dict:
+    """brand.yaml with `extends: <parent>` resolved (a brand family shares the parent's kit)."""
+    data = yaml.safe_load((BRANDS / key / "brand.yaml").read_text(encoding="utf-8"))
+    if data.get("extends"):
+        data = deep_merge(read_brand(data["extends"]), data)
+    return data
+
+
 def load(key: str | None, sub: str | None = None, *texts: str) -> Brand | None:
+    """key may be 'unigroup' or 'unigroup/uniwrite' (brand/sub-brand)."""
     if not key:
         return None
+    if "/" in key:
+        key, sub = key.split("/", 1)
     d = BRANDS / key
-    data = yaml.safe_load((d / "brand.yaml").read_text(encoding="utf-8"))
+    data = read_brand(key)
     sub = sub or detect_sub_brand(data, *texts) or key
+    sb = data.get("sub_brands", {}).get(sub, {})
     theme = dict(data.get("theme", {}))
-    acc = data.get("sub_brands", {}).get(sub, {}).get("accent")
-    if acc:
-        theme["accent"] = acc
-    b = Brand(key, d, data, sub, theme)
-    return b
+    if sb.get("accent"):
+        theme["accent"] = sb["accent"]
+    theme.update(sb.get("theme", {}))
+    return Brand(key, d, data, sub, theme)
+
+
+def brand_voice(b: Brand | None) -> dict:
+    """Default voice of the brand, overridden by the sub-brand's `voice`."""
+    if not b:
+        return {}
+    return deep_merge(b.data.get("voice", {}), b.sub_data.get("voice", {}))
 
 
 def sync_to_remotion(b: Brand, remotion_dir: Path) -> None:

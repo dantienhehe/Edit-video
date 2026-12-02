@@ -77,34 +77,96 @@ def load_env() -> None:
                     os.environ.setdefault(k.strip(), v.strip().strip('"'))
 
 
-def build(spec_path: Path, only: set[str] | None = None) -> Path:
-    load_env()
+STYLES = ROOT / "styles"
+RECIPES = ROOT / "recipes"
+CACHE = ROOT / ".cache"
+
+
+def _hash(*parts) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    for x in parts:
+        h.update(json.dumps(x, sort_keys=True, ensure_ascii=False, default=str).encode())
+    return h.hexdigest()[:16]
+
+
+def _tree_hash(*dirs: Path) -> str:
+    """Hash of template sources, so editing a composition re-renders the scenes that use it."""
+    import hashlib
+    h = hashlib.sha256()
+    for d in dirs:
+        for f in sorted(Path(d).rglob("*")):
+            if f.is_file() and f.suffix in (".tsx", ".ts", ".py") and "node_modules" not in f.parts:
+                h.update(f.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def load_spec(spec_path: Path) -> dict:
+    """project.yaml merged over its recipe and style:  style.defaults < recipe.defaults < project.yaml."""
+    from .brand import deep_merge
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
+    recipe = {}
+    if spec.get("recipe"):
+        recipe = yaml.safe_load((RECIPES / f"{spec['recipe']}.yaml").read_text(encoding="utf-8"))
+    style_name = spec.get("style") or recipe.get("style")
+    style = yaml.safe_load((STYLES / f"{style_name}.yaml").read_text(encoding="utf-8")) if style_name else {}
+    merged = deep_merge(deep_merge(style.get("defaults", {}), recipe.get("defaults", {})), spec)
+    if not merged.get("brand") and recipe.get("brand"):
+        merged["brand"] = recipe["brand"]
+    merged["_style_theme"] = style.get("theme", {})
+    merged["_recipe"] = recipe
+    return merged
+
+
+def check_todo(spec: dict) -> None:
+    left = [sc.get("id", "?") for sc in spec["scenes"] if "TODO" in json.dumps(sc, ensure_ascii=False)]
+    if left:
+        raise SystemExit(f"Còn TODO trong các cảnh: {', '.join(left)} — điền lời dẫn/props trước khi build.")
+
+
+def resolve_theme(brand_theme: dict, *layers: dict) -> dict:
+    """Merge theme layers; values like '$bg_warm' point at the brand theme's roles (styles never carry hex)."""
+    t = dict(brand_theme)
+    for layer in layers:
+        for k, v in (layer or {}).items():
+            t[k] = brand_theme.get(v[1:], v) if isinstance(v, str) and v.startswith("$") else v
+    return t
+
+
+def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jobs: int | None = None) -> Path:
+    import os
+    from concurrent.futures import ThreadPoolExecutor
+
+    load_env()
+    spec = load_spec(spec_path)
+    check_todo(spec)
     base = spec_path.parent
     w, h = FORMATS[spec.get("format", "landscape")]
     work = base / "build"
     work.mkdir(exist_ok=True)
-    voice = spec.get("voice", {})
+    (CACHE / "tts").mkdir(parents=True, exist_ok=True)
     lead, tail = spec.get("lead", 0.35), spec.get("tail", 0.6)
 
     narr_all = " ".join(s.get("narration", "") or "" for s in spec["scenes"])
     b = brandmod.load(spec.get("brand"), spec.get("sub_brand"), spec.get("title", ""), narr_all)
+    voice = {**brandmod.brand_voice(b), **(spec.get("voice") or {})}
     if b:
-        log(f"brand: {b.data['name']} / {b.sub}  logo={b.logo.name if b.logo else '-'}")
+        log(f"brand: {b.data['name']} / {b.sub}  logo={b.logo.name if b.logo else '-'}  style={spec.get('style') or spec['_recipe'].get('style', '-')}")
         brandmod.sync_to_remotion(b, TEMPLATES / "remotion")
         brandmod.install_fonts(b)
         off = b.check_colors(spec_path.read_text(encoding="utf-8"))
         if off:
             log(f"WARNING: colours outside the brand palette in project.yaml: {', '.join(off)}")
+        b.theme = resolve_theme(b.theme, spec["_style_theme"], spec.get("theme", {}))
     pron = {**(b.pronunciations if b else {}), **(spec.get("pronunciations") or {})}
-    if b:
-        b.theme.update(spec.get("theme", {}))
-    transition = spec.get("transition")  # "wipe": brand-stripe wipe between Remotion scenes + auto whoosh
+    transition = spec.get("transition")
+    tpl_hash = {"remotion": _tree_hash(TEMPLATES / "remotion" / "src"), "manim": _tree_hash(TEMPLATES / "manim")}
 
-    scene_files, wavs, cues, sfx = [], [], [], []
+    # ---- phase A (sequential): voice, durations, scene params ----
+    plan, wavs, cues, sfx = [], [], [], []
     t0 = 0.0
-    manifest = []
     cap_mode = spec.get("caption_mode", "auto")
+    n = len(spec["scenes"])
     for i, sc in enumerate(spec["scenes"]):
         sid = sc.get("id", f"s{i+1:02d}")
         typ = sc.get("type", "manim")
@@ -114,55 +176,60 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
                 p[k] = str(resolve(base, p[k]))
         p = brand_scene_params(b, typ, p)
         if typ == "remotion" and transition:
-            n = len(spec["scenes"])
             mode = "wipe" if 0 < i < n - 1 else ("wipe-out" if i == 0 else "wipe-in")
             p["props"]["theme"] = {**p["props"].get("theme", {}), "transition": mode}
         text = (sc.get("narration") or "").strip()
-        raw_wav = work / f"{sid}.voice.wav"
-        seg_wav = work / f"{sid}.seg.wav"
-        vid = work / f"{sid}.mp4"
-        redo = only is None or sid in only
+        raw_wav, seg_wav, vid = work / f"{sid}.voice.wav", work / f"{sid}.seg.wav", work / f"{sid}.mp4"
 
-        # 1) audio + duration
         speech = 0.0
         if text:
-            if redo or not raw_wav.exists():
-                vdir = (base / voice["dir"]) if voice.get("engine") == "files" else None
-                vfile = next((f for f in (vdir.glob(f"{sid}.*") if vdir and vdir.exists() else []) if f.suffix in (".mp3", ".wav", ".m4a", ".ogg")), None)
-                if sc.get("audio"):
-                    eng = synthesize(text, raw_wav, {"engine": "file", "path": str(resolve(base, sc["audio"]))})
-                elif vfile:
-                    eng = synthesize(text, raw_wav, {"engine": "file", "path": str(vfile)})
-                elif voice.get("engine") == "files":
-                    raise SystemExit(f"Thiếu file giọng cho cảnh '{sid}': đặt {voice['dir']}/{sid}.mp3 (xem script_for_voice.txt)")
+            v = {**voice, **sc.get("voice", {})}
+            vdir = (base / v["dir"]) if v.get("engine") == "files" else None
+            vfile = next((f for f in (vdir.glob(f"{sid}.*") if vdir and vdir.exists() else [])
+                          if f.suffix in (".mp3", ".wav", ".m4a", ".ogg")), None)
+            src = sc.get("audio") and resolve(base, sc["audio"]) or vfile
+            key = _hash("tts", text, v, pron, str(src) if src else None,
+                        src.stat().st_mtime if src else None, os.environ.get("VAGENT_TTS"))
+            cached = CACHE / "tts" / f"{key}.wav"
+            if cached.exists() and not force and not (only and sid in only):
+                import shutil
+                shutil.copy(cached, raw_wav)
+            else:
+                if src:
+                    eng = synthesize(text, raw_wav, {"engine": "file", "path": str(src)})
+                elif v.get("engine") == "files":
+                    raise SystemExit(f"Thiếu file giọng cho cảnh '{sid}': đặt {v['dir']}/{sid}.mp3 (xem script_for_voice.txt)")
                 else:
-                    eng = synthesize(text, raw_wav, {**voice, **sc.get("voice", {})}, pronunciations=pron)
+                    eng = synthesize(text, raw_wav, v, pronunciations=pron)
+                import shutil
+                shutil.copy(raw_wav, cached)
                 log(f"{sid}: voice ({eng}) {probe_duration(raw_wav):.2f}s")
             speech = probe_duration(raw_wav)
             dur = frame_align(max(sc.get("min_duration", 0), lead + speech + tail))
             audio.pad_to(raw_wav, seg_wav, lead, dur)
         elif typ == "video" and p.get("keep_audio"):
-            d = sc.get("duration") or (p.get("end", 0) - p.get("start", 0))
-            dur = frame_align(d)
+            dur = frame_align(sc.get("duration") or (p.get("end", 0) - p.get("start", 0)))
             ffmpeg("-ss", str(p.get("start", 0)), "-i", p["path"], "-t", f"{dur:.3f}", "-vn",
                    "-af", "apad", "-ar", "48000", "-ac", "2", str(seg_wav))
         else:
             dur = frame_align(sc.get("duration", 3))
             audio.silence(seg_wav, dur)
 
-        # 2) visuals
         if typ == "remotion":
             p["voice_wav"] = str(seg_wav)
-        if redo or not vid.exists():
-            log(f"{sid}: render {typ}{'/' + str(p.get('composition') or p.get('scene') or '') } {dur:.2f}s")
-            RENDERERS[typ](p, dur, w, h, vid, work)
-        scene_files.append(vid)
+        scene_key = _hash("scene", typ, {k: v for k, v in p.items() if k != "voice_wav"}, dur, w, h,
+                          tpl_hash.get(typ), open(seg_wav, "rb").read() if typ == "remotion" else None)
+        stale = force or (only is not None and sid in only) or not vid.exists() or \
+            (work / f"{sid}.key").read_text() != scene_key if (work / f"{sid}.key").exists() else True
+        plan.append({"sid": sid, "typ": typ, "p": p, "dur": dur, "vid": vid, "key": scene_key, "stale": stale})
         wavs.append(seg_wav)
 
-        # 3) captions: offline ASR alignment -> Whisper -> text-proportional
         if text and spec.get("captions", True):
             got = None
-            if cap_mode in ("auto", "asr") and captions.ASR_DIR.exists():
+            ck = CACHE / "cues" / f"{_hash('cues', text, open(raw_wav, 'rb').read(), lead)}.json"
+            if ck.exists() and not force:
+                got = [(a + t0, b_ + t0, c) for a, b_, c in json.loads(ck.read_text())]
+            if got is None and cap_mode in ("auto", "asr") and captions.ASR_DIR.exists():
                 try:
                     got = captions.aligned_cues(text, raw_wav, t0 + lead, speech)
                 except Exception as e:  # noqa: BLE001
@@ -172,16 +239,38 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
                     got = captions.whisper_cues(raw_wav, offset=t0 + lead, lang=voice.get("lang", "vi"))
                 except Exception:  # noqa: BLE001
                     cap_mode = "text" if cap_mode == "auto" else cap_mode
-            cues += got or captions.proportional_cues(text, t0 + lead, t0 + lead + speech)
+            got = got or captions.proportional_cues(text, t0 + lead, t0 + lead + speech)
+            ck.parent.mkdir(parents=True, exist_ok=True)
+            ck.write_text(json.dumps([(a - t0, b_ - t0, c) for a, b_, c in got], ensure_ascii=False))
+            cues += got
 
-        # 4) sfx cues (name from assets/sfx, or a path)
         for s in sc.get("sfx", []):
             f = resolve(base, s["file"]) if "/" in s["file"] else ROOT / "assets" / "sfx" / f"{s['file']}.mp3"
             sfx.append((t0 + s.get("at", 0), f, s.get("gain", 0)))
-        if transition and i < len(spec["scenes"]) - 1:
-            sfx.append((t0 + dur - 0.45, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx', 'swoosh_fast')}.mp3", spec.get("transition_gain", -6)))
-        manifest.append({"id": sid, "type": typ, "start": round(t0, 3), "duration": dur})
+        if transition and i < n - 1:
+            sfx.append((t0 + dur - 0.45, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx', 'swoosh_fast')}.mp3",
+                        spec.get("transition_gain", -6)))
         t0 += dur
+
+    # ---- phase B (parallel): render only scenes whose inputs changed ----
+    todo = [x for x in plan if x["stale"]]
+    log(f"render {len(todo)}/{len(plan)} scene(s) (cached: {len(plan) - len(todo)})")
+
+    def _render(x):
+        RENDERERS[x["typ"]](x["p"], x["dur"], w, h, x["vid"], work)
+        (work / f"{x['sid']}.key").write_text(x["key"])
+        log(f"{x['sid']}: rendered {x['typ']}/{x['p'].get('composition') or x['p'].get('scene') or ''} {x['dur']:.2f}s")
+
+    with ThreadPoolExecutor(max_workers=jobs or int(os.environ.get("VAGENT_JOBS", "2"))) as ex:
+        for fut in [ex.submit(_render, x) for x in todo]:
+            fut.result()
+
+    scene_files = [x["vid"] for x in plan]
+    manifest = [{"id": x["sid"], "type": x["typ"], "duration": x["dur"]} for x in plan]
+    acc = 0.0
+    for m in manifest:
+        m["start"] = round(acc, 3)
+        acc += m["duration"]
 
     # concat video
     lst = work / "scenes.txt"
@@ -190,15 +279,14 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
     ffmpeg("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(picture))
     log(f"picture: {probe_duration(picture):.2f}s")
 
-    # audio: music bed generated to length (style) or from a file (path)
     narr = audio.concat_wavs(wavs, work / "narration.wav")
     mus = spec.get("music")
     music_file = None
     if mus and mus.get("style"):
         from .music import bed
-        music_file = work / f"music_{mus['style']}.wav"
-        if not music_file.exists() or probe_duration(music_file) < t0:
-            bed(mus["style"], t0 + 3, music_file, seed=mus.get("seed", 7))
+        music_file = CACHE / f"music_{mus['style']}_{mus.get('seed', 7)}_{int(t0 // 30 + 1) * 30}.wav"
+        if not music_file.exists():
+            bed(mus["style"], (int(t0 // 30) + 1) * 30 + 3, music_file, seed=mus.get("seed", 7))
             log(f"music: generated '{mus['style']}' {probe_duration(music_file):.1f}s")
     elif mus and mus.get("path"):
         music_file = resolve(base, mus["path"])
@@ -216,9 +304,8 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
     ass = None
     if cues:
         captions.write_srt(cues, out_dir / f"{name}.srt")
-        cap_colors = b.data.get("captions") if b else None
         ass = captions.write_ass(cues, work / "captions.ass", w, h, spec.get("caption_style", "brand" if b else "clean"),
-                                 font=(b.font if b else "Be Vietnam Pro"), colors=cap_colors)
+                                 font=(b.font if b else "Be Vietnam Pro"), colors=(b.data.get("captions") if b else None))
         if not spec.get("burn_captions", True):
             ass = None
     wm = (b.data.get("watermark", {}) if b else {})
@@ -241,9 +328,11 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("spec")
-    ap.add_argument("--only", help="comma-separated scene ids to re-render")
+    ap.add_argument("--only", help="comma-separated scene ids to force re-render")
+    ap.add_argument("--force", action="store_true", help="ignore all caches")
+    ap.add_argument("--jobs", type=int, help="scenes rendered in parallel (default 2)")
     a = ap.parse_args(argv)
-    build(Path(a.spec).resolve(), set(a.only.split(",")) if a.only else None)
+    build(Path(a.spec).resolve(), set(a.only.split(",")) if a.only else None, a.force, a.jobs)
 
 
 if __name__ == "__main__":

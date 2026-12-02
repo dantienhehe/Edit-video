@@ -1,6 +1,8 @@
 """Text-to-speech with automatic fallback.
 
 Engines (best first, Vietnamese):
+  gemini  - Google Gemini TTS (GEMINI_API_KEY). Natural, style-controllable by prompt (voice.style), voices: Kore, Aoede,
+            Leda, Zephyr (nữ) · Charon, Puck, Orus, Fenrir (nam) … model in voice.gemini_model
   edge    - Microsoft Edge neural voices, free, needs internet. vi-VN-HoaiMyNeural (nữ), vi-VN-NamMinhNeural (nam)
   fpt     - FPT.AI TTS v5 (FPT_API_KEY). Giọng: banmai, thuminh, myan, lannhi (nữ), leminh, giahuy, minhquang (nam)
   eleven  - ElevenLabs multilingual v2 (ELEVENLABS_API_KEY, voice id in voice.name) — có thể clone giọng giảng viên
@@ -51,6 +53,31 @@ def _edge(text: str, out: Path, v: dict) -> None:
     if not mp3.exists() or mp3.stat().st_size == 0:
         raise RuntimeError("edge-tts produced no audio")
     _to_wav(mp3, out)
+
+
+def _gemini(text: str, out: Path, v: dict) -> None:
+    """Gemini TTS via REST generateContent → 24 kHz 16-bit mono PCM."""
+    import base64
+    import requests  # type: ignore
+
+    model = v.get("gemini_model", "gemini-2.5-flash-preview-tts")
+    style = v.get("style", "Đọc bằng tiếng Việt chuẩn giọng miền Bắc, như một giảng viên trẻ thân thiện, rõ ràng, nhịp vừa phải")
+    body = {
+        "contents": [{"parts": [{"text": f"{style}: {text}"}]}],
+        "generationConfig": {"responseModalities": ["AUDIO"],
+                             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Kore")}}}},
+    }
+    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                      headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=180)
+    r.raise_for_status()
+    part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+    pcm = out.with_suffix(".pcm")
+    pcm.write_bytes(base64.b64decode(part["data"]))
+    rate = 24000
+    mt = part.get("mimeType", "")
+    if "rate=" in mt:
+        rate = int(mt.split("rate=")[1].split(";")[0])
+    ffmpeg("-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", str(pcm), "-ar", "48000", "-ac", "2", str(out))
 
 
 def _fpt(text: str, out: Path, v: dict) -> None:
@@ -126,7 +153,7 @@ def _espeak(text: str, out: Path, v: dict) -> None:
     _to_wav(raw, out)
 
 
-ENGINES = {"edge": _edge, "fpt": _fpt, "eleven": _eleven, "openai": _openai, "piper": _piper, "gtts": _gtts, "espeak": _espeak}
+ENGINES = {"gemini": _gemini, "edge": _edge, "fpt": _fpt, "eleven": _eleven, "openai": _openai, "piper": _piper, "gtts": _gtts, "espeak": _espeak}
 FALLBACK_ORDER = ["edge", "piper", "gtts", "espeak"]
 
 

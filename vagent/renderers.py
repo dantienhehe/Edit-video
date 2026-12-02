@@ -42,7 +42,8 @@ def render_manim(p: dict, dur: float, w: int, h: int, out: Path, work: Path) -> 
 
 
 def _chrome() -> str | None:
-    for c in CHROME_CANDIDATES:
+    import glob
+    for c in CHROME_CANDIDATES + sorted(glob.glob("/opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell")):
         if c and Path(c).exists():
             return c
     return None

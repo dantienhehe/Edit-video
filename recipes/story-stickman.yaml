@@ -1,0 +1,10 @@
+name: story-stickman
+description: Kể một tình huống/mẹo bằng nhân vật que (45–90 giây).
+style: stickman
+words: [110, 220]
+defaults: { format: landscape, captions: true }
+rules: |
+  Mỗi cảnh StickScene = 1–3 beat (tư thế + đạo cụ + thoại ngắn). Có xung đột → bước ngoặt → bài học. Kết bằng EndCard.
+skeleton:
+  - { id: s1, type: remotion, params: { composition: StickScene, props: { title: "TODO", beats: [{ pose: think, say: "TODO" }] } }, narration: "TODO" }
+  - { id: outro, type: remotion, params: { composition: EndCard, props: { headline: "TODO", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

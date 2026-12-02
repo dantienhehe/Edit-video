@@ -1,0 +1,11 @@
+name: paper-explainer
+description: Nền giấy ấm, sticker tiêu đề, biểu đồ động, mũi tên vẽ tay, thẻ trích dẫn — kiểu YouTube giải thích kinh tế.
+theme: { bgStyle: paper, bg: $bg_warm, bg_alt: $bg_warm_alt, decor: false }
+defaults:
+  transition: wipe
+  music: { style: curious, gain: -24 }
+  caption_style: brand
+compositions: [SectionCard, MascotSay, Bars, Donut, Lines, TermEquation, QuoteCard, ImageCallout, StatChips, IconCards, EndCard]
+sfx: { appear: pop, chart: riser, number: ding, transition: swoosh_fast }
+notes: |
+  Xen A-roll (người dẫn, type: video) với B-roll (remotion). Mỗi số liệu phải có nguồn trong SOURCES.md.

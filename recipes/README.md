@@ -1,0 +1,12 @@
+# Công thức video (recipes)
+
+Recipe = thương hiệu gợi ý + phong cách + cấu trúc cảnh + độ dài + CTA. Nhân viên chỉ cần nói tên recipe (hoặc để Claude đoán).
+Tạo dự án mới: `python3 -m vagent.new <recipe> "<Tên video>" [--brand unigroup/uniwrite]` → `projects/<slug>/project.yaml` với khung cảnh sẵn,
+Claude chỉ điền lời dẫn + props. Build sẽ từ chối chạy khi còn chữ `TODO`.
+
+| Recipe | Thương hiệu mặc định | Style | Khung | Độ dài |
+|---|---|---|---|---|
+| nckh-60s | unigroup/uniwrite | grid-academic | 16:9 | 45–75 s |
+| acca-tip-30s | unigroup/unitutor | kinetic-short | 9:16 | 20–40 s |
+| explainer-long | (theo nội dung) | paper-explainer | 16:9 | 5–20 phút, chia chương |
+| story-stickman | (theo nội dung) | stickman | 16:9 | 45–90 s |

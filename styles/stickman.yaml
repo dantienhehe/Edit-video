@@ -1,0 +1,11 @@
+name: stickman
+description: Nhân vật que vẽ tay (màu thương hiệu) diễn theo lời dẫn, đạo cụ và bong bóng thoại; nền trắng lưới.
+theme: { bgStyle: grid, decor: false }
+defaults:
+  transition: wipe
+  music: { style: curious, gain: -26 }
+  caption_style: brand
+compositions: [StickScene, SectionCard, IconCards, EndCard]
+sfx: { appear: pop, idea: ding, fail: error, success: success, transition: swoosh_fast }
+notes: |
+  Mỗi câu thoại = 1 beat: tư thế + đạo cụ + (tuỳ chọn) bong bóng. Xem templates/remotion/src/stickman.tsx để biết danh sách tư thế.

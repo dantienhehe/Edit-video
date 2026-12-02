@@ -1,0 +1,13 @@
+name: acca-tip-30s
+description: Mẹo ACCA dọc 20–40 giây cho TikTok/Reels (UniTutor).
+brand: unigroup/unitutor
+style: kinetic-short
+words: [70, 110]
+defaults: { format: vertical, captions: true, voice: { rate: "+8%" } }
+rules: |
+  Giây 0–3: số liệu gây sốc hoặc lỗi phổ biến (StatReveal/KineticTitle). 2–3 ý ngắn (IconCards/MascotSay/StickScene).
+  CTA cụ thể (EndCard). Không hứa hẹn kết quả thi không có căn cứ.
+skeleton:
+  - { id: hook, type: remotion, params: { composition: StatReveal, props: { value: 0, suffix: "%", label: "TODO" } }, narration: "TODO", sfx: [{ file: riser, at: 0, gain: -8 }, { file: pop, at: 1.6 }] }
+  - { id: points, type: remotion, params: { composition: IconCards, props: { title: "TODO", items: [{ icon: Check, label: "TODO" }] } }, narration: "TODO" }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "Học ACCA cùng UniTutor", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

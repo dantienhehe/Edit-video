@@ -1,0 +1,12 @@
+name: grid-academic
+description: Nền trắng lưới phối cảnh theo brand guideline, nhãn màu + câu ví dụ có highlight, mascot giảng bài.
+theme: { bgStyle: grid, decor: true }
+defaults:
+  transition: wipe
+  music: { style: lofi, gain: -26 }
+  caption_style: brand
+compositions: [SectionCard, MascotSay, SixToThree, AbstractPart, FindingsMap, CheckChain, IconCards, StatChips, EndCard]
+sfx: { appear: pop, highlight: page_turn, check: tick, reveal: sparkle, question: question, transition: swoosh_fast }
+notes: |
+  Mỗi cảnh có presenter (mascot) ở góc phải. Highlight cụm từ khoá trong câu ví dụ (marks).
+  Không quá 2 cảnh liền nhau cùng composition.

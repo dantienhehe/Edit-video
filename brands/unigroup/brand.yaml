@@ -26,6 +26,8 @@ theme:
   bg_alt: "#E6EFFF"
   bgStyle: grid          # grid (mặc định, theo guideline) | paper (nền giấy ấm #FFEFDA — đặt trong project.yaml: theme: {bgStyle: paper, bg: "#FFEFDA", bg_alt: "#FFE6EA"})
   grid_line: "#E6EFFF"
+  bg_warm: "#FFEFDA"     # nền giấy ấm cho phong cách paper-explainer
+  bg_warm_alt: "#FFE6EA"
   decor: true            # hạt trang trí màu thương hiệu trôi nhẹ ở mép khung
   paper: "#FFFFFF"       # thẻ / card
   fg: "#B7192F"          # chữ chính
@@ -92,6 +94,15 @@ mascot:                      # cô bé tóc cam mặc hoodie — dùng làm nhâ
 
 people:
   key_visual: people/key_visual.png   # gương mặt đại diện (đã tách nền)
+
+# Giọng đọc mặc định của cả họ thương hiệu (project.yaml / thương hiệu con có thể ghi đè)
+voice:
+  engine: gemini                 # gemini → (lỗi/thiếu key) edge → piper
+  gemini_voice: Kore             # nữ, rõ ràng; thử thêm: Aoede, Leda (nữ) · Charon, Orus (nam)
+  style: "Đọc bằng tiếng Việt chuẩn, giọng nữ trẻ, thân thiện như một mentor, rõ ràng, nhịp vừa phải, nhấn nhẹ vào từ khoá"
+  name: vi-VN-HoaiMyNeural       # dùng khi rơi về edge
+  rate: "+0%"
+  lang: vi
 
 # Phát âm cho giọng đọc AI (phụ đề vẫn giữ chữ gốc)
 pronunciations:
