@@ -3,7 +3,11 @@
 Bộ công cụ để Claude (Claude Code hoặc Claude app có quyền chạy lệnh) dựng video từ đầu đến cuối:
 **kịch bản → giọng đọc AI → hoạt hình (Manim / Remotion) → ảnh/footage → nhạc + SFX → phụ đề → kiểm tra chất lượng → MP4**.
 
-Hỗ trợ: video giải thích kiến thức, video giảng bài, motion graphics, video ngắn dọc, biên tập footage quay sẵn.
+Hỗ trợ: video giải thích kiến thức (kiểu YouTube nền giấy + người dẫn), video giảng bài, motion graphics, video ngắn dọc, biên tập footage quay sẵn.
+
+**Thương hiệu:** brand kit UniGroup (`brands/unigroup`) — chỉ dùng màu thương hiệu, font Montserrat, logo đúng thương hiệu con (UniTutor / UniWrite / UniConnect / UniNetwork), mascot 6 tư thế, watermark tự động.
+**Âm thanh:** giọng Edge neural (online) / Piper neural (offline) / FPT.AI / ElevenLabs; nhạc nền 5 phong cách tự sinh đúng độ dài từ nhạc cụ thật; 19 SFX.
+**Đồ hoạ:** Remotion explainer kit (11 composition), Manim lecture kit (7 scene), icon Lucide, 16 skill mã nguồn mở (MIT) về explainer, chart, whiteboard, motion design.
 
 ## Cài đặt
 ```bash
@@ -18,7 +22,7 @@ python -m vagent.doctor        # kiểm tra
 # Dựng video mẫu (≈40 giây, 16:9)
 python -m vagent.build projects/demo/project.yaml
 # Bản nháp nhanh, không cần mạng
-VAGENT_TTS=espeak VAGENT_MANIM_Q=l python -m vagent.build projects/demo/project.yaml
+VAGENT_TTS=piper VAGENT_MANIM_Q=l python -m vagent.build projects/demo/project.yaml
 # Chỉ dựng lại 1 cảnh
 python -m vagent.build projects/demo/project.yaml --only s03
 # Biên tập footage
@@ -45,7 +49,9 @@ templates/
   manim/lecture_kit.py    # TitleCard, Bullets, Formula, Process, BarChart_, Compare, Quote
   remotion/               # KineticTitle, StatReveal, LowerThird (React)
   projects/*.yaml         # mẫu: bài giảng 16:9, short 9:16, footage quay sẵn
-assets/                   # font Be Vietnam Pro, SFX, nhạc nền (tự tạo, dùng tự do)
+brands/                   # brand kit: màu, font, logo, mascot, phát âm (xem brands/README.md)
+assets/                   # font Be Vietnam Pro, 19 SFX, 5 nhạc nền mẫu (tự tạo, dùng tự do)
+models/                   # (không commit) giọng Piper + ASR tiếng Việt — setup/download_models.sh
 references/resources.md   # thư viện GitHub, kho stock/nhạc/SFX miễn phí, nguyên tắc dựng
 projects/demo/            # dự án mẫu
 ```

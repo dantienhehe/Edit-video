@@ -7,3 +7,5 @@ projects/*/output/
 media_cache/
 .env
 *.tmp.mp4
+models/
+templates/remotion/public/brands/

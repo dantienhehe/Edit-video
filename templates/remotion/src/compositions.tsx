@@ -7,9 +7,10 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { BaseProps, FONT, THEME } from "./theme";
+import { BaseProps, THEME } from "./theme";
 
 const useTheme = (t?: Partial<typeof THEME>) => ({ ...THEME, ...(t || {}) });
+// color strings below use theme keys only (brand-safe)
 
 /** Kinetic typography: words pop in one by one, a highlighted keyword, slow push-in. */
 export type KineticTitleProps = BaseProps & {
@@ -26,7 +27,7 @@ export const KineticTitle: React.FC<KineticTitleProps> = ({ kicker, words, highl
   const push = interpolate(f, [0, durationInFrames], [1, 1.06]);
   const out = interpolate(f, [durationInFrames - 10, durationInFrames], [1, 0], { extrapolateLeft: "clamp" });
   return (
-    <AbsoluteFill style={{ background: c.bg, fontFamily: FONT, justifyContent: "center", alignItems: "center", opacity: out }}>
+    <AbsoluteFill style={{ background: c.bg, fontFamily: c.font, justifyContent: "center", alignItems: "center", opacity: out }}>
       <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 30% 20%, ${c.accent}22, transparent 55%)` }} />
       <div style={{ transform: `scale(${push})`, width: "84%", textAlign: "center" }}>
         {kicker && (
@@ -65,7 +66,7 @@ export const StatReveal: React.FC<StatRevealProps> = ({ value, prefix = "", suff
   const C = 2 * Math.PI * r;
   const tall = height > width; // leave the lower third free for captions on vertical video
   return (
-    <AbsoluteFill style={{ background: c.bg, fontFamily: FONT, justifyContent: "center", alignItems: "center",
+    <AbsoluteFill style={{ background: c.bg, fontFamily: c.font, justifyContent: "center", alignItems: "center",
       paddingBottom: tall ? height * 0.25 : height * 0.06 }}>
       <svg width={r * 2.4} height={r * 2.4} style={{ position: "absolute" }}>
         <circle cx={r * 1.2} cy={r * 1.2} r={r} stroke={`${c.muted}33`} strokeWidth={unit * 0.02} fill="none" />
@@ -97,7 +98,7 @@ export const LowerThird: React.FC<LowerThirdProps> = ({ name, role, transparent,
   const outS = spring({ frame: f - (durationInFrames - 15), fps, config: { damping: 18 } });
   const x = (1 - inS + outS) * -width * 0.5;
   return (
-    <AbsoluteFill style={{ background: transparent ? "transparent" : c.bg, fontFamily: FONT }}>
+    <AbsoluteFill style={{ background: transparent ? "transparent" : c.bg, fontFamily: c.font }}>
       <div style={{ position: "absolute", left: width * 0.06, bottom: height * 0.12, transform: `translateX(${x}px)` }}>
         <div style={{ background: c.accent, height: unit * 0.008, width: unit * 0.12, marginBottom: unit * 0.015 }} />
         <div style={{ background: "rgba(15,23,42,0.85)", padding: `${unit * 0.015}px ${unit * 0.03}px`, borderRadius: 8 }}>

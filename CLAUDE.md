@@ -2,12 +2,18 @@
 
 Repo này biến Claude thành một **agent dựng video**: video giải thích kiến thức, video giảng bài, motion graphics, hoạt hình, và chỉnh sửa footage có sẵn. Ngôn ngữ mặc định: **tiếng Việt**.
 
+## ⚠️ Thương hiệu (bắt buộc)
+- Video cho **UniGroup / UniTutor / UniWrite / UniConnect / UniNetwork** luôn có `brand: unigroup` trong `project.yaml`. Chỉ dùng màu trong `brands/unigroup/brand.yaml` (Fire Brick #B7192F, Neon Pink #F60354, Yellow #FF9101, Blue #316DD3, các tint và trắng). Không tự thêm mã màu khác. Build cảnh báo nếu có.
+- Nhắc đến thương hiệu nào → dùng logo thương hiệu đó (`sub_brand`, hoặc để pipeline tự nhận diện từ tiêu đề/lời dẫn). Logo tự gắn góc phải trên, `EndCard` hiện logo lớn và thông tin liên hệ (`contact: auto`).
+- Font thương hiệu: Montserrat. Mascot (cô bé tóc cam) dùng cho mở đầu, câu hỏi, khen ngợi, CTA: tư thế `thinking`, `point`, `thumbs_up`, `cheer`, `student`, `happy`.
+- Brand kit mới: tạo `brands/<key>/` theo `brands/README.md`.
+
 ## Quy trình chuẩn (luôn theo thứ tự)
 
 1. **Brief** — hỏi tối đa 3 điều nếu thiếu: mục tiêu & người xem, độ dài, tỉ lệ khung hình (16:9 / 9:16 / 1:1 / 4:5), giọng đọc (AI hay file ghi âm), có footage/ảnh/logo sẵn không.
 2. **Kịch bản** — viết lời dẫn theo từng cảnh. Tốc độ đọc tiếng Việt ≈ 2,5–3 từ/giây → 1 phút ≈ 150–170 từ. Mỗi cảnh 1 ý, 5–15 giây.
 3. **Storyboard = `project.yaml`** — mỗi cảnh chọn `type` (bảng dưới). Copy từ `projects/demo/project.yaml` hoặc `templates/projects/*.yaml`.
-4. **Nháp nhanh** — `VAGENT_TTS=espeak VAGENT_MANIM_Q=l python -m vagent.build <project.yaml>` → xem `output/*_contact.jpg` + vài frame (`python -m vagent.qc`). Sửa bố cục trước khi render thật.
+4. **Nháp nhanh** — `VAGENT_TTS=piper VAGENT_MANIM_Q=l python -m vagent.build <project.yaml>` → xem `output/*_contact.jpg` + vài frame (`python -m vagent.qc`). Sửa bố cục trước khi render thật.
 5. **Render thật** — `python -m vagent.build <project.yaml>`. Sửa 1 cảnh: `--only s03` (các cảnh khác dùng lại).
 6. **QC** — đọc dòng `DONE` (độ phân giải, LUFS ≈ -16, black_segments = 0), xem contact sheet, mở 2–3 frame ở khoảnh khắc nhiều chữ nhất. Kiểm tra dấu tiếng Việt, chữ tràn khung, phụ đề che nội dung.
 7. **Giao** — file `output/<tên>.mp4` + `.srt`. Bản dọc cho TikTok: đổi `format: vertical` và render lại (không crop bản ngang).
@@ -18,7 +24,9 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 |---|---|---|
 | Tiêu đề, gạch đầu dòng, công thức, sơ đồ quy trình, biểu đồ cột, so sánh, trích dẫn | Manim lecture kit | `manim` + `scene: TitleCard/Bullets/Formula/Process/BarChart_/Compare/Quote` |
 | Toán/khoa học động phức tạp (đồ thị hàm, hình học, biến đổi) | Viết Manim scene riêng | `manim` + `file: my_scene.py` + `scene: TênClass` |
-| Chữ động kiểu kinetic typography, số liệu đếm, lower-third, motion graphics UI | Remotion | `remotion` + `composition: KineticTitle/StatReveal/LowerThird` |
+| **B-roll kiểu video giải thích nền giấy** (sticker tiêu đề, biểu đồ động, mũi tên vẽ tay, mascot nói, trích dẫn) | Remotion explainer kit | `remotion` + `composition: SectionCard / MascotSay / Bars / Donut / Lines / TermEquation / QuoteCard / IconCards / StatChips / ImageCallout / EndCard` (props mẫu: `templates/remotion/src/Root.tsx`) |
+| Chữ động kiểu kinetic typography, số liệu đếm, lower-third | Remotion | `remotion` + `composition: KineticTitle/StatReveal/LowerThird` |
+| Video giải thích dài kiểu YouTube (người dẫn + đồ hoạ) | skill `paper-explainer` | xen kẽ `video` (A-roll) và `remotion` (B-roll) |
 | Motion graphics mới / phức tạp (React) | Remotion + skill `remotion:*` | thêm composition vào `templates/remotion/src/` |
 | Ảnh minh hoạ có chuyển động Ken Burns | ffmpeg zoompan | `image` + `motion: zoom_in/zoom_out/pan_left/pan_right/none` |
 | Footage có sẵn (quay giảng, screen record) | ffmpeg | `video` + `start`, `end`, `keep_audio: true` |
@@ -37,12 +45,16 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Thời lượng cảnh = độ dài giọng đọc + `lead` 0,35s + `tail` 0,6s, làm tròn theo frame. Visual phải dựng **theo** thời lượng đó (Manim đọc `VAGENT_DURATION`, Remotion nhận `durationInFrames`).
 - Ghi file tạm có đuôi `.tmp.mp4`, đổi tên khi ffmpeg thoát 0.
 - Âm thanh: nhạc nền tự duck dưới giọng (sidechain), tổng −16 LUFS, peak −1,5 dBTP. YouTube/Facebook đều ổn ở mức này.
-- Font: **Be Vietnam Pro** (assets/fonts) cho mọi chữ, kể cả phụ đề. Không dùng font không có dấu tiếng Việt.
-- Phụ đề: tối đa 8 từ/dòng; style `box` cho giảng bài, `tiktok` cho video dọc, `clean` cho phim.
+- Font: theo brand kit (UniGroup = **Montserrat**); không có brand → **Be Vietnam Pro**. Không dùng font không có dấu tiếng Việt.
+- Phụ đề: tối đa 8 từ/dòng, không để 1–2 chữ mồ côi; style `brand` (mặc định khi có brand), `box`, `tiktok` (video dọc), `clean`. Đồ hoạ chừa ~12% đáy khung cho phụ đề.
 - Chỉ dùng tài nguyên có giấy phép rõ ràng (xem `references/resources.md`). Không dùng nhạc/nhân vật có bản quyền.
 
 ## Môi trường
 - Cài đặt trên máy: `bash setup/install.sh` (macOS/Linux) hoặc `setup/install.ps1` (Windows). Kiểm tra: `python -m vagent.doctor`.
-- Giọng đọc: `edge` (miễn phí, cần internet) → tự lùi về `gtts` → `espeak` (offline, chỉ để nháp). OpenAI/ElevenLabs cần API key trong `.env`.
-- Whisper tải model lần đầu (~500 MB cho `small`). Không có mạng → phụ đề canh thời gian theo độ dài chữ.
+- Giọng đọc: `edge` (Edge HoaiMy/NamMinh, miễn phí, cần internet). Không có mạng thì tự lùi về `piper` (giọng neural tiếng Việt chạy offline), rồi `gtts`, rồi `espeak`. Giọng cao cấp: `fpt` (FPT.AI), `eleven` (ElevenLabs, clone được giọng giảng viên), `openai`. Key đặt trong `.env`. Tên thương hiệu được đọc theo `pronunciations` trong brand kit.
+- Phụ đề: ASR tiếng Việt offline (sherpa-onnx) căn thời gian **từng từ** cho lời dẫn gốc. Không có model thì dùng Whisper; không có cả hai thì chia theo độ dài chữ. Tải model bằng `bash setup/download_models.sh`.
+- Nhạc nền: `music: {style: curious|lofi|upbeat|calm|corporate, gain: -24}` tự sinh đúng độ dài video từ nhạc cụ thật (FluidSynth + soundfont GM), được dùng thương mại. Cũng có thể dùng `music: {path: file.mp3}`.
+- SFX (`assets/sfx`): pop, pop_high, ding, sparkle, success, error, tick, click, clap, impact, taiko, orchestra_hit, riser, question, notification, page_turn, whoosh, swoosh_fast, whoosh_low. Tạo lại bằng `python -m vagent.music sfx assets/sfx`.
+- Skill ngoài (MIT) ở `.claude/skills/ext-*`, xem `.claude/skills/EXTERNAL_SKILLS.md`. Khi mâu thuẫn, CLAUDE.md và brand kit được ưu tiên.
+- Xem video tham khảo trên YouTube: môi trường cloud không vào được YouTube, nên dùng Claude in Chrome (tua bằng JS `video.currentTime`, chụp khung hình) hoặc nhờ người dùng tải file lên.
 - Remotion cần Chrome headless: tự tải lần đầu, hoặc đặt `REMOTION_BROWSER=/đường/dẫn/chrome`.

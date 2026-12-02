@@ -2,10 +2,15 @@
 
   python -m vagent.build projects/demo/project.yaml            # full render
   python -m vagent.build projects/demo/project.yaml --only s2  # re-render one scene, reuse the rest
-  VAGENT_TTS=espeak VAGENT_MANIM_Q=l python -m vagent.build ...  # fast offline draft
+  VAGENT_TTS=piper VAGENT_MANIM_Q=l python -m vagent.build ...  # fast offline draft
 
 Pipeline per scene:  narration -> TTS wav -> duration -> visuals rendered to that duration
-Then:  concat scenes (-c copy) -> narration track -> music duck + SFX + loudnorm -> mux -> captions -> QC
+Then:  concat scenes (-c copy) -> narration track -> music (generated or file) duck + SFX + loudnorm -> mux
+       -> brand logo watermark + captions (one encode) -> QC
+
+Brand:  `brand: unigroup` (+ optional `sub_brand: uniwrite`) applies brands/<brand>/brand.yaml:
+        theme colours + font to every Manim/Remotion scene, sub-brand logo, mascot shorthand, caption colours,
+        TTS pronunciations. Only palette colours are allowed; the build warns about any other hex colour.
 """
 from __future__ import annotations
 
@@ -17,8 +22,8 @@ from pathlib import Path
 
 import yaml
 
-from . import audio, captions, qc
-from .common import ACODEC, FORMATS, ROOT, ffmpeg, frame_align, probe_duration
+from . import audio, brand as brandmod, captions, qc
+from .common import ACODEC, FORMATS, ROOT, TEMPLATES, ffmpeg, frame_align, probe_duration
 from .renderers import RENDERERS
 from .tts import synthesize
 
@@ -37,6 +42,29 @@ def resolve(base: Path, p: str | None) -> Path | None:
     return q
 
 
+def brand_scene_params(b, typ: str, p: dict) -> dict:
+    """Inject brand theme / logo / mascot paths into a scene's params."""
+    if not b:
+        return p
+    if typ == "manim":
+        p["theme"] = {**b.theme, **p.get("theme", {})}
+    if typ == "remotion":
+        props = p.setdefault("props", {})
+        props["theme"] = {**b.theme, **props.get("theme", {})}
+        if b.logo and "logo" not in props:
+            props["logo"] = f"brands/{b.key}/{b.logo.relative_to(b.dir).as_posix()}"
+        for k in ("mascot",):
+            v = props.get(k)
+            if v and "/" not in v:  # shorthand: "thinking" -> brands/unigroup/mascot/thinking_question.png
+                props[k] = f"brands/{b.key}/{b.mascot(v).relative_to(b.dir).as_posix()}"
+        if props.get("photo") == "key_visual":
+            props["photo"] = f"brands/{b.key}/{b.data['people']['key_visual']}"
+        for k in ("contact",):
+            if props.get(k) == "auto":
+                props[k] = b.sub_data.get("contact", "")
+    return p
+
+
 def build(spec_path: Path, only: set[str] | None = None) -> Path:
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     base = spec_path.parent
@@ -46,9 +74,21 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
     voice = spec.get("voice", {})
     lead, tail = spec.get("lead", 0.35), spec.get("tail", 0.6)
 
+    narr_all = " ".join(s.get("narration", "") or "" for s in spec["scenes"])
+    b = brandmod.load(spec.get("brand"), spec.get("sub_brand"), spec.get("title", ""), narr_all)
+    if b:
+        log(f"brand: {b.data['name']} / {b.sub}  logo={b.logo.name if b.logo else '-'}")
+        brandmod.sync_to_remotion(b, TEMPLATES / "remotion")
+        brandmod.install_fonts(b)
+        off = b.check_colors(spec_path.read_text(encoding="utf-8"))
+        if off:
+            log(f"WARNING: colours outside the brand palette in project.yaml: {', '.join(off)}")
+    pron = b.pronunciations if b else spec.get("pronunciations")
+
     scene_files, wavs, cues, sfx = [], [], [], []
     t0 = 0.0
     manifest = []
+    cap_mode = spec.get("caption_mode", "auto")
     for i, sc in enumerate(spec["scenes"]):
         sid = sc.get("id", f"s{i+1:02d}")
         typ = sc.get("type", "manim")
@@ -56,6 +96,7 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
         for k in ("path", "file", "project"):
             if k in p:
                 p[k] = str(resolve(base, p[k]))
+        p = brand_scene_params(b, typ, p)
         text = (sc.get("narration") or "").strip()
         raw_wav = work / f"{sid}.voice.wav"
         seg_wav = work / f"{sid}.seg.wav"
@@ -63,13 +104,13 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
         redo = only is None or sid in only
 
         # 1) audio + duration
+        speech = 0.0
         if text:
             if redo or not raw_wav.exists():
                 if sc.get("audio"):
-                    synthesize(text, raw_wav, {"engine": "file", "path": str(resolve(base, sc["audio"]))})
-                    eng = "file"
+                    eng = synthesize(text, raw_wav, {"engine": "file", "path": str(resolve(base, sc["audio"]))})
                 else:
-                    eng = synthesize(text, raw_wav, {**voice, **sc.get("voice", {})})
+                    eng = synthesize(text, raw_wav, {**voice, **sc.get("voice", {})}, pronunciations=pron)
                 log(f"{sid}: voice ({eng}) {probe_duration(raw_wav):.2f}s")
             speech = probe_duration(raw_wav)
             dur = frame_align(max(sc.get("min_duration", 0), lead + speech + tail))
@@ -79,34 +120,33 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
             dur = frame_align(d)
             ffmpeg("-ss", str(p.get("start", 0)), "-i", p["path"], "-t", f"{dur:.3f}", "-vn",
                    "-af", "apad", "-ar", "48000", "-ac", "2", str(seg_wav))
-            speech = 0
         else:
             dur = frame_align(sc.get("duration", 3))
             audio.silence(seg_wav, dur)
-            speech = 0
 
         # 2) visuals
         if redo or not vid.exists():
-            log(f"{sid}: render {typ} {dur:.2f}s")
+            log(f"{sid}: render {typ}{'/' + str(p.get('composition') or p.get('scene') or '') } {dur:.2f}s")
             RENDERERS[typ](p, dur, w, h, vid, work)
         scene_files.append(vid)
         wavs.append(seg_wav)
 
-        # 3) captions
+        # 3) captions: offline ASR alignment -> Whisper -> text-proportional
         if text and spec.get("captions", True):
-            if spec.get("caption_mode", "auto") in ("auto", "whisper"):
+            got = None
+            if cap_mode in ("auto", "asr") and captions.ASR_DIR.exists():
                 try:
-                    cues += captions.whisper_cues(raw_wav, offset=t0 + lead, lang=voice.get("lang", "vi"))
+                    got = captions.aligned_cues(text, raw_wav, t0 + lead, speech)
                 except Exception as e:  # noqa: BLE001
-                    if spec.get("caption_mode") == "whisper":
-                        raise
-                    log(f"{sid}: whisper unavailable ({str(e)[:60]}...), using text-timed captions")
-                    spec["caption_mode"] = "text"
-                    cues += captions.proportional_cues(text, t0 + lead, t0 + lead + speech)
-            else:
-                cues += captions.proportional_cues(text, t0 + lead, t0 + lead + speech)
+                    log(f"{sid}: ASR alignment failed ({str(e)[:60]})")
+            if got is None and cap_mode in ("auto", "whisper"):
+                try:
+                    got = captions.whisper_cues(raw_wav, offset=t0 + lead, lang=voice.get("lang", "vi"))
+                except Exception:  # noqa: BLE001
+                    cap_mode = "text" if cap_mode == "auto" else cap_mode
+            cues += got or captions.proportional_cues(text, t0 + lead, t0 + lead + speech)
 
-        # 4) sfx cues
+        # 4) sfx cues (name from assets/sfx, or a path)
         for s in sc.get("sfx", []):
             f = resolve(base, s["file"]) if "/" in s["file"] else ROOT / "assets" / "sfx" / f"{s['file']}.mp3"
             sfx.append((t0 + s.get("at", 0), f, s.get("gain", 0)))
@@ -120,12 +160,20 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
     ffmpeg("-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(picture))
     log(f"picture: {probe_duration(picture):.2f}s")
 
-    # audio
+    # audio: music bed generated to length (style) or from a file (path)
     narr = audio.concat_wavs(wavs, work / "narration.wav")
     mus = spec.get("music")
-    mix = audio.final_mix(narr, work / "mix.wav",
-                          music=resolve(base, mus["path"]) if mus else None,
-                          music_db=(mus or {}).get("gain", -20), sfx=sfx, lufs=spec.get("lufs", -16))
+    music_file = None
+    if mus and mus.get("style"):
+        from .music import bed
+        music_file = work / f"music_{mus['style']}.wav"
+        if not music_file.exists() or probe_duration(music_file) < t0:
+            bed(mus["style"], t0 + 3, music_file, seed=mus.get("seed", 7))
+            log(f"music: generated '{mus['style']}' {probe_duration(music_file):.1f}s")
+    elif mus and mus.get("path"):
+        music_file = resolve(base, mus["path"])
+    mix = audio.final_mix(narr, work / "mix.wav", music=music_file, music_db=(mus or {}).get("gain", -20),
+                          sfx=sfx, lufs=spec.get("lufs", -16))
 
     out_dir = base / "output"
     out_dir.mkdir(exist_ok=True)
@@ -135,15 +183,22 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
            "-shortest", "-movflags", "+faststart", str(muxed))
 
     final = out_dir / f"{name}.mp4"
+    ass = None
     if cues:
         captions.write_srt(cues, out_dir / f"{name}.srt")
-        ass = captions.write_ass(cues, work / "captions.ass", w, h, spec.get("caption_style", "clean"))
-        if spec.get("burn_captions", True):
-            tmp = out_dir / f"{name}.tmp.mp4"
-            captions.burn(muxed, ass, tmp)
-            tmp.replace(final)
-        else:
-            muxed.replace(final)
+        cap_colors = b.data.get("captions") if b else None
+        ass = captions.write_ass(cues, work / "captions.ass", w, h, spec.get("caption_style", "brand" if b else "clean"),
+                                 font=(b.font if b else "Be Vietnam Pro"), colors=cap_colors)
+        if not spec.get("burn_captions", True):
+            ass = None
+    wm = (b.data.get("watermark", {}) if b else {})
+    logo = b.logo if (b and wm.get("enabled", True) and spec.get("watermark", True)) else None
+    if ass or logo:
+        tmp = out_dir / f"{name}.tmp.mp4"
+        captions.burn(muxed, ass, tmp, fonts_dirs=[b.fonts_dir] if b else None, logo=logo,
+                      logo_pos=wm.get("position", "tr"), logo_ratio=wm.get("width_ratio", 0.09),
+                      logo_opacity=wm.get("opacity", 0.9))
+        tmp.replace(final)
     else:
         muxed.replace(final)
 

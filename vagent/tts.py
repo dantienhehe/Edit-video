@@ -1,27 +1,41 @@
 """Text-to-speech with automatic fallback.
 
-Engines (best first):
-  edge   - Microsoft Edge neural voices, free, needs internet. VN: vi-VN-HoaiMyNeural (nữ), vi-VN-NamMinhNeural (nam)
-  openai - OpenAI TTS (needs OPENAI_API_KEY)
-  eleven - ElevenLabs (needs ELEVENLABS_API_KEY, voice id in voice.name)
-  gtts   - Google Translate TTS, free, needs internet
-  espeak - offline, robotic; only for drafts / testing timing
-  file   - use a recorded voice file you supply (voice.path or scene.audio)
+Engines (best first, Vietnamese):
+  edge    - Microsoft Edge neural voices, free, needs internet. vi-VN-HoaiMyNeural (nữ), vi-VN-NamMinhNeural (nam)
+  fpt     - FPT.AI TTS v5 (FPT_API_KEY). Giọng: banmai, thuminh, myan, lannhi (nữ), leminh, giahuy, minhquang (nam)
+  eleven  - ElevenLabs multilingual v2 (ELEVENLABS_API_KEY, voice id in voice.name) — có thể clone giọng giảng viên
+  openai  - OpenAI TTS (OPENAI_API_KEY)
+  piper   - offline neural Vietnamese (models/piper-vi-vais1000, run setup/download_models.sh) — good drafts & no-internet
+  gtts    - Google Translate TTS, needs internet
+  espeak  - offline robotic, last resort
+  file    - your own recorded voice (scene.audio or voice.path)
+
+Brand names are read with `pronunciations` from the brand kit (e.g. UniTutor -> "Diu ni Tiu tơ") — captions keep the real spelling.
 """
 from __future__ import annotations
 
 import asyncio
 import os
+import re
 import subprocess
+import time
 from pathlib import Path
 
-from .common import ffmpeg, which
+from .common import ROOT, ffmpeg, which
 
 DEFAULT_VOICE = {"engine": "edge", "name": "vi-VN-HoaiMyNeural", "rate": "+0%", "pitch": "+0Hz", "lang": "vi"}
+PIPER_DIR = ROOT / "models" / "piper-vi-vais1000"
 
 
-def _to_wav(src: Path, dst: Path) -> None:
-    ffmpeg("-i", str(src), "-ar", "48000", "-ac", "2", str(dst))
+def apply_pronunciations(text: str, pron: dict | None) -> str:
+    for word, say in (pron or {}).items():
+        text = re.sub(rf"\b{re.escape(word)}\b", say, text, flags=re.IGNORECASE)
+    return text
+
+
+def _to_wav(src: Path, dst: Path, speed: float = 1.0) -> None:
+    af = ["-af", f"atempo={speed}"] if abs(speed - 1) > 0.01 else []
+    ffmpeg("-i", str(src), *af, "-ar", "48000", "-ac", "2", str(dst))
 
 
 def _edge(text: str, out: Path, v: dict) -> None:
@@ -39,22 +53,31 @@ def _edge(text: str, out: Path, v: dict) -> None:
     _to_wav(mp3, out)
 
 
-def _gtts(text: str, out: Path, v: dict) -> None:
-    from gtts import gTTS  # type: ignore
+def _fpt(text: str, out: Path, v: dict) -> None:
+    import requests  # type: ignore
 
+    r = requests.post("https://api.fpt.ai/hmi/tts/v5", data=text.encode("utf-8"), timeout=60,
+                      headers={"api-key": os.environ["FPT_API_KEY"], "voice": v.get("fpt_voice", "banmai"),
+                               "speed": str(v.get("fpt_speed", 0)), "format": "mp3"})
+    r.raise_for_status()
+    url = r.json()["async"]
     mp3 = out.with_suffix(".mp3")
-    gTTS(text, lang=v.get("lang", "vi")).save(str(mp3))
-    _to_wav(mp3, out)
+    for _ in range(40):  # file is produced asynchronously
+        time.sleep(1.5)
+        g = requests.get(url, timeout=60)
+        if g.status_code == 200 and len(g.content) > 1000:
+            mp3.write_bytes(g.content)
+            return _to_wav(mp3, out)
+    raise RuntimeError("FPT.AI audio not ready in time")
 
 
 def _openai(text: str, out: Path, v: dict) -> None:
     from openai import OpenAI  # type: ignore
 
     mp3 = out.with_suffix(".mp3")
-    client = OpenAI()
-    with client.audio.speech.with_streaming_response.create(
-        model=v.get("model", "gpt-4o-mini-tts"), voice=v.get("name", "alloy"), input=text,
-        instructions=v.get("instructions", "Giọng giảng viên thân thiện, rõ ràng, tốc độ vừa phải."),
+    with OpenAI().audio.speech.with_streaming_response.create(
+        model=v.get("model", "gpt-4o-mini-tts"), voice=v.get("openai_voice", "alloy"), input=text,
+        instructions=v.get("instructions", "Giọng giảng viên trẻ, thân thiện, rõ ràng, tốc độ vừa phải."),
     ) as r:
         r.stream_to_file(mp3)
     _to_wav(mp3, out)
@@ -63,16 +86,38 @@ def _openai(text: str, out: Path, v: dict) -> None:
 def _eleven(text: str, out: Path, v: dict) -> None:
     import requests  # type: ignore
 
-    key = os.environ["ELEVENLABS_API_KEY"]
-    r = requests.post(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{v['name']}",
-        headers={"xi-api-key": key}, timeout=120,
-        json={"text": text, "model_id": v.get("model", "eleven_multilingual_v2")},
-    )
+    r = requests.post(f"https://api.elevenlabs.io/v1/text-to-speech/{v['eleven_voice']}",
+                      headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"]}, timeout=120,
+                      json={"text": text, "model_id": v.get("eleven_model", "eleven_multilingual_v2"),
+                            "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.2}})
     r.raise_for_status()
     mp3 = out.with_suffix(".mp3")
     mp3.write_bytes(r.content)
     _to_wav(mp3, out)
+
+
+def _piper(text: str, out: Path, v: dict) -> None:
+    model = next(PIPER_DIR.glob("*.onnx"))
+    raw = out.with_suffix(".piper.wav")
+    # length_scale < 1 = faster. Map edge-style rate "+10%" to piper length scale.
+    rate = int(str(v.get("rate", "+0%")).strip("%+") or 0)
+    ls = max(0.6, 1 - rate / 100)
+    p = subprocess.run(["python3", "-m", "piper", "-m", str(model), "-c", str(model) + ".json", "-f", str(raw),
+                        "--length-scale", f"{ls:.2f}", "--sentence-silence", "0.25"],
+                       input=text, text=True, capture_output=True)
+    if p.returncode != 0 or not raw.exists():
+        raise RuntimeError(p.stderr[-300:])
+    # light polish: de-ess, warmth, gentle compression
+    ffmpeg("-i", str(raw), "-af", "highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=6500:t=q:w=2:g=-3,"
+           "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120", "-ar", "48000", "-ac", "2", str(out))
+
+
+def _gtts(text: str, out: Path, v: dict) -> None:
+    from gtts import gTTS  # type: ignore
+
+    mp3 = out.with_suffix(".mp3")
+    gTTS(text, lang=v.get("lang", "vi")).save(str(mp3))
+    _to_wav(mp3, out, speed=1.15)
 
 
 def _espeak(text: str, out: Path, v: dict) -> None:
@@ -81,26 +126,30 @@ def _espeak(text: str, out: Path, v: dict) -> None:
     _to_wav(raw, out)
 
 
-ENGINES = {"edge": _edge, "openai": _openai, "eleven": _eleven, "gtts": _gtts, "espeak": _espeak}
-FALLBACK_ORDER = ["edge", "gtts", "espeak"]
+ENGINES = {"edge": _edge, "fpt": _fpt, "eleven": _eleven, "openai": _openai, "piper": _piper, "gtts": _gtts, "espeak": _espeak}
+FALLBACK_ORDER = ["edge", "piper", "gtts", "espeak"]
 
 
-def synthesize(text: str, out: Path, voice: dict | None = None) -> str:
+def synthesize(text: str, out: Path, voice: dict | None = None, pronunciations: dict | None = None) -> str:
     """Write 48 kHz stereo WAV to `out`. Returns the engine that succeeded."""
     v = {**DEFAULT_VOICE, **(voice or {})}
     if v["engine"] == "file":
         _to_wav(Path(v["path"]), out)
         return "file"
+    spoken = apply_pronunciations(text, pronunciations)
     order = [v["engine"]] + [e for e in FALLBACK_ORDER if e != v["engine"]]
-    if os.environ.get("VAGENT_TTS"):  # force engine, e.g. VAGENT_TTS=espeak for offline drafts
+    if os.environ.get("VAGENT_TTS"):  # force an engine, e.g. VAGENT_TTS=piper for offline drafts
         order = [os.environ["VAGENT_TTS"]]
     errors = []
     for eng in order:
         if eng == "espeak" and not which("espeak-ng"):
             continue
+        if eng == "piper" and not PIPER_DIR.exists():
+            errors.append("piper: models/piper-vi-vais1000 missing (run setup/download_models.sh)")
+            continue
         try:
-            ENGINES[eng](text, out, v)
+            ENGINES[eng](spoken, out, v)
             return eng
         except Exception as e:  # noqa: BLE001
-            errors.append(f"{eng}: {str(e)[:120]}")
+            errors.append(f"{eng}: {str(e)[:140]}")
     raise RuntimeError("All TTS engines failed:\n" + "\n".join(errors))

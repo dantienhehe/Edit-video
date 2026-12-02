@@ -3,28 +3,47 @@ import { staticFile } from "remotion";
 
 export const FONT = "Be Vietnam Pro";
 
-const weights: [string, string][] = [
-  ["400", "BeVietnamPro-Regular.ttf"],
-  ["500", "BeVietnamPro-Medium.ttf"],
-  ["600", "BeVietnamPro-SemiBold.ttf"],
-  ["700", "BeVietnamPro-Bold.ttf"],
-  ["800", "BeVietnamPro-ExtraBold.ttf"],
+const files: [string, string, string][] = [
+  ["Be Vietnam Pro", "400", "BeVietnamPro-Regular.ttf"],
+  ["Be Vietnam Pro", "500", "BeVietnamPro-Medium.ttf"],
+  ["Be Vietnam Pro", "600", "BeVietnamPro-SemiBold.ttf"],
+  ["Be Vietnam Pro", "700", "BeVietnamPro-Bold.ttf"],
+  ["Be Vietnam Pro", "800", "BeVietnamPro-ExtraBold.ttf"],
+  ["Montserrat", "300", "Montserrat-Light.ttf"],
+  ["Montserrat", "400", "Montserrat-Regular.ttf"],
+  ["Montserrat", "500", "Montserrat-Medium.ttf"],
+  ["Montserrat", "600", "Montserrat-SemiBold.ttf"],
+  ["Montserrat", "700", "Montserrat-Bold.ttf"],
+  ["Montserrat", "800", "Montserrat-ExtraBold.ttf"],
+  ["Montserrat", "900", "Montserrat-Black.ttf"],
 ];
-for (const [weight, file] of weights) {
-  loadFont({ family: FONT, url: staticFile(`fonts/${file}`), weight });
+for (const [family, weight, file] of files) {
+  loadFont({ family, url: staticFile(`fonts/${file}`), weight }).catch(() => undefined);
 }
 
+/** Neutral defaults; the pipeline always passes the brand theme in props.theme. */
 export const THEME = {
   bg: "#0F172A",
+  bg_alt: "#1E293B",
+  paper: "#FFFFFF",
   fg: "#F8FAFC",
   muted: "#94A3B8",
   accent: "#38BDF8",
   accent2: "#F59E0B",
+  accent3: "#22C55E",
+  highlight: "#FDE68A",
+  series: ["#38BDF8", "#F59E0B", "#22C55E", "#EF4444", "#A78BFA", "#F472B6"],
+  font: FONT,
 };
+export type Theme = typeof THEME;
 
 export type BaseProps = {
   durationInFrames: number;
   width: number;
   height: number;
-  theme?: Partial<typeof THEME>;
+  theme?: Partial<Theme>;
+  brand?: string; // folder under public/brands
+  logo?: string; // path relative to public/
 };
+
+export const useThemeOf = (t?: Partial<Theme>): Theme => ({ ...THEME, ...(t || {}) });

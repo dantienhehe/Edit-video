@@ -1,0 +1,109 @@
+# UniGroup brand kit — nguồn: raw/brand_kit.jpg, raw/uniwrite_banner.png
+# QUY TẮC: video của UniGroup và các thương hiệu con CHỈ dùng các mã màu dưới đây (cộng #FFFFFF).
+# Không dùng màu ngoài bảng này cho nền, chữ, biểu đồ, phụ đề, icon.
+
+name: UniGroup
+fonts:
+  family: Montserrat              # brands/unigroup/fonts/*.ttf (Black → Light, có Italic), hỗ trợ đủ dấu tiếng Việt
+  heading_weight: 900             # Black / ExtraBold cho tiêu đề
+  body_weight: 600                # SemiBold cho nội dung
+
+palette:
+  fire_brick: "#B7192F"           # màu chủ đạo — tiêu đề, logo chữ
+  neon_pink:  "#F60354"           # nhấn mạnh, CTA
+  yellow:     "#FF9101"           # highlight, số liệu
+  blue:       "#316DD3"           # thông tin, so sánh, UniNetwork
+  white:      "#FFFFFF"
+  tints:                          # nền nhạt / khối highlight
+    fire_brick: ["#FFB5C0", "#FFE6EA"]
+    neon_pink:  ["#FFBFD4", "#FFE2EB"]
+    yellow:     ["#FFD398", "#FFEFDA"]
+    blue:       ["#B3CFFF", "#E6EFFF"]
+
+# Vai trò màu dùng chung cho mọi template (Manim / Remotion / phụ đề)
+theme:
+  bg: "#FFEFDA"          # nền "giấy" ấm (yellow tint) — kiểu video giải thích
+  bg_alt: "#FFE6EA"
+  paper: "#FFFFFF"       # thẻ / card
+  fg: "#B7192F"          # chữ chính
+  muted: "#316DD3"       # chữ phụ, trục, chú thích
+  accent: "#F60354"
+  accent2: "#FF9101"
+  accent3: "#316DD3"
+  good: "#316DD3"
+  bad: "#F60354"
+  highlight: "#FFD398"   # khối bút dạ quang sau chữ
+  series: ["#B7192F", "#F60354", "#FF9101", "#316DD3", "#FFB5C0", "#B3CFFF"]
+  font: "Montserrat"
+
+captions:
+  font: Montserrat
+  primary: "#FFFFFF"
+  outline: "#B7192F"
+  box: "#B7192F"
+  highlight: "#FF9101"
+
+# Thương hiệu con: khi kịch bản/brief nhắc đến thương hiệu nào → dùng logo + màu nhấn của thương hiệu đó.
+sub_brands:
+  unigroup:
+    display: UniGroup
+    logo: logos/unigroup.png
+    accent: "#B7192F"
+    aliases: [UniGroup, Uni Group, UNIGROUP]
+  unitutor:
+    display: UniTutor
+    logo: logos/unitutor.png
+    accent: "#F60354"
+    aliases: [UniTutor, Uni Tutor, UNITUTOR, Uni ACCA, ACCA UniTutor]
+    about: "Luyện thi chứng chỉ quốc tế (ACCA, CFA...), lớp nhỏ"
+    contact: "Hotline: (+84) 389 451 921 · info@unitutor.vn"
+  uniwrite:
+    display: UniWrite
+    logo: logos/uniwrite.png
+    accent: "#B7192F"
+    aliases: [UniWrite, UNIWRITE, Uni Write]
+    about: "Đào tạo và hướng dẫn viết học thuật: NCKH sinh viên, khoá luận, luận văn thạc sĩ, công bố nghiên cứu"
+    stats: [">90% KLTN trên 8 & đạt giải NCKH cấp trường", "40+ mentors", "4.7/5 đánh giá", ">350 đề tài", ">500 mentees", ">20 trường ĐH"]
+    contact: "Hotline: (+84) 389 451 921 · info@unitutor.vn"
+  uniconnect:
+    display: UniConnect
+    logo: logos/uniconnect.png
+    accent: "#FF9101"
+    aliases: [UniConnect, Uni Connect]
+  uninetwork:
+    display: UniNetwork
+    logo: logos/uninetwork.png
+    accent: "#316DD3"
+    aliases: [UniNetwork, Uni Network]
+
+mascot:                      # cô bé tóc cam mặc hoodie — dùng làm nhân vật dẫn dắt / phản ứng
+  dir: mascot
+  poses:
+    cheer: cheer_certificate.png      # "XUẤT SẮC!", ăn mừng, kết quả tốt
+    point: point.png                  # chỉ vào nội dung, giới thiệu ý
+    thumbs_up: thumbs_up_both.png     # đồng ý, khen, CTA
+    student: thumbs_up_backpack.png   # học viên, đi học
+    happy: backpack_happy.png         # chào, mở đầu (cắt nửa người)
+    thinking: thinking_question.png   # câu hỏi, thắc mắc, "vì sao?" (cắt nửa người)
+  note: "Áo mascot in logo UniTutor. Khi video thuộc UniWrite/khác, ưu tiên tư thế không thấy rõ logo hoặc ghi chú để thiết kế bản áo riêng."
+
+people:
+  key_visual: people/key_visual.png   # gương mặt đại diện (đã tách nền)
+
+# Phát âm cho giọng đọc AI (phụ đề vẫn giữ chữ gốc)
+pronunciations:
+  UniGroup: "Diu ni grúp"
+  UniTutor: "Diu ni tiu tơ"
+  UniWrite: "Diu ni rai"
+  UniConnect: "Diu ni cờ néc"
+  UniNetwork: "Diu ni nét guốc"
+  ACCA: "A C C A"
+  CFA: "C F A"
+  NCKH: "nghiên cứu khoa học"
+  KLTN: "khoá luận tốt nghiệp"
+
+watermark:
+  enabled: true
+  position: tr          # tr | tl | br | bl
+  width_ratio: 0.09     # chiều rộng logo / chiều rộng khung
+  opacity: 0.9

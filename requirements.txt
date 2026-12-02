@@ -22,3 +22,7 @@ srt
 # openai
 # requests
 rich
+piper-tts
+sherpa-onnx
+midiutil
+rembg[cpu]
