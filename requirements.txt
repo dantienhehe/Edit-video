@@ -1,0 +1,24 @@
+# Core
+pyyaml
+numpy
+pillow
+opencv-python-headless
+# Animation / video
+manim>=0.19
+moviepy>=2.0
+scenedetect[opencv]
+auto-editor
+yt-dlp
+# Audio, voice, captions
+pydub
+soundfile
+librosa
+edge-tts
+gTTS
+faster-whisper
+pysubs2
+srt
+# Optional paid voices (uncomment + set key in .env)
+# openai
+# requests
+rich

@@ -1,0 +1,39 @@
+# TEMPLATE: Video giảng bài / giải thích kiến thức (YouTube, LMS) — 16:9
+# Copy sang projects/<tên>/project.yaml rồi sửa. Cấu trúc gợi ý: Hook → Mục tiêu → 3-5 ý chính → Ví dụ → Tóm tắt → CTA
+title: "Tên bài giảng"
+format: landscape
+output: bai_giang
+voice: { engine: edge, name: vi-VN-NamMinhNeural, rate: "+0%", lang: vi }
+music: { path: assets/music/calm_pad_loop.mp3, gain: -24 }
+captions: true
+caption_style: box
+scenes:
+  - id: hook
+    type: remotion
+    params: { composition: KineticTitle, props: { kicker: "Bài 1", words: ["Câu", "hỏi", "mở", "đầu?"], highlight: [3] } }
+    narration: "Một câu hỏi gây tò mò, liên quan trực tiếp đến người học."
+    sfx: [{ file: whoosh, at: 0.1, gain: -4 }]
+  - id: goals
+    type: manim
+    params: { scene: Bullets, title: "Sau bài này bạn sẽ", items: ["Hiểu khái niệm A", "Áp dụng công thức B", "Tránh lỗi C"] }
+    narration: "Sau bài này, bạn sẽ hiểu khái niệm A, áp dụng được công thức B và tránh được lỗi C."
+  - id: concept
+    type: manim
+    params: { scene: Process, title: "Quy trình", steps: ["Bước 1", "Bước 2", "Bước 3"] }
+    narration: "Quy trình gồm ba bước..."
+  - id: formula
+    type: manim
+    params: { scene: Formula, title: "Công thức", latex: "y = ax + b", note: "a: hệ số góc · b: tung độ gốc" }
+    narration: "Công thức tổng quát là..."
+  - id: data
+    type: manim
+    params: { scene: BarChart_, title: "Số liệu", labels: ["2023", "2024", "2025"], values: [40, 65, 90], unit: "%" }
+    narration: "Số liệu cho thấy..."
+  - id: compare
+    type: manim
+    params: { scene: Compare, title: "Sai và đúng", left: { title: "Sai", items: ["Lỗi thường gặp"] }, right: { title: "Đúng", items: ["Cách làm chuẩn"] } }
+    narration: "Một lỗi thường gặp là..., cách làm đúng là..."
+  - id: recap
+    type: manim
+    params: { scene: TitleCard, kicker: "Tóm tắt", title: "Thông điệp chính", subtitle: "Một câu để nhớ" }
+    narration: "Tóm lại..."

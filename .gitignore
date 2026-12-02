@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+projects/*/build/
+projects/*/output/
+media_cache/
+.env
+*.tmp.mp4

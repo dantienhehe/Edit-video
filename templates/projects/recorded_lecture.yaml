@@ -1,0 +1,19 @@
+# TEMPLATE: Ghép bài giảng đã quay (giữ tiếng gốc) với intro/outro động.
+# Trước khi ghép, nên xử lý footage:  python -m vagent.footage clean-audio  →  cut-silence
+title: "Bài giảng quay sẵn"
+format: landscape
+output: bai_giang_quay
+captions: false            # footage giữ tiếng gốc → dùng: python -m vagent.footage transcribe + burn-subs
+scenes:
+  - id: intro
+    type: remotion
+    params: { composition: KineticTitle, props: { kicker: "Chương 2", words: ["Tên", "bài", "học"] } }
+    duration: 4
+    sfx: [{ file: whoosh, at: 0.1 }]
+  - id: main
+    type: video
+    params: { path: media/lecture_clean.mp4, start: 0, end: 600, keep_audio: true, fit: contain }
+  - id: outro
+    type: manim
+    params: { scene: TitleCard, kicker: "Hẹn gặp lại", title: "Bài tiếp theo: ...", subtitle: "Đăng ký kênh để không bỏ lỡ" }
+    duration: 5

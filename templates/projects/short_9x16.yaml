@@ -1,0 +1,24 @@
+# TEMPLATE: Video ngắn dọc (TikTok / Reels / Shorts) 30-60s — hook 3 giây đầu, phụ đề to giữa màn hình
+title: "Short"
+format: vertical
+output: short
+voice: { engine: edge, name: vi-VN-HoaiMyNeural, rate: "+12%", lang: vi }
+music: { path: assets/music/calm_pad_loop.mp3, gain: -20 }
+captions: true
+caption_style: tiktok
+lead: 0.15
+tail: 0.3
+scenes:
+  - id: hook
+    type: remotion
+    params: { composition: StatReveal, props: { value: 87, suffix: "%", label: "người học mắc lỗi này" } }
+    narration: "Tám mươi bảy phần trăm người học mắc đúng lỗi này."
+    sfx: [{ file: riser, at: 0, gain: -6 }, { file: pop, at: 1.6 }]
+  - id: point
+    type: manim
+    params: { scene: Bullets, title: "Cách sửa", items: ["Ý một", "Ý hai", "Ý ba"] }
+    narration: "Cách sửa rất đơn giản..."
+  - id: cta
+    type: remotion
+    params: { composition: KineticTitle, props: { words: ["Lưu", "lại", "&", "follow"], highlight: [3] } }
+    narration: "Lưu video lại và theo dõi để xem phần tiếp theo."

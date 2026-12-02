@@ -1,0 +1,60 @@
+# Demo: video giải thích kiến thức ~45s, 16:9, kết hợp Manim + Remotion + ảnh.
+title: "Giá trị thời gian của tiền"
+format: landscape            # landscape | vertical | square | portrait
+output: demo_gia_tri_thoi_gian
+voice:
+  engine: edge               # edge | openai | eleven | gtts | espeak | file
+  name: vi-VN-HoaiMyNeural   # nam: vi-VN-NamMinhNeural
+  rate: "+5%"
+  lang: vi
+music:
+  path: assets/music/calm_pad_loop.mp3
+  gain: -22
+captions: true
+caption_style: box           # clean | box | tiktok
+caption_mode: auto           # auto (Whisper nếu có) | whisper | text
+
+scenes:
+  - id: s01
+    type: remotion
+    params:
+      composition: KineticTitle
+      props: { kicker: "Tài chính cơ bản", words: ["Giá", "trị", "thời", "gian", "của", "tiền"], highlight: [2, 3] }
+    narration: "Vì sao một triệu đồng hôm nay lại có giá trị hơn một triệu đồng của năm sau?"
+    sfx: [{ file: whoosh, at: 0.1, gain: -4 }]
+
+  - id: s02
+    type: manim
+    params:
+      scene: Bullets
+      title: "Ba lý do chính"
+      items: ["Tiền có thể đầu tư để sinh lời", "Lạm phát làm giảm sức mua", "Tương lai luôn có rủi ro"]
+    narration: "Có ba lý do. Thứ nhất, tiền có thể đầu tư để sinh lời. Thứ hai, lạm phát làm giảm sức mua. Thứ ba, tương lai luôn có rủi ro."
+
+  - id: s03
+    type: manim
+    params:
+      scene: Formula
+      title: "Công thức giá trị tương lai"
+      latex: "FV = PV \\times (1 + r)^n"
+      note: "PV: hiện tại · r: lãi suất · n: số kỳ"
+    narration: "Giá trị tương lai bằng giá trị hiện tại nhân với một cộng lãi suất, mũ số kỳ."
+    sfx: [{ file: ding, at: 1.8, gain: -6 }]
+
+  - id: s04
+    type: image
+    params: { path: media/growth.png, motion: zoom_in }
+    narration: "Nhờ lãi kép, khoản tiền tăng nhanh dần theo thời gian."
+
+  - id: s05
+    type: remotion
+    params:
+      composition: StatReveal
+      props: { value: 1.95, decimals: 2, suffix: " lần", label: "số tiền sau 7 năm với lãi suất 10% mỗi năm" }
+    narration: "Với lãi suất mười phần trăm, sau bảy năm số tiền gần như tăng gấp đôi."
+    sfx: [{ file: pop, at: 1.6, gain: -4 }]
+
+  - id: s06
+    type: manim
+    params: { scene: TitleCard, kicker: "Ghi nhớ", title: "Tiền hôm nay > Tiền ngày mai", subtitle: "Hãy bắt đầu đầu tư sớm" }
+    narration: "Vì vậy, hãy nhớ: tiền hôm nay đáng giá hơn tiền ngày mai."
