@@ -34,8 +34,12 @@ export const THEME = {
   highlight: "#FDE68A",
   series: ["#38BDF8", "#F59E0B", "#22C55E", "#EF4444", "#A78BFA", "#F472B6"],
   font: FONT,
+  bgStyle: "paper",
+  grid_line: "#E2E8F0",
+  decor: false,
+  transition: "none",
 };
-export type Theme = typeof THEME;
+export type Theme = Omit<typeof THEME, "bgStyle" | "transition"> & { bgStyle: string; transition: string };
 
 export type BaseProps = {
   durationInFrames: number;
@@ -44,6 +48,8 @@ export type BaseProps = {
   theme?: Partial<Theme>;
   brand?: string; // folder under public/brands
   logo?: string; // path relative to public/
+  voiceEnv?: number[]; // narration loudness per frame (pipeline)
+  presenter?: string; // mascot image that "talks"
 };
 
-export const useThemeOf = (t?: Partial<Theme>): Theme => ({ ...THEME, ...(t || {}) });
+export const useThemeOf = (t?: Partial<Theme>): Theme => ({ ...THEME, ...(t || {}) } as Theme);

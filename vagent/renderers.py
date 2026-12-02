@@ -53,6 +53,8 @@ def render_remotion(p: dict, dur: float, w: int, h: int, out: Path, work: Path) 
     if not (proj / "node_modules").exists():
         run(["npm", "install", "--silent"], cwd=proj)
     props = {**p.get("props", {}), "durationInFrames": round(dur * FPS), "width": w, "height": h}
+    if p.get("voice_wav") and (props.get("presenter") or props.get("mascot")):
+        props["voiceEnv"] = voice_envelope(Path(p["voice_wav"]), round(dur * FPS))
     pf = work / f"{out.stem}.props.json"
     pf.write_text(json.dumps(props, ensure_ascii=False))
     raw = work / f"{out.stem}.remotion.mp4"
@@ -62,6 +64,22 @@ def render_remotion(p: dict, dur: float, w: int, h: int, out: Path, work: Path) 
         cmd.append(f"--browser-executable={c}")
     run(cmd, cwd=proj)
     return normalize_video(raw, out, w, h, dur)
+
+
+def voice_envelope(wav: Path, frames: int) -> list[float]:
+    """Narration loudness per video frame (0..1), used to make the mascot 'talk'."""
+    import numpy as np
+    import soundfile as sf
+
+    a, sr = sf.read(str(wav), dtype="float32")
+    if a.ndim > 1:
+        a = a.mean(axis=1)
+    hop = sr / FPS
+    env = np.array([np.sqrt(np.mean(a[int(i * hop):int((i + 1) * hop)] ** 2) + 1e-12) for i in range(frames)])
+    if env.max() > 0:
+        env = env / np.percentile(env[env > 0], 95)
+    env = np.clip(env, 0, 1)
+    return [round(float(x), 3) for x in env]
 
 
 def render_image(p: dict, dur: float, w: int, h: int, out: Path, work: Path) -> Path:

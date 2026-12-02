@@ -19,29 +19,106 @@ export const useExit = () => {
   return interpolate(f, [durationInFrames - 8, durationInFrames], [1, 0], clamp);
 };
 
-export const Paper: React.FC<{ c: Theme; children?: React.ReactNode; grid?: boolean }> = ({ c, children, grid }) => {
-  const { width, height } = useVideoConfig();
+/** Seeded pseudo-random (deterministic per frame render). */
+const rnd = (seed: number) => { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); };
+
+/** Background. theme.bgStyle: "paper" (warm grain) | "grid" (white + perspective grid like the UniGroup guideline).
+ *  theme.decor: floating brand-colour shapes near the edges. theme.transition === "wipe": brand-colour stripe wipe in/out. */
+export const Paper: React.FC<{ c: Theme; children?: React.ReactNode; grid?: boolean; decor?: boolean }> = ({ c, children, grid, decor }) => {
+  const { width, height, durationInFrames: D } = useVideoConfig();
+  const f = useCurrentFrame();
+  const style = (c as any).bgStyle || "paper";
+  const line = (c as any).grid_line || c.bg_alt;
+  const showDecor = decor ?? (c as any).decor ?? false;
+  const vpx = width / 2, vpy = -height * 0.55; // vanishing point above the frame
   return (
     <AbsoluteFill style={{ background: c.bg, fontFamily: c.font, overflow: "hidden" }}>
-      {/* paper grain */}
-      <svg width={width} height={height} style={{ position: "absolute", opacity: 0.18, mixBlendMode: "multiply" }}>
+      {style === "paper" && <svg width={width} height={height} style={{ position: "absolute", opacity: 0.18, mixBlendMode: "multiply" }}>
         <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3" />
           <feColorMatrix type="saturate" values="0" /></filter>
-        <rect width="100%" height="100%" filter="url(#grain)" />
-      </svg>
-      {grid && (
+        <rect width="100%" height="100%" filter="url(#grain)" /></svg>}
+      {style === "grid" && <svg width={width} height={height} style={{ position: "absolute" }}>
+        {Array.from({ length: 26 }, (_, i) => { const x = -width * 0.6 + (i / 25) * width * 2.2;
+          return <line key={"v" + i} x1={vpx + (x - vpx) * 0.08} y1={0} x2={x} y2={height} stroke={line} strokeWidth={2} />; })}
+        {Array.from({ length: 14 }, (_, i) => { const y = height * Math.pow(i / 13, 1.35);
+          return <line key={"h" + i} x1={0} y1={y} x2={width} y2={y} stroke={line} strokeWidth={2} />; })}
+      </svg>}
+      {grid && style === "paper" && (
         <svg width={width} height={height} style={{ position: "absolute", opacity: 0.25 }}>
           <defs><pattern id="g" width={width / 32} height={width / 32} patternUnits="userSpaceOnUse">
             <path d={`M ${width / 32} 0 L 0 0 0 ${width / 32}`} fill="none" stroke={c.bg_alt} strokeWidth={2} /></pattern></defs>
           <rect width="100%" height="100%" fill="url(#g)" />
         </svg>
       )}
-      {/* soft vignette */}
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse at center, transparent 55%, ${c.bg_alt}AA 100%)` }} />
+      {style === "paper" && <AbsoluteFill style={{ background: `radial-gradient(ellipse at center, transparent 55%, ${c.bg_alt}AA 100%)` }} />}
+      {showDecor && <Decor c={c} />}
       {children}
+      {String((c as any).transition).startsWith("wipe") && <Wipe c={c} f={f} D={D} mode={(c as any).transition} />}
     </AbsoluteFill>
   );
 };
+
+/** Floating shapes near the frame edges: rings, dots, plus signs, sparkles — all palette colours. */
+export const Decor: React.FC<{ c: Theme; n?: number }> = ({ c, n = 14 }) => {
+  const f = useCurrentFrame();
+  const { width, height } = useVideoConfig();
+  const u = Math.min(width, height);
+  return <svg width={width} height={height} style={{ position: "absolute", left: 0, top: 0 }}>
+    {Array.from({ length: n }, (_, i) => {
+      // only the side bands (headers live at the top, captions at the bottom)
+      const right = i % 2 === 0; const t = rnd(i + 1);
+      const x = right ? width * (0.955 + rnd(i + 7) * 0.03) : width * (0.008 + rnd(i + 9) * 0.022);
+      const y0 = height * (0.2 + t * 0.6);
+      const y = y0 + Math.sin((f + i * 20) / 30) * u * 0.008; const rot = (f * (i % 2 ? 0.6 : -0.6) + i * 30);
+      const col = c.series[i % c.series.length]; const s = u * (0.012 + rnd(i + 11) * 0.018);
+      const pop = interpolate(f, [i * 2, i * 2 + 10], [0, 1], clamp);
+      const kind = i % 4;
+      return <g key={i} transform={`translate(${x} ${y}) rotate(${rot}) scale(${pop})`} opacity={0.75}>
+        {kind === 0 && <circle r={s} fill="none" stroke={col} strokeWidth={s * 0.35} />}
+        {kind === 1 && <circle r={s * 0.45} fill={col} />}
+        {kind === 2 && <path d={`M ${-s} 0 H ${s} M 0 ${-s} V ${s}`} stroke={col} strokeWidth={s * 0.35} strokeLinecap="round" />}
+        {kind === 3 && <path d={`M 0 ${-s * 1.3} Q 0 0 ${s * 1.3} 0 Q 0 0 0 ${s * 1.3} Q 0 0 ${-s * 1.3} 0 Q 0 0 0 ${-s * 1.3} Z`} fill={col} />}
+      </g>;
+    })}
+  </svg>;
+};
+
+/** Diagonal brand stripes: cover at the end of a scene, uncover at the start of the next → seamless cut. */
+export const Wipe: React.FC<{ c: Theme; f: number; D: number; mode?: string }> = ({ c, f, D, mode = "wipe" }) => {
+  const { width, height } = useVideoConfig();
+  const N = 9; const cols = [c.fg, c.accent, c.accent2];
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+  const items = cols.map((col, i) => {
+    const lag = i * 2;
+    const inP = interpolate(f, [lag, N + lag], [0, 1], clamp);           // reveal: stripes leave to the right
+    const outP = interpolate(f, [D - N - 6 + lag, D - 6 + lag], [0, 1], clamp); // cover: stripes enter from the left
+    let x: number;
+    if (f < D / 2) x = ease(inP) * width * 1.6;
+    else x = -width * 1.6 + ease(outP) * width * 1.6;
+    if (f < D / 2 && (inP >= 1 || mode === "wipe-out")) return null;
+    if (f >= D / 2 && mode === "wipe-in") return null;
+    if (f >= D / 2 && outP <= 0) return null;
+    return <div key={i} style={{ position: "absolute", top: -height * 0.5, left: -width * 0.3 + x, width: width * 1.6, height: height * 2,
+      background: col, transform: "skewX(-18deg)", zIndex: 50 + (f < D / 2 ? 3 - i : i) }} />;
+  });
+  return <>{items}</>;
+};
+
+/** Mascot presenter: bounces/squashes with the narration loudness (props.voiceEnv: one value 0..1 per frame). */
+export const Presenter: React.FC<{ src: string; env?: number[]; height: number; side?: "left" | "right"; style?: React.CSSProperties; delay?: number }> =
+  ({ src, env, height, side = "right", style, delay = 4 }) => {
+    const f = useCurrentFrame();
+    const s = usePop(delay, 12);
+    const e = env && env.length ? (env[Math.min(f, env.length - 1)] || 0) : 0;
+    const prev = env && env.length ? (env[Math.max(0, Math.min(f - 3, env.length - 1))] || 0) : 0;
+    const talk = (e + prev) / 2;
+    const idle = Math.sin(f / 10) * 0.006;
+    return <div style={{ position: "absolute", bottom: 0, [side]: 0, transformOrigin: "bottom center", zIndex: 20,
+      transform: `translateY(${(1 - s) * height * 0.7 - talk * height * 0.02}px) scale(${1 + idle}, ${1 + idle + talk * 0.025}) rotate(${Math.sin(f / 7) * talk * 2.5}deg)`,
+      ...style } as React.CSSProperties}>
+      <Img src={staticFile(src)} style={{ height, display: "block" }} />
+    </div>;
+  };
 
 /** Bold headline on a block with a hard offset shadow — the "sticker" title. */
 export const Sticker: React.FC<{ text: string; c: Theme; size: number; delay?: number; variant?: "solid" | "marker"; tilt?: number }> =

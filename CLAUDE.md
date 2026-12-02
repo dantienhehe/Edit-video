@@ -6,6 +6,10 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 - Video cho **UniGroup / UniTutor / UniWrite / UniConnect / UniNetwork** luôn có `brand: unigroup` trong `project.yaml`. Chỉ dùng màu trong `brands/unigroup/brand.yaml` (Fire Brick #B7192F, Neon Pink #F60354, Yellow #FF9101, Blue #316DD3, các tint và trắng). Không tự thêm mã màu khác. Build cảnh báo nếu có.
 - Nhắc đến thương hiệu nào → dùng logo thương hiệu đó (`sub_brand`, hoặc để pipeline tự nhận diện từ tiêu đề/lời dẫn). Logo tự gắn góc phải trên, `EndCard` hiện logo lớn và thông tin liên hệ (`contact: auto`).
 - Font thương hiệu: Montserrat. Mascot (cô bé tóc cam) dùng cho mở đầu, câu hỏi, khen ngợi, CTA: tư thế `thinking`, `point`, `thumbs_up`, `cheer`, `student`, `happy`.
+- Nền mặc định theo brand guideline: **trắng + lưới phối cảnh** (`bgStyle: grid`), hạt trang trí màu thương hiệu ở hai mép (`decor`). Nền giấy ấm: `theme: {bgStyle: paper, bg: "#FFEFDA"}` trong project.yaml.
+- Mascot "giảng bài": thêm `presenter: <tư thế>` (hoặc `mascot:`) vào props, pipeline truyền độ lớn giọng từng frame (`voiceEnv`) để mascot nhún/nói theo lời dẫn.
+- Chuyển cảnh: `transition: wipe` ở đầu project.yaml → dải màu thương hiệu quét qua giữa các cảnh Remotion + tiếng `swoosh_fast` tự động.
+- Lưu ý: áo mascot in logo UniTutor — với video UniWrite/khác, nhắc người dùng nếu cần mascot áo riêng.
 - Brand kit mới: tạo `brands/<key>/` theo `brands/README.md`.
 
 ## Quy trình chuẩn (luôn theo thứ tự)
@@ -25,6 +29,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 | Tiêu đề, gạch đầu dòng, công thức, sơ đồ quy trình, biểu đồ cột, so sánh, trích dẫn | Manim lecture kit | `manim` + `scene: TitleCard/Bullets/Formula/Process/BarChart_/Compare/Quote` |
 | Toán/khoa học động phức tạp (đồ thị hàm, hình học, biến đổi) | Viết Manim scene riêng | `manim` + `file: my_scene.py` + `scene: TênClass` |
 | **B-roll kiểu video giải thích nền giấy** (sticker tiêu đề, biểu đồ động, mũi tên vẽ tay, mascot nói, trích dẫn) | Remotion explainer kit | `remotion` + `composition: SectionCard / MascotSay / Bars / Donut / Lines / TermEquation / QuoteCard / IconCards / StatChips / ImageCallout / EndCard` (props mẫu: `templates/remotion/src/Root.tsx`) |
+| **Giải thích học thuật / cấu trúc văn bản** (6 phần → 3 câu hỏi, nhãn + câu ví dụ có highlight, phát hiện → hàm ý, checklist) | Remotion academic kit | `remotion` + `composition: SixToThree / AbstractPart / FindingsMap / CheckChain` (mẫu: `projects/abstract-uniwrite/project.yaml`) |
 | Chữ động kiểu kinetic typography, số liệu đếm, lower-third | Remotion | `remotion` + `composition: KineticTitle/StatReveal/LowerThird` |
 | Video giải thích dài kiểu YouTube (người dẫn + đồ hoạ) | skill `paper-explainer` | xen kẽ `video` (A-roll) và `remotion` (B-roll) |
 | Motion graphics mới / phức tạp (React) | Remotion + skill `remotion:*` | thêm composition vào `templates/remotion/src/` |
@@ -51,7 +56,7 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 
 ## Môi trường
 - Cài đặt trên máy: `bash setup/install.sh` (macOS/Linux) hoặc `setup/install.ps1` (Windows). Kiểm tra: `python -m vagent.doctor`.
-- Giọng đọc: `edge` (Edge HoaiMy/NamMinh, miễn phí, cần internet). Không có mạng thì tự lùi về `piper` (giọng neural tiếng Việt chạy offline), rồi `gtts`, rồi `espeak`. Giọng cao cấp: `fpt` (FPT.AI), `eleven` (ElevenLabs, clone được giọng giảng viên), `openai`. Key đặt trong `.env`. Tên thương hiệu được đọc theo `pronunciations` trong brand kit.
+- Giọng đọc: `edge` (Edge HoaiMy/NamMinh, miễn phí, cần internet). Không có mạng thì tự lùi về `piper` (giọng neural tiếng Việt chạy offline), rồi `gtts`, rồi `espeak`. Giọng cao cấp: `fpt` (FPT.AI), `eleven` (ElevenLabs, clone được giọng giảng viên), `openai`. Key đặt trong `.env` (build tự đọc). Môi trường cloud chặn các API giọng đọc → chỉ có piper; trên máy người dùng mới gọi được Edge/ElevenLabs/FPT. Tên thương hiệu được đọc theo `pronunciations` trong brand kit.
 - Phụ đề: ASR tiếng Việt offline (sherpa-onnx) căn thời gian **từng từ** cho lời dẫn gốc. Không có model thì dùng Whisper; không có cả hai thì chia theo độ dài chữ. Tải model bằng `bash setup/download_models.sh`.
 - Nhạc nền: `music: {style: curious|lofi|upbeat|calm|corporate, gain: -24}` tự sinh đúng độ dài video từ nhạc cụ thật (FluidSynth + soundfont GM), được dùng thương mại. Cũng có thể dùng `music: {path: file.mp3}`.
 - SFX (`assets/sfx`): pop, pop_high, ding, sparkle, success, error, tick, click, clap, impact, taiko, orchestra_hit, riser, question, notification, page_turn, whoosh, swoosh_fast, whoosh_low. Tạo lại bằng `python -m vagent.music sfx assets/sfx`.

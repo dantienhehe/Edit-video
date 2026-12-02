@@ -4,7 +4,7 @@ import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as Icons from "lucide-react";
 import { BaseProps, useThemeOf } from "./theme";
-import { Character, clamp, DrawnArrow, Highlight, Logo, Paper, Sticker, stagger, useExit, usePop } from "./kit";
+import { Character, clamp, DrawnArrow, Highlight, Logo, Paper, Presenter, Sticker, stagger, useExit, usePop } from "./kit";
 
 const useUnit = () => {
   const { width, height } = useVideoConfig();
@@ -16,8 +16,8 @@ const Title: React.FC<{ text?: string; c: any; u: number }> = ({ text, c, u }) =
     <Sticker text={text} c={c} size={u * 0.05} variant="marker" /></div> : null;
 
 /* ---------- 1. Section / question card ---------- */
-export type SectionCardProps = BaseProps & { text: string; kicker?: string; mascot?: string; mascotSide?: "left" | "right" };
-export const SectionCard: React.FC<SectionCardProps> = ({ text, kicker, mascot, mascotSide = "right", theme, logo }) => {
+export type SectionCardProps = BaseProps & { text: string; kicker?: string; mascot?: string; mascotSide?: "left" | "right"; badge?: string };
+export const SectionCard: React.FC<SectionCardProps> = ({ text, kicker, mascot, mascotSide = "right", theme, logo, badge, voiceEnv }) => {
   const c = useThemeOf(theme); const { u, width, height, tall } = useUnit(); const exit = useExit();
   return (
     <Paper c={c} grid>
@@ -27,15 +27,20 @@ export const SectionCard: React.FC<SectionCardProps> = ({ text, kicker, mascot, 
         {kicker && <div style={{ color: c.accent, fontWeight: 800, fontSize: u * 0.035, letterSpacing: 3, opacity: usePop(2) }}>{kicker.toUpperCase()}</div>}
         <div style={{ maxWidth: mascot && !tall ? width * 0.55 : width * 0.8 }}><Sticker text={text} c={c} size={u * 0.075} delay={4} /></div>
       </AbsoluteFill>
-      {mascot && <div style={{ position: "absolute", bottom: 0, [mascotSide]: width * 0.04 } as React.CSSProperties}>
-        <Character src={mascot} height={height * (tall ? 0.38 : 0.62)} delay={10} from={mascotSide} /></div>}
+      {badge && (() => { const b = usePop(16, 8); return <div style={{ position: "absolute", left: tall ? width * 0.62 : width * 0.53, top: height * (tall ? 0.12 : 0.1),
+        width: u * 0.2, height: u * 0.2, borderRadius: "50%", border: `${u * 0.008}px dashed ${c.accent}`, color: c.accent, display: "flex", alignItems: "center",
+        justifyContent: "center", fontWeight: 900, fontSize: u * 0.045, textAlign: "center", lineHeight: 1, background: c.paper,
+        transform: `rotate(${-12 + (1 - b) * 40}deg) scale(${b * 1})`, opacity: b, zIndex: 8 }}>{badge}</div>; })()}
+      {mascot && (voiceEnv ? <Presenter src={mascot} env={voiceEnv} height={height * (tall ? 0.38 : 0.66)} side={mascotSide} style={{ [mascotSide]: width * 0.04 }} />
+        : <div style={{ position: "absolute", bottom: 0, [mascotSide]: width * 0.04 } as React.CSSProperties}>
+        <Character src={mascot} height={height * (tall ? 0.38 : 0.62)} delay={10} from={mascotSide} /></div>)}
     </Paper>
   );
 };
 
 /* ---------- 2. Mascot says (speech bubble) ---------- */
 export type MascotSayProps = BaseProps & { text: string; mascot: string; side?: "left" | "right"; emphasis?: string };
-export const MascotSay: React.FC<MascotSayProps> = ({ text, mascot, side = "right", emphasis, theme }) => {
+export const MascotSay: React.FC<MascotSayProps> = ({ text, mascot, side = "right", emphasis, theme, voiceEnv }) => {
   const c = useThemeOf(theme); const { u, width, height, tall } = useUnit(); const exit = useExit();
   const s = usePop(12, 13);
   const bubbleW = tall ? width * 0.82 : width * 0.5;
@@ -43,9 +48,10 @@ export const MascotSay: React.FC<MascotSayProps> = ({ text, mascot, side = "righ
   return (
     <Paper c={c}>
       <AbsoluteFill style={{ opacity: exit }}>
-        <div style={{ position: "absolute", bottom: 0, [side]: width * 0.05 } as React.CSSProperties}>
+        {voiceEnv ? <Presenter src={mascot} env={voiceEnv} height={height * (tall ? 0.45 : 0.8)} side={side} style={{ [side]: width * 0.06 }} />
+        : <div style={{ position: "absolute", bottom: 0, [side]: width * 0.05 } as React.CSSProperties}>
           <Character src={mascot} height={height * (tall ? 0.45 : 0.78)} from={side} />
-        </div>
+        </div>}
         <div style={{ position: "absolute", top: tall ? height * 0.14 : height * 0.18, [side === "left" ? "right" : "left"]: width * 0.06,
           width: bubbleW, transform: `scale(${s})`, transformOrigin: side === "left" ? "bottom left" : "bottom right", opacity: s } as React.CSSProperties}>
           <div style={{ background: c.paper, border: `${u * 0.006}px solid ${c.fg}`, borderRadius: u * 0.04, padding: u * 0.045,

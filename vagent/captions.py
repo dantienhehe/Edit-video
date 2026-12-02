@@ -109,11 +109,15 @@ def aligned_cues(text: str, audio: Path, offset: float, speech_end: float) -> li
         n = i - start + 1
         nxt_end = next((k for k in range(i + 1, min(i + 4, len(orig))) if orig[k][-1:] in ".!?;:…,"), None)
         orphan = nxt_end is not None and nxt_end - i <= 2  # would leave 1-2 words alone before punctuation
-        if (n >= MAX_WORDS and not orphan) or n >= MAX_WORDS + 3 or w[-1:] in ".!?;:…" or (w[-1:] == "," and n >= 4) or i == len(orig) - 1:
+        if (n >= MAX_WORDS and not orphan) or n >= MAX_WORDS + 3 or w[-1:] in ".!?…" or (w[-1:] in ",;:" and n >= 4) or i == len(orig) - 1:
             t0 = times[start] + offset
             t1 = (times[i + 1] if i + 1 < len(orig) else speech_end) + offset
             cues.append((t0, max(t1 - 0.05, t0 + 0.4), " ".join(orig[start:i + 1])))
             start = i + 1
+    for k in range(1, len(cues)):  # never overlap
+        a0, a1, at = cues[k - 1]
+        if a1 > cues[k][0] - 0.02:
+            cues[k - 1] = (a0, max(a0 + 0.2, cues[k][0] - 0.02), at)
     return cues
 
 

@@ -53,7 +53,7 @@ def brand_scene_params(b, typ: str, p: dict) -> dict:
         props["theme"] = {**b.theme, **props.get("theme", {})}
         if b.logo and "logo" not in props:
             props["logo"] = f"brands/{b.key}/{b.logo.relative_to(b.dir).as_posix()}"
-        for k in ("mascot",):
+        for k in ("mascot", "presenter"):
             v = props.get(k)
             if v and "/" not in v:  # shorthand: "thinking" -> brands/unigroup/mascot/thinking_question.png
                 props[k] = f"brands/{b.key}/{b.mascot(v).relative_to(b.dir).as_posix()}"
@@ -65,7 +65,20 @@ def brand_scene_params(b, typ: str, p: dict) -> dict:
     return p
 
 
+def load_env() -> None:
+    """Read KEY=VALUE lines from .env at the repo root (API keys for ElevenLabs / FPT.AI / OpenAI)."""
+    import os
+    f = ROOT / ".env"
+    if f.exists():
+        for line in f.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                if v.strip():
+                    os.environ.setdefault(k.strip(), v.strip().strip('"'))
+
+
 def build(spec_path: Path, only: set[str] | None = None) -> Path:
+    load_env()
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8"))
     base = spec_path.parent
     w, h = FORMATS[spec.get("format", "landscape")]
@@ -83,7 +96,10 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
         off = b.check_colors(spec_path.read_text(encoding="utf-8"))
         if off:
             log(f"WARNING: colours outside the brand palette in project.yaml: {', '.join(off)}")
-    pron = b.pronunciations if b else spec.get("pronunciations")
+    pron = {**(b.pronunciations if b else {}), **(spec.get("pronunciations") or {})}
+    if b:
+        b.theme.update(spec.get("theme", {}))
+    transition = spec.get("transition")  # "wipe": brand-stripe wipe between Remotion scenes + auto whoosh
 
     scene_files, wavs, cues, sfx = [], [], [], []
     t0 = 0.0
@@ -97,6 +113,10 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
             if k in p:
                 p[k] = str(resolve(base, p[k]))
         p = brand_scene_params(b, typ, p)
+        if typ == "remotion" and transition:
+            n = len(spec["scenes"])
+            mode = "wipe" if 0 < i < n - 1 else ("wipe-out" if i == 0 else "wipe-in")
+            p["props"]["theme"] = {**p["props"].get("theme", {}), "transition": mode}
         text = (sc.get("narration") or "").strip()
         raw_wav = work / f"{sid}.voice.wav"
         seg_wav = work / f"{sid}.seg.wav"
@@ -125,6 +145,8 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
             audio.silence(seg_wav, dur)
 
         # 2) visuals
+        if typ == "remotion":
+            p["voice_wav"] = str(seg_wav)
         if redo or not vid.exists():
             log(f"{sid}: render {typ}{'/' + str(p.get('composition') or p.get('scene') or '') } {dur:.2f}s")
             RENDERERS[typ](p, dur, w, h, vid, work)
@@ -150,6 +172,8 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
         for s in sc.get("sfx", []):
             f = resolve(base, s["file"]) if "/" in s["file"] else ROOT / "assets" / "sfx" / f"{s['file']}.mp3"
             sfx.append((t0 + s.get("at", 0), f, s.get("gain", 0)))
+        if transition and i < len(spec["scenes"]) - 1:
+            sfx.append((t0 + dur - 0.45, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx', 'swoosh_fast')}.mp3", spec.get("transition_gain", -6)))
         manifest.append({"id": sid, "type": typ, "start": round(t0, 3), "duration": dur})
         t0 += dur
 

@@ -3,6 +3,7 @@ import { CalculateMetadataFunction, Composition } from "remotion";
 import { KineticTitle, LowerThird, StatReveal } from "./compositions";
 import { Bars, Donut, EndCard, IconCards, ImageCallout, Lines, MascotSay, QuoteCard, SectionCard, StatChips, TermEquation } from "./explainer";
 import { BaseProps } from "./theme";
+import { AbstractPart, CheckChain, FindingsMap, SixToThree } from "./academic";
 
 // Duration and size come from props, so the pipeline can fit each scene to its narration.
 const meta: CalculateMetadataFunction<BaseProps> = ({ props }) => ({
@@ -34,5 +35,13 @@ export const Root: React.FC = () => (
     {reg("StatChips", StatChips, { title: "UniWrite", stats: [{ value: 90, prefix: ">", suffix: "%", label: "KLTN trên 8" }, { value: 500, prefix: ">", label: "mentees" }] })}
     {reg("ImageCallout", ImageCallout, { src: "brands/unigroup/logos/unigroup.png", label: "Logo", source: "UniGroup" })}
     {reg("EndCard", EndCard, { headline: "Học cùng UniTutor", cta: "Inbox để nhận tư vấn", logo: "brands/unigroup/logos/unitutor.png", mascot: M + "thumbs_up_both.png" })}
+    {reg("SixToThree", SixToThree, { title: "6 phần → 3 câu hỏi", questions: ["Vì sao đáng nghiên cứu?", "Muốn biết gì, bằng cách nào?", "Tìm thấy gì, có ích cho ai?"],
+      parts: [["Importance", "#FFD398", "#FF9101"], ["Gap", "#FF9101", "#B7192F"], ["Objective", "#FFBFD4", "#F60354"], ["Method", "#B3CFFF", "#316DD3"], ["Key findings", "#FFB5C0", "#B7192F"], ["Implications", "#FFEFDA", "#FF9101"]].map(([label, fill, border]) => ({ label, fill, border })) })}
+    {reg("AbstractPart", AbstractPart, { number: 1, question: "Vì sao đáng nghiên cứu?", tip: "1 câu Importance + 1 câu Gap", presenter: M + "point.png",
+      parts: [{ label: "Importance", sub: "Tầm quan trọng", fill: "#FFEFDA", border: "#FF9101", mark: "#FFD398", text: "Nhiều giáo viên ngoại ngữ rời nghề sớm, trong khi một số vẫn giữ được nhiệt huyết đến khi nghỉ hưu.", marks: ["đến khi nghỉ hưu"] },
+        { label: "Gap", sub: "Khoảng trống", fill: "#FFE6EA", border: "#B7192F", mark: "#FFB5C0", text: "Tuy nhiên, những yếu tố gắn với niềm vui lâu dài trong nghề vẫn ít được nghiên cứu.", marks: ["ít được nghiên cứu"] }] })}
+    {reg("FindingsMap", FindingsMap, { number: 3, question: "Tìm thấy gì, có ích cho ai?", leftTitle: "Key findings", rightTitle: "Implications", presenter: M + "thumbs_up_both.png",
+      pairs: [{ icon: "Compass", finding: "Được tự chủ nội dung & cách dạy", implication: "Tôn trọng quyền tự chủ chuyên môn" }, { icon: "Award", finding: "Thấy mình có năng lực, yêu môn học", implication: "Hỗ trợ phát triển năng lực" }, { icon: "Users", finding: "Quan hệ tốt với học sinh", implication: "Vun đắp quan hệ với học sinh & đồng nghiệp" }] })}
+    {reg("CheckChain", CheckChain, { title: "Kiểm tra 3 chỗ nối", presenter: M + "cheer_certificate.png", links: [{ a: "Mục tiêu", b: "Khoảng trống" }, { a: "Cách đo", b: "Mục tiêu" }, { a: "Hàm ý", b: "Kết quả" }] })}
   </>
 );

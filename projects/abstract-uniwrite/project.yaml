@@ -1,0 +1,128 @@
+# Test: video giải thích học thuật ~60s, 16:9 — "250 từ Abstract nên giữ lại những gì?" (Series Newbie NCKH/KLTN P49)
+# Nguồn nội dung: source_post.txt + source_post.png (bài đăng UniWrite). Ví dụ y văn trong bài là giả định minh hoạ.
+title: "Abstract 250 từ — UniWrite"
+brand: unigroup
+sub_brand: uniwrite
+format: landscape
+output: abstract_250_tu_uniwrite
+transition: wipe                 # dải màu thương hiệu quét qua giữa các cảnh + tiếng swoosh tự động
+voice:
+  engine: eleven                 # ưu tiên giọng người thật nhất: ElevenLabs (cần ELEVENLABS_API_KEY + eleven_voice)
+  eleven_voice: ""               # điền voice_id giọng nữ tiếng Việt / giọng clone của giảng viên
+  name: vi-VN-HoaiMyNeural       # dự phòng 1: Edge (cần internet) → dự phòng 2: piper offline
+  rate: "-10%"
+  lang: vi
+pronunciations:
+  Abstract: "áp xờ trác"
+  abstract: "áp xờ trác"
+lead: 0.25
+tail: 0.5
+music: { style: lofi, gain: -26 }
+captions: true
+caption_style: brand
+
+scenes:
+  - id: hook
+    type: remotion
+    params:
+      composition: SectionCard
+      props: { kicker: "Series Newbie NCKH/KLTN · P49", text: "Abstract chỉ 250 từ: giữ lại những gì?", mascot: thinking, badge: "250 TỪ" }
+    narration: "Chỉ có hai trăm năm mươi từ cho phần abstract, bạn nên giữ lại những gì?"
+    sfx: [{ file: question, at: 0.7, gain: -4 }, { file: impact, at: 0.55, gain: -14 }]
+
+  - id: tip
+    type: remotion
+    params:
+      composition: MascotSay
+      props: { text: "Chọn trước phát hiện trả lời rõ nhất câu hỏi nghiên cứu.", emphasis: "phát hiện trả lời rõ nhất", mascot: point, side: right }
+    narration: "Mẹo đầu tiên: hãy chọn trước phát hiện trả lời rõ nhất câu hỏi nghiên cứu, rồi mới quyết định giữ chi tiết nào."
+    sfx: [{ file: pop, at: 0.6, gain: -4 }, { file: page_turn, at: 1.6, gain: -10 }]
+
+  - id: map
+    type: remotion
+    params:
+      composition: SixToThree
+      props:
+        title: "6 phần → 3 câu hỏi"
+        questions: ["Vì sao đáng nghiên cứu?", "Muốn biết gì, bằng cách nào?", "Tìm thấy gì, có ích cho ai?"]
+        parts:
+          - { label: "Importance", fill: "#FFD398", border: "#FF9101" }
+          - { label: "Gap", fill: "#FF9101", border: "#B7192F" }
+          - { label: "Objective", fill: "#FFBFD4", border: "#F60354" }
+          - { label: "Method", fill: "#B3CFFF", border: "#316DD3" }
+          - { label: "Key findings", fill: "#FFB5C0", border: "#B7192F" }
+          - { label: "Implications", fill: "#FFEFDA", border: "#FF9101" }
+    narration: "Sáu phần quen thuộc của một abstract có thể gom lại thành ba câu hỏi đơn giản."
+    sfx: [{ file: pop, at: 0.4, gain: -8 }, { file: pop_high, at: 0.8, gain: -8 }, { file: pop, at: 1.2, gain: -8 }, { file: whoosh_low, at: 2.3, gain: -6 }]
+
+  - id: q1
+    type: remotion
+    params:
+      composition: AbstractPart
+      props:
+        number: 1
+        question: "Vì sao đáng nghiên cứu, còn gì chưa rõ?"
+        tip: "1 câu Importance + 1 câu Gap. Cơ chế & tổng quan để ở bài chính."
+        note: "*Nhận định về y văn trong ví dụ là giả định để minh hoạ."
+        presenter: point
+        parts:
+          - { label: "Importance", sub: "Tầm quan trọng", fill: "#FFEFDA", border: "#FF9101", mark: "#FFD398",
+              text: "Nhiều giáo viên ngoại ngữ rời nghề sớm, trong khi một số vẫn giữ được nhiệt huyết đến khi nghỉ hưu.", marks: ["đến khi nghỉ hưu"] }
+          - { label: "Gap", sub: "Khoảng trống", fill: "#FFE6EA", border: "#B7192F", mark: "#FFB5C0",
+              text: "Tuy nhiên, những yếu tố gắn với niềm vui lâu dài trong nghề vẫn ít được nghiên cứu.", marks: ["niềm vui lâu dài", "ít được nghiên cứu"] }
+    narration: "Một: vì sao đáng nghiên cứu? Dành một câu cho tầm quan trọng, như việc có giáo viên giữ nhiệt huyết đến khi nghỉ hưu, và một câu cho khoảng trống mà nghiên cứu trước còn bỏ ngỏ."
+    sfx: [{ file: pop, at: 0.9, gain: -8 }, { file: click, at: 2.2, gain: -8 }, { file: pop, at: 4.6, gain: -8 }, { file: notification, at: 6.2, gain: -10 }]
+
+  - id: q2
+    type: remotion
+    params:
+      composition: AbstractPart
+      props:
+        number: 2
+        question: "Muốn biết gì, tìm hiểu bằng cách nào?"
+        tip: "Giữ: thiết kế, người tham gia, cách thu thập & phân tích dữ liệu."
+        presenter: student
+        parts:
+          - { label: "Objective", sub: "Mục tiêu", fill: "#FFE2EB", border: "#F60354", mark: "#FFBFD4",
+              text: "Nghiên cứu định tính này khám phá quan niệm và câu chuyện nghề nghiệp của ba giáo viên tiếng Đức mới nghỉ hưu tại Na Uy.", marks: ["Nghiên cứu định tính", "ba giáo viên tiếng Đức mới nghỉ hưu"] }
+          - { label: "Method", sub: "Phương pháp", fill: "#E6EFFF", border: "#316DD3", mark: "#B3CFFF",
+              text: "Dữ liệu thu qua phỏng vấn sâu bán cấu trúc, phân tích dưới góc nhìn của thuyết tự quyết.", marks: ["phỏng vấn sâu bán cấu trúc", "thuyết tự quyết"] }
+    narration: "Hai: muốn biết gì và bằng cách nào? Nêu rõ đối tượng, là ba giáo viên tiếng Đức mới nghỉ hưu, cùng cách làm: phỏng vấn sâu, rồi phân tích bằng thuyết tự quyết."
+    sfx: [{ file: pop, at: 0.9, gain: -8 }, { file: click, at: 2.4, gain: -8 }, { file: pop, at: 4.8, gain: -8 }, { file: notification, at: 6.5, gain: -10 }]
+
+  - id: q3
+    type: remotion
+    params:
+      composition: FindingsMap
+      props:
+        number: 3
+        question: "Tìm thấy gì, kết quả có ích cho ai?"
+        leftTitle: "Key findings"
+        rightTitle: "Implications"
+        presenter: thumbs_up
+        pairs:
+          - { icon: Compass, finding: "Được tự chủ chọn nội dung & cách dạy", implication: "Tôn trọng quyền tự chủ chuyên môn" }
+          - { icon: Award, finding: "Thấy mình có năng lực, yêu môn học", implication: "Hỗ trợ phát triển năng lực" }
+          - { icon: HeartHandshake, finding: "Quan hệ tốt với học sinh", implication: "Vun đắp quan hệ với học sinh & đồng nghiệp" }
+    narration: "Ba: tìm thấy gì và có ích cho ai? Mỗi phát hiện, về quyền tự chủ, năng lực và quan hệ với học sinh, nên dẫn thẳng đến một hàm ý cho nhà trường."
+    sfx: [{ file: pop, at: 0.8, gain: -8 }, { file: pop, at: 1.6, gain: -8 }, { file: pop, at: 2.4, gain: -8 }, { file: sparkle, at: 3.6, gain: -10 }]
+
+  - id: check
+    type: remotion
+    params:
+      composition: CheckChain
+      props:
+        title: "Trước khi nộp: kiểm tra 3 chỗ nối"
+        presenter: cheer
+        links: [{ a: "Mục tiêu", b: "Khoảng trống" }, { a: "Cách đo", b: "Mục tiêu" }, { a: "Hàm ý", b: "Kết quả" }]
+        footer: "Vẫn dài? Bỏ từng chi tiết — người đọc vẫn hiểu vì sao, làm thế nào, tìm ra gì thì chi tiết đó để ở bài chính."
+    narration: "Cuối cùng, kiểm tra ba chỗ nối: mục tiêu khớp khoảng trống, cách đo trả lời mục tiêu, và hàm ý vừa tầm kết quả."
+    sfx: [{ file: tick, at: 1.2, gain: -6 }, { file: tick, at: 2.6, gain: -6 }, { file: success, at: 4.0, gain: -8 }]
+
+  - id: outro
+    type: remotion
+    params:
+      composition: EndCard
+      props: { headline: "Viết học thuật cùng UniWrite", cta: "Inbox để được mentor 1-1", contact: auto, mascot: thumbs_up }
+    narration: "Theo dõi UniWrite để viết học thuật dễ hơn mỗi ngày nhé!"
+    sfx: [{ file: sparkle, at: 0.3, gain: -6 }]

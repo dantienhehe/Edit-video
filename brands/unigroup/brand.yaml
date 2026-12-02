@@ -22,8 +22,11 @@ palette:
 
 # Vai trò màu dùng chung cho mọi template (Manim / Remotion / phụ đề)
 theme:
-  bg: "#FFEFDA"          # nền "giấy" ấm (yellow tint) — kiểu video giải thích
-  bg_alt: "#FFE6EA"
+  bg: "#FFFFFF"          # nền trắng + lưới phối cảnh như brand guideline (bài đăng social)
+  bg_alt: "#E6EFFF"
+  bgStyle: grid          # grid (mặc định, theo guideline) | paper (nền giấy ấm #FFEFDA — đặt trong project.yaml: theme: {bgStyle: paper, bg: "#FFEFDA", bg_alt: "#FFE6EA"})
+  grid_line: "#E6EFFF"
+  decor: true            # hạt trang trí màu thương hiệu trôi nhẹ ở mép khung
   paper: "#FFFFFF"       # thẻ / card
   fg: "#B7192F"          # chữ chính
   muted: "#316DD3"       # chữ phụ, trục, chú thích
