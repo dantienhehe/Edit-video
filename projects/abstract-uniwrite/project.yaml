@@ -7,10 +7,13 @@ format: landscape
 output: abstract_250_tu_uniwrite
 transition: wipe                 # dải màu thương hiệu quét qua giữa các cảnh + tiếng swoosh tự động
 voice:
-  engine: eleven                 # ưu tiên giọng người thật nhất: ElevenLabs (cần ELEVENLABS_API_KEY + eleven_voice)
-  eleven_voice: ""               # điền voice_id giọng nữ tiếng Việt / giọng clone của giảng viên
-  name: vi-VN-HoaiMyNeural       # dự phòng 1: Edge (cần internet) → dự phòng 2: piper offline
-  rate: "-10%"
+  engine: edge                   # miễn phí: Microsoft HoaiMy (chạy trên máy có internet)
+  #engine: files                 # giọng tự tạo trên GenMax / ElevenLabs web: đặt file vào voice/<id>.mp3
+  #dir: voice
+  #engine: eleven                # ElevenLabs API: ELEVENLABS_API_KEY trong .env + eleven_voice
+  #eleven_voice: ""
+  name: vi-VN-HoaiMyNeural       # nam: vi-VN-NamMinhNeural
+  rate: "+0%"
   lang: vi
 pronunciations:
   Abstract: "áp xờ trác"

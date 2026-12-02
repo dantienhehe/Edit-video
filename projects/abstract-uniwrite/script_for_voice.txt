@@ -1,0 +1,29 @@
+# Abstract 250 từ — UniWrite
+# Lưu mỗi đoạn thành file: voice/<ID>.mp3 (cùng một giọng, cùng tốc độ)
+
+=== hook ===
+Chỉ có hai trăm năm mươi từ cho phần abstract, bạn nên giữ lại những gì?
+(nếu giọng đọc sai tên riêng, dán bản này: Chỉ có hai trăm năm mươi từ cho phần áp xờ trác, bạn nên giữ lại những gì?)
+
+=== tip ===
+Mẹo đầu tiên: hãy chọn trước phát hiện trả lời rõ nhất câu hỏi nghiên cứu, rồi mới quyết định giữ chi tiết nào.
+
+=== map ===
+Sáu phần quen thuộc của một abstract có thể gom lại thành ba câu hỏi đơn giản.
+(nếu giọng đọc sai tên riêng, dán bản này: Sáu phần quen thuộc của một áp xờ trác có thể gom lại thành ba câu hỏi đơn giản.)
+
+=== q1 ===
+Một: vì sao đáng nghiên cứu? Dành một câu cho tầm quan trọng, như việc có giáo viên giữ nhiệt huyết đến khi nghỉ hưu, và một câu cho khoảng trống mà nghiên cứu trước còn bỏ ngỏ.
+
+=== q2 ===
+Hai: muốn biết gì và bằng cách nào? Nêu rõ đối tượng, là ba giáo viên tiếng Đức mới nghỉ hưu, cùng cách làm: phỏng vấn sâu, rồi phân tích bằng thuyết tự quyết.
+
+=== q3 ===
+Ba: tìm thấy gì và có ích cho ai? Mỗi phát hiện, về quyền tự chủ, năng lực và quan hệ với học sinh, nên dẫn thẳng đến một hàm ý cho nhà trường.
+
+=== check ===
+Cuối cùng, kiểm tra ba chỗ nối: mục tiêu khớp khoảng trống, cách đo trả lời mục tiêu, và hàm ý vừa tầm kết quả.
+
+=== outro ===
+Theo dõi UniWrite để viết học thuật dễ hơn mỗi ngày nhé!
+(nếu giọng đọc sai tên riêng, dán bản này: Theo dõi Diu ni rai để viết học thuật dễ hơn mỗi ngày nhé!)

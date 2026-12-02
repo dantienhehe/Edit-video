@@ -127,8 +127,14 @@ def build(spec_path: Path, only: set[str] | None = None) -> Path:
         speech = 0.0
         if text:
             if redo or not raw_wav.exists():
+                vdir = (base / voice["dir"]) if voice.get("engine") == "files" else None
+                vfile = next((f for f in (vdir.glob(f"{sid}.*") if vdir and vdir.exists() else []) if f.suffix in (".mp3", ".wav", ".m4a", ".ogg")), None)
                 if sc.get("audio"):
                     eng = synthesize(text, raw_wav, {"engine": "file", "path": str(resolve(base, sc["audio"]))})
+                elif vfile:
+                    eng = synthesize(text, raw_wav, {"engine": "file", "path": str(vfile)})
+                elif voice.get("engine") == "files":
+                    raise SystemExit(f"Thiếu file giọng cho cảnh '{sid}': đặt {voice['dir']}/{sid}.mp3 (xem script_for_voice.txt)")
                 else:
                     eng = synthesize(text, raw_wav, {**voice, **sc.get("voice", {})}, pronunciations=pron)
                 log(f"{sid}: voice ({eng}) {probe_duration(raw_wav):.2f}s")
