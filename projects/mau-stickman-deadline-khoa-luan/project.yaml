@@ -1,0 +1,53 @@
+title: "Mẫu stickman: Deadline khoá luận"
+recipe: story-stickman
+brand: unigroup/uniwrite
+output: mau_stickman
+voice: { engine: edge }
+scenes:
+  - id: s1
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "Còn 2 tuần nộp khoá luận"
+        characters: [{ id: a, x: 0.5 }]
+        beats:
+          - { pose: walk, moveTo: 0.42 }
+          - { pose: sad, say: "Còn hai tuần mà chưa viết chữ nào..." }
+          - { pose: facepalm, prop: clock }
+    narration: "Còn hai tuần là nộp khoá luận, mà Minh vẫn chưa viết được chữ nào."
+    sfx: [{ file: tick, at: 2.6, gain: -6 }]
+  - id: s2
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        characters: [{ id: a, x: 0.3, color: fg }, { id: b, x: 0.72, color: accent3, facing: -1 }]
+        beats:
+          - { who: b, pose: wave, say: "Chia nhỏ ra đi Minh!" }
+          - { who: a, pose: surprised, prop: question }
+          - { who: b, pose: present, prop: paper, say: "Mỗi ngày một phần nhỏ thôi." }
+    narration: "Mentor bảo: đừng cố viết một lần. Hãy chia nhỏ, mỗi ngày làm một phần."
+    sfx: [{ file: pop, at: 0.5, gain: -6 }, { file: question, at: 2.2, gain: -8 }]
+  - id: s3
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "Kế hoạch 3 bước"
+        board: { lines: ["Chốt câu hỏi nghiên cứu", "Viết abstract 250 từ", "Nhờ mentor đọc lại"] }
+        characters: [{ id: a, x: 0.72 }]
+        beats:
+          - { pose: point }
+          - { pose: think }
+          - { pose: idea, prop: idea, say: "Làm được rồi!" }
+          - { pose: cheer, prop: check }
+    narration: "Ba bước: chốt câu hỏi nghiên cứu, viết abstract hai trăm năm mươi từ, rồi nhờ mentor đọc lại. Thế là xong!"
+    sfx: [{ file: ding, at: 4.5, gain: -8 }, { file: success, at: 6.5, gain: -8 }]
+  - id: outro
+    type: remotion
+    params:
+      composition: EndCard
+      props: { headline: "Viết khoá luận cùng UniWrite", cta: "Inbox để được mentor 1-1", contact: auto, mascot: thumbs_up }
+    narration: "UniWrite đồng hành cùng bạn từ đề cương đến ngày bảo vệ."
+    sfx: [{ file: sparkle, at: 0.3, gain: -6 }]

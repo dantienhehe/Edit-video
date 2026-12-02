@@ -1,5 +1,6 @@
 """Tools for editing EXISTING footage (lecture recordings, talking heads, screen captures).
 
+  python -m vagent.footage auto raw.mp4 out/ --brand unigroup/unitutor [--vertical] [--no-cut]   # all-in-one
   python -m vagent.footage cut-silence in.mp4 out.mp4 [--margin 0.2]     # remove dead air (auto-editor)
   python -m vagent.footage trim in.mp4 out.mp4 --start 12.5 --end 95
   python -m vagent.footage concat out.mp4 a.mp4 b.mp4 c.mp4              # re-encodes to house format
@@ -42,8 +43,31 @@ def clean_audio(a):
     ffmpeg("-i", a.inp, "-af", af, "-c:v", "copy", *ACODEC, a.out)
 
 
+def asr_cues(path: Path) -> list:
+    """Offline Vietnamese ASR (sherpa-onnx) -> caption cues, when Whisper is unavailable."""
+    words = captions.asr_word_times(path)
+    from .common import probe_duration
+    end = probe_duration(path)
+    cues, buf = [], []
+    for i, (w, t) in enumerate(words):
+        buf.append((w.lower(), t))
+        nxt = words[i + 1][1] if i + 1 < len(words) else end
+        if len(buf) >= captions.MAX_WORDS or nxt - t > 0.7 or i == len(words) - 1:
+            txt = " ".join(x for x, _ in buf)
+            cues.append((buf[0][1], min(nxt, t + 0.8), txt[:1].upper() + txt[1:]))
+            buf = []
+    return cues
+
+
+def transcribe_any(path: Path, lang: str = "vi", model: str = "small") -> list:
+    try:
+        return captions.whisper_cues(path, lang=lang, model=model)
+    except Exception:  # noqa: BLE001  (no Whisper model / no network) -> offline ASR
+        return asr_cues(path)
+
+
 def transcribe(a):
-    cues = captions.whisper_cues(Path(a.inp), lang=a.lang, model=a.model)
+    cues = transcribe_any(Path(a.inp), a.lang, a.model)
     captions.write_srt(cues, Path(a.out))
 
 
@@ -80,6 +104,39 @@ def logo(a):
            *VCODEC, "-c:a", "copy", a.out)
 
 
+def auto(a):
+    """One command for recorded footage: clean audio -> cut silence -> transcript -> brand captions + logo (-> vertical)."""
+    from . import brand as brandmod
+    from .common import probe_duration
+    out = Path(a.out_dir); out.mkdir(parents=True, exist_ok=True)
+    stem = Path(a.inp).stem
+    b = brandmod.load(a.brand) if a.brand else None
+    step = Path(a.inp)
+    clean = out / f"{stem}.1clean.mp4"; clean_audio(argparse.Namespace(inp=str(step), out=str(clean))); step = clean
+    print("clean-audio ok")
+    if not a.no_cut:
+        cut = out / f"{stem}.2cut.mp4"; cut_silence(argparse.Namespace(inp=str(step), out=str(cut), margin=a.margin)); step = cut
+        print(f"cut-silence ok: {probe_duration(clean):.1f}s -> {probe_duration(cut):.1f}s")
+    if a.vertical:
+        vert = out / f"{stem}.3vertical.mp4"; vertical(argparse.Namespace(inp=str(step), out=str(vert))); step = vert
+    cues = transcribe_any(step)
+    srt = out / f"{stem}.srt"; captions.write_srt(cues, srt)
+    print(f"transcript ok: {len(cues)} cues -> {srt} (sửa chính tả trong file này rồi chạy lại với --srt)")
+    if a.srt:
+        import pysubs2  # type: ignore
+        cues = [(e.start / 1000, e.end / 1000, e.plaintext) for e in pysubs2.load(a.srt)]
+    import json
+    st = json.loads(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", str(step)]).stdout)["streams"][0]
+    style = "tiktok" if a.vertical else ("brand" if b else "box")
+    ass = captions.write_ass(cues, out / f"{stem}.ass", int(st["width"]), int(st["height"]), style,
+                             font=(b.font if b else "Be Vietnam Pro"), colors=(b.data.get("captions") if b else None))
+    final = out / f"{stem}_final.mp4"
+    wm = b.data.get("watermark", {}) if b else {}
+    captions.burn(step, ass, final, fonts_dirs=[b.fonts_dir] if b else None, logo=(b.logo if b else None),
+                  logo_pos=wm.get("position", "tr"), logo_ratio=wm.get("width_ratio", 0.09))
+    print(f"DONE -> {final}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -93,6 +150,10 @@ def main():
     s = sp.add_parser("vertical"); s.add_argument("inp"); s.add_argument("out"); s.set_defaults(f=vertical)
     s = sp.add_parser("pip"); s.add_argument("main"); s.add_argument("cam"); s.add_argument("out"); s.set_defaults(f=pip)
     s = sp.add_parser("logo"); s.add_argument("inp"); s.add_argument("logo"); s.add_argument("out"); s.add_argument("--pos", default="tr"); s.set_defaults(f=logo)
+    s = sp.add_parser("auto", help="clean + cut + transcript + brand captions/logo in one go")
+    s.add_argument("inp"); s.add_argument("out_dir"); s.add_argument("--brand"); s.add_argument("--margin", type=float, default=0.25)
+    s.add_argument("--no-cut", action="store_true"); s.add_argument("--vertical", action="store_true"); s.add_argument("--srt", help="corrected .srt to use")
+    s.set_defaults(f=auto)
     a = ap.parse_args()
     a.f(a)
 

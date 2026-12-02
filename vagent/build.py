@@ -248,7 +248,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
             f = resolve(base, s["file"]) if "/" in s["file"] else ROOT / "assets" / "sfx" / f"{s['file']}.mp3"
             sfx.append((t0 + s.get("at", 0), f, s.get("gain", 0)))
         if transition and i < n - 1:
-            sfx.append((t0 + dur - 0.45, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx', 'swoosh_fast')}.mp3",
+            sfx.append((t0 + dur - 0.3, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx', 'swoosh_fast')}.mp3",
                         spec.get("transition_gain", -6)))
         t0 += dur
 

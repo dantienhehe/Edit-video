@@ -4,6 +4,7 @@ import { KineticTitle, LowerThird, StatReveal } from "./compositions";
 import { Bars, Donut, EndCard, IconCards, ImageCallout, Lines, MascotSay, QuoteCard, SectionCard, StatChips, TermEquation } from "./explainer";
 import { BaseProps } from "./theme";
 import { AbstractPart, CheckChain, FindingsMap, SixToThree } from "./academic";
+import { StickPoses, StickScene } from "./stickman";
 
 // Duration and size come from props, so the pipeline can fit each scene to its narration.
 const meta: CalculateMetadataFunction<BaseProps> = ({ props }) => ({
@@ -15,9 +16,13 @@ const UNI = {
   accent3: "#316DD3", highlight: "#FFD398", series: ["#B7192F", "#F60354", "#FF9101", "#316DD3", "#FFB5C0", "#B3CFFF"], font: "Montserrat",
 };
 const M = "brands/unigroup/mascot/";
-const reg = (id: string, component: any, props: object) => (
-  <Composition key={id} id={id} component={component} fps={30} {...base} calculateMetadata={meta as any} defaultProps={{ ...base, theme: UNI, ...props }} />
-);
+// Each composition is registered twice:
+//   <Id>       clean defaults (only size + theme) — what the pipeline renders, so sample props never leak into a scene
+//   <Id>-demo  the sample props below — for Remotion Studio previews and the studio gallery
+const reg = (id: string, component: any, props: object) => [
+  <Composition key={id} id={id} component={component} fps={30} {...base} calculateMetadata={meta as any} defaultProps={{ ...base, theme: UNI }} />,
+  <Composition key={id + "-demo"} id={id + "-demo"} component={component} fps={30} {...base} calculateMetadata={meta as any} defaultProps={{ ...base, theme: UNI, ...props }} />,
+];
 
 export const Root: React.FC = () => (
   <>
@@ -43,5 +48,10 @@ export const Root: React.FC = () => (
     {reg("FindingsMap", FindingsMap, { number: 3, question: "Tìm thấy gì, có ích cho ai?", leftTitle: "Key findings", rightTitle: "Implications", presenter: M + "thumbs_up_both.png",
       pairs: [{ icon: "Compass", finding: "Được tự chủ nội dung & cách dạy", implication: "Tôn trọng quyền tự chủ chuyên môn" }, { icon: "Award", finding: "Thấy mình có năng lực, yêu môn học", implication: "Hỗ trợ phát triển năng lực" }, { icon: "Users", finding: "Quan hệ tốt với học sinh", implication: "Vun đắp quan hệ với học sinh & đồng nghiệp" }] })}
     {reg("CheckChain", CheckChain, { title: "Kiểm tra 3 chỗ nối", presenter: M + "cheer_certificate.png", links: [{ a: "Mục tiêu", b: "Khoảng trống" }, { a: "Cách đo", b: "Mục tiêu" }, { a: "Hàm ý", b: "Kết quả" }] })}
+    {reg("StickScene", StickScene, { title: "Deadline khoá luận", board: { title: "Kế hoạch 3 bước", lines: ["Chốt câu hỏi nghiên cứu", "Viết abstract 250 từ", "Nhờ mentor đọc lại"] },
+      characters: [{ id: "a", x: 0.7 }], beats: [{ pose: "sad", say: "Còn 2 tuần mà chưa viết gì..." }, { pose: "think", think: "Bắt đầu từ đâu nhỉ?" }, { pose: "idea", prop: "idea", say: "Chia nhỏ thành 3 bước!" }, { pose: "cheer", prop: "check" }] })}
+    {reg("StickDuo", StickScene, { characters: [{ id: "a", x: 0.3, color: "fg" }, { id: "b", x: 0.7, color: "accent3", facing: -1 }],
+      beats: [{ who: "a", pose: "wave", say: "Abstract của bạn dài quá!" }, { who: "b", pose: "shrug", say: "Mình không biết bỏ gì..." }, { who: "a", pose: "present", prop: "paper", say: "Giữ 3 câu hỏi thôi." }, { who: "b", pose: "cheer", prop: "idea" }] })}
+    {reg("StickPoses", StickPoses, {})}
   </>
 );

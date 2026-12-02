@@ -4,6 +4,9 @@ description: Biên tập video bài giảng / talking-head / screen recording đ
 ---
 # Biên tập footage bài giảng
 
+**Nhanh nhất:** `python3 -m vagent.footage auto <file> <out_dir> --brand unigroup/<sub> [--vertical]` làm trọn bước 2–6 dưới đây trong một lệnh
+(phụ đề dùng ASR tiếng Việt offline khi không có Whisper). Dự án có intro/outro/B-roll: `python3 -m vagent.new footage-edit "<tên>"`.
+
 1. **Kiểm tra file**: `ffprobe` (độ phân giải, fps, thời lượng, có audio không). Xem nhanh nội dung bằng skill `watch` nếu cần hiểu video.
 2. **Âm thanh**: `python -m vagent.footage clean-audio in.mp4 a.mp4` (khử ồn, EQ giọng, −16 LUFS). Ồn nặng/vang → dùng skill `video-cleanup:video-cleanup`.
 3. **Cắt lặng**: `python -m vagent.footage cut-silence a.mp4 b.mp4 --margin 0.2`. Margin 0.3–0.4 cho giảng chậm, 0.1 cho nhịp nhanh.

@@ -1,0 +1,38 @@
+title: "Mẫu: 3 lỗi khiến bạn mất điểm ACCA"
+recipe: acca-tip-30s
+brand: unigroup/unitutor
+output: mau_acca_3_loi
+voice: { engine: edge, rate: "+8%" }
+scenes:
+  - id: hook
+    type: remotion
+    params:
+      composition: KineticTitle
+      props: { kicker: "Mẹo thi ACCA", words: ["3", "lỗi", "khiến", "bạn", "mất", "điểm", "oan"], highlight: [0, 6] }
+    narration: "Ba lỗi khiến bạn mất điểm oan trong bài thi ACCA."
+    sfx: [{ file: riser, at: 0, gain: -10 }, { file: impact, at: 0.6, gain: -14 }]
+  - id: points
+    type: remotion
+    params:
+      composition: IconCards
+      props:
+        title: "Tránh ngay"
+        items:
+          - { icon: Timer, label: "Không chia thời gian", sub: "Mỗi câu có quỹ phút theo điểm" }
+          - { icon: FileQuestion, label: "Đọc lướt yêu cầu", sub: "Động từ đề bài quyết định cách trả lời" }
+          - { icon: Calculator, label: "Bỏ phần working", sub: "Sai đáp số vẫn có điểm cách làm" }
+    narration: "Một, không chia thời gian theo điểm. Hai, đọc lướt yêu cầu đề bài. Ba, bỏ phần trình bày cách tính, nên sai đáp số là mất trắng."
+    sfx: [{ file: pop, at: 0.5 }, { file: pop, at: 2.4 }, { file: pop, at: 4.4 }]
+  - id: tip
+    type: remotion
+    params:
+      composition: MascotSay
+      props: { text: "Luyện đề bấm giờ mỗi tuần nhé!", emphasis: "bấm giờ", mascot: point, side: right }
+    narration: "Mẹo nhỏ: luyện đề bấm giờ đều đặn mỗi tuần."
+  - id: cta
+    type: remotion
+    params:
+      composition: EndCard
+      props: { headline: "Học ACCA cùng UniTutor", cta: "Comment ACCA để nhận lộ trình", contact: auto, mascot: thumbs_up }
+    narration: "Comment ACCA để nhận lộ trình học từ UniTutor nhé!"
+    sfx: [{ file: sparkle, at: 0.3, gain: -6 }]

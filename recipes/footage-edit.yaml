@@ -1,0 +1,16 @@
+name: footage-edit
+description: Edit video quay sẵn (bài giảng, talking-head, livestream, screen record) — lọc ồn, cắt lặng, phụ đề, logo, intro/outro, chèn đồ hoạ, cắt clip dọc.
+style: grid-academic
+footage: true
+rules: |
+  Nhanh (1 lệnh): python3 -m vagent.footage auto input/<file>.mp4 output/ --brand <brand/sub> [--vertical] [--no-cut]
+    → lọc ồn + cắt khoảng lặng + transcript (Whisper hoặc ASR offline) + phụ đề + logo thương hiệu.
+    Sửa chính tả trong output/<file>.srt rồi chạy lại với --srt output/<file>.srt.
+  Đầy đủ (có intro/outro, chèn B-roll đồ hoạ): dùng skeleton dưới — cảnh `video` keep_audio cho từng đoạn quay,
+  xen cảnh remotion (SectionCard/IconCards/Bars…) không lời dẫn (duration) hoặc chèn đồ hoạ bằng overlay.
+  Clip ngắn cho TikTok: trim đoạn hay 30–60 s → footage auto --vertical.
+  Đọc transcript (văn bản) để chọn đoạn cắt và chỗ chèn đồ hoạ — không xem cả video.
+skeleton:
+  - { id: intro, type: remotion, params: { composition: SectionCard, props: { kicker: "TODO chuỗi bài", text: "TODO tên bài", mascot: happy } }, duration: 4, sfx: [{ file: whoosh, at: 0.1 }] }
+  - { id: main, type: video, params: { path: input/TODO.mp4, start: 0, end: 600, keep_audio: true, fit: contain } }
+  - { id: outro, type: remotion, params: { composition: EndCard, props: { headline: "TODO", cta: "TODO", contact: auto, mascot: thumbs_up } }, duration: 5 }

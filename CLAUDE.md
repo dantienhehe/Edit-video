@@ -63,3 +63,16 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Skill ngoài (MIT) ở `.claude/skills/ext-*`, xem `.claude/skills/EXTERNAL_SKILLS.md`. Khi mâu thuẫn, CLAUDE.md và brand kit được ưu tiên.
 - Xem video tham khảo trên YouTube: môi trường cloud không vào được YouTube, nên dùng Claude in Chrome (tua bằng JS `video.currentTime`, chụp khung hình) hoặc nhờ người dùng tải file lên.
 - Remotion cần Chrome headless: tự tải lần đầu, hoặc đặt `REMOTION_BROWSER=/đường/dẫn/chrome`.
+
+## Studio (trang web cho nhân sự) & hàng chờ
+- Trang: https://claude.ai/artifact/FargD7S8XKNENED1cmt3EY (mã nguồn `studio/`; slug `761a197e-26d1-459d-b542-ba1197bfeff1`). Nhân sự chọn thương hiệu / công thức / phong cách / khung hình / giọng, dán nội dung hoặc link Drive, hoặc chọn "Edit video quay sẵn".
+- Phiếu nằm trong database của artifact, collection `jobs`: `title, content, link, files[{id,name}], brand, recipe, style, format, dur, voice, mode (new|footage), foot[], note, who, status (moi|dang|xong|can), output, reply, prompt`.
+- "Xử lý hàng chờ studio": `db_query` slug trên, `jobs` có `status == "moi"` → `db_str_replace`/`db_write` đặt `status: "dang"` → dựng theo `prompt` (studio-intake / footage auto) → đặt `status: "xong"`, `output` (link https), `reply` (1 câu). Thiếu thông tin → `status: "can"` + `reply` hỏi lại. File tải lên đọc bằng `read_asset`.
+- Công thức → `recipes/`, phong cách → `styles/`, video quay sẵn → `python3 -m vagent.footage auto <file> --brand <brand> [--vertical]`.
+
+## Lệnh nhanh (mới)
+- `python3 -m vagent.new --list` · `python3 -m vagent.new <recipe> "<tiêu đề>" --brand unigroup/uniwrite` → tạo `projects/<slug>/` có khung kịch bản.
+- `python3 -m vagent.longform video.yaml` → video dài chia chương, một nhạc nền liền mạch, `chapters.txt` cho YouTube.
+- `python3 -m vagent.build ... --jobs 3` render song song; cache TTS/phụ đề/cảnh → sửa 1 cảnh chỉ dựng lại cảnh đó (~40s).
+- Đội agent: `.claude/agents/` (researcher, fact-checker, scriptwriter, director, critic, chapter-builder); điểm vào: skill `studio-intake`.
+- Cloud mới: `bash setup/cloud.sh` (cài đủ, kiểm tra mạng/key giọng đọc).

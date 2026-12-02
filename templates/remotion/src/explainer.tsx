@@ -31,9 +31,9 @@ export const SectionCard: React.FC<SectionCardProps> = ({ text, kicker, mascot, 
         width: u * 0.2, height: u * 0.2, borderRadius: "50%", border: `${u * 0.008}px dashed ${c.accent}`, color: c.accent, display: "flex", alignItems: "center",
         justifyContent: "center", fontWeight: 900, fontSize: u * 0.045, textAlign: "center", lineHeight: 1, background: c.paper,
         transform: `rotate(${-12 + (1 - b) * 40}deg) scale(${b * 1})`, opacity: b, zIndex: 8 }}>{badge}</div>; })()}
-      {mascot && (voiceEnv ? <Presenter src={mascot} env={voiceEnv} height={height * (tall ? 0.38 : 0.66)} side={mascotSide} style={{ [mascotSide]: width * 0.04 }} />
+      {mascot && (voiceEnv ? <Presenter src={mascot} env={voiceEnv} height={height * (tall ? 0.28 : 0.66)} side={mascotSide} style={{ [mascotSide]: width * 0.04 }} />
         : <div style={{ position: "absolute", bottom: 0, [mascotSide]: width * 0.04 } as React.CSSProperties}>
-        <Character src={mascot} height={height * (tall ? 0.38 : 0.62)} delay={10} from={mascotSide} /></div>)}
+        <Character src={mascot} height={height * (tall ? 0.28 : 0.62)} delay={10} from={mascotSide} /></div>)}
     </Paper>
   );
 };
@@ -48,9 +48,9 @@ export const MascotSay: React.FC<MascotSayProps> = ({ text, mascot, side = "righ
   return (
     <Paper c={c}>
       <AbsoluteFill style={{ opacity: exit }}>
-        {voiceEnv ? <Presenter src={mascot} env={voiceEnv} height={height * (tall ? 0.45 : 0.8)} side={side} style={{ [side]: width * 0.06 }} />
+        {voiceEnv ? <Presenter src={mascot} env={voiceEnv} height={height * (tall ? 0.3 : 0.8)} side={side} style={{ [side]: width * 0.06 }} />
         : <div style={{ position: "absolute", bottom: 0, [side]: width * 0.05 } as React.CSSProperties}>
-          <Character src={mascot} height={height * (tall ? 0.45 : 0.78)} from={side} />
+          <Character src={mascot} height={height * (tall ? 0.3 : 0.78)} from={side} />
         </div>}
         <div style={{ position: "absolute", top: tall ? height * 0.14 : height * 0.18, [side === "left" ? "right" : "left"]: width * 0.06,
           width: bubbleW, transform: `scale(${s})`, transformOrigin: side === "left" ? "bottom left" : "bottom right", opacity: s } as React.CSSProperties}>
@@ -330,7 +330,7 @@ export const EndCard: React.FC<EndCardProps> = ({ headline, cta, contact, mascot
           padding: `${u * 0.012}px ${u * 0.03}px`, opacity: usePop(22) }}>{contact}</div>}
       </AbsoluteFill>
       {mascot && <div style={{ position: "absolute", bottom: 0, right: tall ? width * 0.2 : width * 0.08 }}>
-        <Character src={mascot} height={height * (tall ? 0.36 : 0.8)} delay={6} from="right" /></div>}
+        <Character src={mascot} height={height * (tall ? 0.28 : 0.8)} delay={6} from="right" /></div>}
     </Paper>
   );
 };

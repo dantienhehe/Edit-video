@@ -170,7 +170,7 @@ def write_ass(cues, path: Path, w: int, h: int, style: str = "clean", font: str 
     """styles: clean (outline), box (solid box), tiktok (big uppercase, centre-low), brand (white on brand box)."""
     col = {"primary": "#FFFFFF", "outline": "#101010", "box": "#000000", "highlight": "#FFD700", **(colors or {})}
     fs, ol, align, mv = {"clean": (0.05, 3, 2, 0.04), "box": (0.048, 3, 2, 0.04), "brand": (0.046, 4, 2, 0.035),
-                         "tiktok": (0.055, 5, 2, 0.22)}.get(style, (0.052, 3, 2, 0.07))
+                         "tiktok": (0.05, 4, 2, 0.33)}.get(style, (0.052, 3, 2, 0.07))
     border_style = 3 if style in ("box", "brand") else 1
     prim = ass_color(col["primary"])
     if style == "box":

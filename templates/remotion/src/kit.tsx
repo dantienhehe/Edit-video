@@ -86,12 +86,12 @@ export const Decor: React.FC<{ c: Theme; n?: number }> = ({ c, n = 14 }) => {
 /** Diagonal brand stripes: cover at the end of a scene, uncover at the start of the next → seamless cut. */
 export const Wipe: React.FC<{ c: Theme; f: number; D: number; mode?: string }> = ({ c, f, D, mode = "wipe" }) => {
   const { width, height } = useVideoConfig();
-  const N = 9; const cols = [c.fg, c.accent, c.accent2];
+  const N = 7; const cols = [c.fg, c.accent, c.accent2];
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
   const items = cols.map((col, i) => {
-    const lag = i * 2;
-    const inP = interpolate(f, [lag, N + lag], [0, 1], clamp);           // reveal: stripes leave to the right
-    const outP = interpolate(f, [D - N - 6 + lag, D - 6 + lag], [0, 1], clamp); // cover: stripes enter from the left
+    const lag = i * 1.5, lagOut = (2 - i) * 1.5;   // the top stripe finishes covering exactly on the last frame
+    const inP = interpolate(f, [lag, N + lag], [0, 1], clamp);                         // reveal: stripes leave to the right
+    const outP = interpolate(f, [D - 1 - N - lagOut, D - 1 - lagOut], [0, 1], clamp);  // cover: stripes enter from the left
     let x: number;
     if (f < D / 2) x = ease(inP) * width * 1.6;
     else x = -width * 1.6 + ease(outP) * width * 1.6;
