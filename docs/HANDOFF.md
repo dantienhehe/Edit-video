@@ -32,7 +32,7 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
    - ✅ Xong: `vagent.deliver split|record|join`. Giới hạn asset thật là **20 MiB** → mảnh 19 MB (không phải 30), đuôi `.partNN.mp4`.
      Đã thử: tải 3 mảnh lên trang studio (id 804cc703…, 2fde42c1…, 13b319b5… = proxy synth-test 2,5 MB), tải về khớp sha256.
      Proxy Bàn dựng nên ≤ 19 MB → `make_proxy` hạ giới hạn xuống 19 MB.
-4. [ ] **Trang studio mới** (`studio/index.html`, viết lại, giữ màu/font/brand): tab Tạo video · Bàn dựng · Hàng chờ · Thư viện · Hướng dẫn.
+4. [x] **Trang studio mới** (`studio/index.html`, viết lại, giữ màu/font/brand): tab Tạo video · Bàn dựng · Hàng chờ · Thư viện · Hướng dẫn.
    - Tạo video: 3 ô chính (thương hiệu, loại video mới/footage, link + nội dung + ghi chú); công thức/phong cách/khung/giọng/nâng cao gập vào
      "Tuỳ chọn thêm"; mỗi nhóm chip tối đa 2 dòng + "Xem thêm"; bỏ ô Người nhận; ghi `by` = user.id().
    - Hàng chờ: nút Tải video (ghép mảnh), Mở Bàn dựng, **Edit ngay** (mở `https://claude.ai/new?q=` + lệnh: gắn repo, đọc CLAUDE.md, "xử lý phiếu <id>"),
@@ -44,6 +44,11 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
      tải lên (assets ≤ 20 MB), lọc theo loại/nhãn, nghe/xem thử.
    - Khai báo capability trước khi publish: `{assets:{upload:"interact"}, db:{}, user:{scopes:["profile"]}, downloads:true, sample:{}}`.
      Publish bằng `publish_files` (list_files trước), slug `761a197e-26d1-459d-b542-ba1197bfeff1`. Gọi `guide` (pages) trước lần publish đầu.
+   - ✅ Xong (bản 9 của artifact): 5 tab, hash `#tao #ban-dung #hang-cho #thu-vien #huong-dan`; đã thử Playwright với db giả (gửi phiếu, kéo đồ hoạ, gợi ý, xuất).
+     **Khác HANDOFF:** chỉnh sửa Bàn dựng lưu ở `jobs/<id>.editorEdits` (+ `editorBy`, `editorAt`) chứ không phải `edits`, vì `edits` đang là
+     lịch sử "Yêu cầu sửa" [{t,at,by}] — ghi đè sẽ mất dữ liệu. Xuất video thêm 1 dòng vào `edits` và đặt `status: "render"`.
+     "Dựng lại từ đầu" đặt `status: "moi", rebuild: true`. Gợi ý được chấp nhận → `editorEdits.add_beats` (build.py đã hỗ trợ).
+     Chưa chắc: tua video proxy phụ thuộc `/_blob/` hỗ trợ Range (máy thử không kiểm được); 3 asset thử ở mục 3 vẫn còn trong kho (xoá được).
 5. [ ] **Lịch ban đêm**: cập nhật prompt scheduled task "Marketing ngủ sớm – xử lý hàng chờ ban đêm" (list_triggers → update_trigger):
    xử lý `moi`, `sua`, `render` (render = áp `edits` rồi dựng lại, giao mảnh); footage → `vagent.reel` (draft→suggest→sheet→build);
    sau khi xong: PushNotification "Video <tên> xong"; xoá asset mảnh của phiếu `xong` > 30 ngày (delete_asset) và ghi `deliver.expired: true`.
