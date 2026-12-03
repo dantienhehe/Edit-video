@@ -19,6 +19,8 @@ export const useExit = () => {
   return interpolate(f, [durationInFrames - 8, durationInFrames], [1, 0], clamp);
 };
 
+import { Camera, TransitionOverlay, Look, TypoText } from "./cinema";
+
 /** Seeded pseudo-random (deterministic per frame render). */
 const rnd = (seed: number) => { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); };
 
@@ -52,7 +54,9 @@ export const Paper: React.FC<{ c: Theme; children?: React.ReactNode; grid?: bool
       )}
       {style === "paper" && <AbsoluteFill style={{ background: `radial-gradient(ellipse at center, transparent 55%, ${c.bg_alt}AA 100%)` }} />}
       {showDecor && <Decor c={c} />}
-      {children}
+      <Camera c={c}>{children}</Camera>
+      <Look c={c} />
+      <TransitionOverlay c={c} />
       {String((c as any).transition).startsWith("wipe") && <Wipe c={c} f={f} D={D} mode={(c as any).transition} />}
     </AbsoluteFill>
   );
@@ -123,7 +127,8 @@ export const Presenter: React.FC<{ src: string; env?: number[]; height: number; 
 /** Bold headline on a block with a hard offset shadow — the "sticker" title. */
 export const Sticker: React.FC<{ text: string; c: Theme; size: number; delay?: number; variant?: "solid" | "marker"; tilt?: number }> =
   ({ text, c, size, delay = 0, variant = "solid", tilt = -1.5 }) => {
-    const s = usePop(delay, 10);
+    const typo = (c as any).typo || "pop";
+    const s0 = usePop(delay, 10); const s = typo === "pop" ? s0 : Math.min(1, s0 * 1.6);
     const solid = variant === "solid";
     return (
       <div style={{ display: "inline-block", transform: `scale(${0.6 + 0.4 * s}) rotate(${tilt * s}deg)`, opacity: s }}>
@@ -131,7 +136,7 @@ export const Sticker: React.FC<{ text: string; c: Theme; size: number; delay?: n
           background: solid ? c.fg : c.highlight, color: solid ? c.paper : c.fg, fontWeight: 900, fontSize: size,
           padding: `${size * 0.22}px ${size * 0.45}px`, borderRadius: size * 0.18, lineHeight: 1.15, textAlign: "center",
           boxShadow: `${size * 0.12}px ${size * 0.12}px 0 ${solid ? c.accent : c.fg}`, letterSpacing: -0.5,
-        }}>{text}</div>
+        }}>{typo === "pop" ? text : <TypoText text={text} mode={typo} delay={delay + 3} />}</div>
       </div>
     );
   };

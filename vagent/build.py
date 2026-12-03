@@ -124,6 +124,10 @@ def check_todo(spec: dict) -> None:
         raise SystemExit(f"Còn TODO trong các cảnh: {', '.join(left)} — điền lời dẫn/props trước khi build.")
 
 
+TRANSITION_SFX = {"wipe": "swoosh_fast", "slide": "swoosh_fast", "whip": "whoosh", "zoom": "whoosh_low",
+                  "flash": "impact", "glitch": "click", "iris": "whoosh_low", "fade": "page_turn"}
+
+
 def resolve_theme(brand_theme: dict, *layers: dict) -> dict:
     """Merge theme layers; values like '$bg_warm' point at the brand theme's roles (styles never carry hex)."""
     t = dict(brand_theme)
@@ -175,9 +179,17 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
             if k in p:
                 p[k] = str(resolve(base, p[k]))
         p = brand_scene_params(b, typ, p)
-        if typ == "remotion" and transition:
-            mode = "wipe" if 0 < i < n - 1 else ("wipe-out" if i == 0 else "wipe-in")
-            p["props"]["theme"] = {**p["props"].get("theme", {}), "transition": mode}
+        if typ == "remotion":
+            cine = {}
+            if transition:
+                kind = transition if isinstance(transition, str) else "wipe"
+                cine["transition"] = kind if 0 < i < n - 1 else (f"{kind}-out" if i == 0 else f"{kind}-in")
+            for k in ("camera", "look", "typo"):   # cinematic layer: project default, scene override
+                v = sc.get(k, spec.get(k))
+                if v:
+                    cine[k] = v
+            if cine:
+                p["props"]["theme"] = {**p["props"].get("theme", {}), **cine}
         text = (sc.get("narration") or "").strip()
         raw_wav, seg_wav, vid = work / f"{sid}.voice.wav", work / f"{sid}.seg.wav", work / f"{sid}.mp4"
 
@@ -248,7 +260,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
             f = resolve(base, s["file"]) if "/" in s["file"] else ROOT / "assets" / "sfx" / f"{s['file']}.mp3"
             sfx.append((t0 + s.get("at", 0), f, s.get("gain", 0)))
         if transition and i < n - 1:
-            sfx.append((t0 + dur - 0.3, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx', 'swoosh_fast')}.mp3",
+            sfx.append((t0 + dur - 0.3, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx') or TRANSITION_SFX.get(transition if isinstance(transition, str) else 'wipe', 'swoosh_fast')}.mp3",
                         spec.get("transition_gain", -6)))
         t0 += dur
 

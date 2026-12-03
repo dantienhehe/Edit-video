@@ -8,6 +8,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { BaseProps, THEME } from "./theme";
+import { Paper } from "./kit";
+import { TypoText } from "./cinema";
 
 const useTheme = (t?: Partial<typeof THEME>) => ({ ...THEME, ...(t || {}) });
 // color strings below use theme keys only (brand-safe)
@@ -27,9 +29,9 @@ export const KineticTitle: React.FC<KineticTitleProps> = ({ kicker, words, highl
   const push = interpolate(f, [0, durationInFrames], [1, 1.06]);
   const out = interpolate(f, [durationInFrames - 10, durationInFrames], [1, 0], { extrapolateLeft: "clamp" });
   return (
-    <AbsoluteFill style={{ background: c.bg, fontFamily: c.font, justifyContent: "center", alignItems: "center", opacity: out }}>
+    <Paper c={c as any}><AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: (c as any).transition && (c as any).transition !== "none" ? 1 : out }}>
       <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 30% 20%, ${c.accent}22, transparent 55%)` }} />
-      <div style={{ transform: `scale(${push})`, width: "84%", textAlign: "center" }}>
+      <div style={{ transform: `scale(${(c as any).camera ? 1 : push})`, width: "84%", textAlign: "center" }}>
         {kicker && (
           <div style={{ color: c.accent, fontSize: unit * 0.032, fontWeight: 700, letterSpacing: 4, marginBottom: unit * 0.03,
             opacity: interpolate(f, [0, 12], [0, 1], { extrapolateRight: "clamp" }) }}>
@@ -38,6 +40,9 @@ export const KineticTitle: React.FC<KineticTitleProps> = ({ kicker, words, highl
         )}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: `${unit * 0.012}px ${unit * 0.025}px` }}>
           {words.map((w, i) => {
+            const typo = (c as any).typo;
+            if (typo && typo !== "pop") return <span key={i} style={{ color: highlight.includes(i) ? c.accent2 : c.fg, fontWeight: 800, fontSize: unit * 0.09, lineHeight: 1.15, display: "inline-block" }}>
+              <TypoText text={w} mode={typo} delay={6 + i * 5} /></span>;
             const s = spring({ frame: f - 6 - i * 5, fps, config: { damping: 14, mass: 0.6 } });
             return (
               <span key={i} style={{
@@ -48,7 +53,7 @@ export const KineticTitle: React.FC<KineticTitleProps> = ({ kicker, words, highl
           })}
         </div>
       </div>
-    </AbsoluteFill>
+    </AbsoluteFill></Paper>
   );
 };
 
