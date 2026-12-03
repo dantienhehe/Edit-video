@@ -68,8 +68,12 @@ def _gemini(text: str, out: Path, v: dict) -> None:
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Kore")}}}},
     }
-    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                      headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=180)
+    keys = [k.strip() for k in os.environ.get("GEMINI_API_KEYS", "").split(",") if k.strip()] or [os.environ["GEMINI_API_KEY"]]
+    for i, key in enumerate(keys):  # next key when one hits its quota (429)
+        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                          headers={"x-goog-api-key": key}, json=body, timeout=180)
+        if r.status_code != 429 or i == len(keys) - 1:
+            break
     r.raise_for_status()
     part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
     data = base64.b64decode(part["data"])
