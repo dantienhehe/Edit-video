@@ -79,7 +79,7 @@ Chỉ đặt `y:`/`x:` khi muốn cố định vị trí; mặc định để m�
 - `output/<tên>.timeline.json`: `W,H,fps,total,speech_end`; `segs` [{i,out0,dur,tin,tout,src,zoom,ax,ay,dx,dy,mirror}];
   `overlays` [{beat (chỉ số trong `beats`), kind, t0,t1, x,y (tâm lớp đầu, tỉ lệ khung), cx,cy,w,h (khung bao, px), text/items/value/label…, color, behind}];
   `cues` [{i,t0,t1,words:[[chữ,t0,t1]]}]; `captions` {style,size,y}; `music` {gain,style}; `outro` {t0,t1,headline,cta}.
-- `output/<tên>.proxy.mp4`: footage đã cắt (chưa đồ hoạ) + tiếng đã trộn, 540x960 / 960x540, bitrate tự hạ để ≤ 30 MB. Trang vẽ đồ hoạ/phụ đề lên trên theo timeline.
+- `output/<tên>.proxy.mp4`: footage đã cắt (chưa đồ hoạ) + tiếng đã trộn, 540x960 / 960x540, bitrate tự hạ để ≤ 19 MB. Trang vẽ đồ hoạ/phụ đề lên trên theo timeline.
 - Chỉnh sửa: `edits.json` cạnh reel.yaml (trang ghi vào `jobs/<id>.edits`, phiên Claude chép ra file) hoặc khoá `edits:` trong reel.yaml (file ghi đè khoá):
 ```json
 {"beats":    {"0": {"text": "CHỮ MỚI"}, "2": {"x": 0.3, "y": 0.4, "scale": 0.8, "t0": 5.0, "t1": 7.5}, "4": {"hidden": true}},

@@ -26,9 +26,12 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
    `drive.usercontent.google.com/download?id=..&confirm=t`). Lỗi quyền → thông báo rõ "đổi chia sẻ thành Bất kỳ ai có đường liên kết".
    - ✅ Xong: `python3 -m vagent.fetch <link...> -o <thư mục>`; đã thử tải file công khai (header OK) + báo lỗi quyền cho file/thư mục riêng tư.
      Chưa chắc: tải thư mục công khai chưa thử thật (gdown 6.5 liệt kê ≤ 50 file/thư mục).
-3. [ ] **Giao video bằng mảnh**: `vagent/deliver.py` — cắt mp4 thành mảnh byte ≤ 30 MB (`<tên>.part01`…), manifest {name,size,parts[]}.
+3. [x] **Giao video bằng mảnh**: `vagent/deliver.py` — cắt mp4 thành mảnh byte ≤ 30 MB (`<tên>.part01`…), manifest {name,size,parts[]}.
    Phiên Claude tải từng mảnh bằng tool `upload_asset` lên artifact studio, ghi `jobs/<id>.deliver = {name,size,mime,parts:[assetId]}`.
    Trang ghép bằng fetch("/_blob/"+id) → Blob → `downloads.save`. Bản proxy + timeline.json cũng upload asset → `jobs/<id>.editor = {proxy, timeline}`.
+   - ✅ Xong: `vagent.deliver split|record|join`. Giới hạn asset thật là **20 MiB** → mảnh 19 MB (không phải 30), đuôi `.partNN.mp4`.
+     Đã thử: tải 3 mảnh lên trang studio (id 804cc703…, 2fde42c1…, 13b319b5… = proxy synth-test 2,5 MB), tải về khớp sha256.
+     Proxy Bàn dựng nên ≤ 19 MB → `make_proxy` hạ giới hạn xuống 19 MB.
 4. [ ] **Trang studio mới** (`studio/index.html`, viết lại, giữ màu/font/brand): tab Tạo video · Bàn dựng · Hàng chờ · Thư viện · Hướng dẫn.
    - Tạo video: 3 ô chính (thương hiệu, loại video mới/footage, link + nội dung + ghi chú); công thức/phong cách/khung/giọng/nâng cao gập vào
      "Tuỳ chọn thêm"; mỗi nhóm chip tối đa 2 dòng + "Xem thêm"; bỏ ô Người nhận; ghi `by` = user.id().

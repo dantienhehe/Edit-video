@@ -544,7 +544,7 @@ def write_timeline(path: Path, W, H, total, segs, beat_ovs, raw_cues, copt, cap_
     return path
 
 
-def make_proxy(segs, mix: Path, total: float, out: Path, W, H, cache: Path, log=print, limit_mb: float = 30.0) -> Path:
+def make_proxy(segs, mix: Path, total: float, out: Path, W, H, cache: Path, log=print, limit_mb: float = 19.0) -> Path:
     """bản xem trước nhẹ cho Bàn dựng: footage đã cắt theo EDL (chưa đồ hoạ) + tiếng đã trộn; 540x960 / 960x540, ≤ limit_mb."""
     pw, ph = (540, 960) if H > W else (960, 540) if W > H else (720, 720)
     if W * H != 0 and abs(W / H - pw / ph) > 0.02: pw, ph = (int(round(540 * W / H / 2)) * 2, 540) if W > H else (540, int(round(540 * H / W / 2)) * 2)
