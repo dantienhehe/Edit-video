@@ -22,8 +22,10 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
      `music: {gain?}`, `outro: {headline?, cta?}`. Đồ hoạ có x/y từ edits thì không tự né (free).
    - ✅ Xong (03/12): `load_edits`, `write_timeline`, `make_proxy` + lệnh `vagent.reel editor`; thử trên `reel-synth.yaml` (clip tổng hợp).
      Chưa chắc: `scale` không áp cho image/video (VidOv); chỉ số beats/segs lệch nếu sửa reel.yaml sau khi đã có edits.
-2. [ ] **Footage từ Drive**: `vagent/fetch.py` — link file/thư mục Drive → tải về `input/` (gdown hoặc
+2. [x] **Footage từ Drive**: `vagent/fetch.py` — link file/thư mục Drive → tải về `input/` (gdown hoặc
    `drive.usercontent.google.com/download?id=..&confirm=t`). Lỗi quyền → thông báo rõ "đổi chia sẻ thành Bất kỳ ai có đường liên kết".
+   - ✅ Xong: `python3 -m vagent.fetch <link...> -o <thư mục>`; đã thử tải file công khai (header OK) + báo lỗi quyền cho file/thư mục riêng tư.
+     Chưa chắc: tải thư mục công khai chưa thử thật (gdown 6.5 liệt kê ≤ 50 file/thư mục).
 3. [ ] **Giao video bằng mảnh**: `vagent/deliver.py` — cắt mp4 thành mảnh byte ≤ 30 MB (`<tên>.part01`…), manifest {name,size,parts[]}.
    Phiên Claude tải từng mảnh bằng tool `upload_asset` lên artifact studio, ghi `jobs/<id>.deliver = {name,size,mime,parts:[assetId]}`.
    Trang ghép bằng fetch("/_blob/"+id) → Blob → `downloads.save`. Bản proxy + timeline.json cũng upload asset → `jobs/<id>.editor = {proxy, timeline}`.

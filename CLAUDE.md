@@ -56,6 +56,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 - ASR nghe nhầm tên riêng → thêm vào `vagent/reel/asr_fix.yaml` (chung) hoặc `asr_fix:` trong brand.yaml, không sửa tay từng video.
 - Footage quay camera trước bị lật gương (chữ ngược) → `mirror: true`.
 - Cần `models/` (u2net + YuNet + ASR): `bash setup/download_models.sh`.
+- Footage từ link Drive: `python3 -m vagent.fetch <link file/thư mục> -o projects/<slug>/input` (link phải để "Bất kỳ ai có đường liên kết").
 
 ## Chỉnh sửa footage có sẵn (`python -m vagent.footage ...`)
 `cut-silence` (cắt khoảng lặng) · `trim` · `concat` · `clean-audio` (khử ồn + loudnorm) · `transcribe` (Whisper → .srt) · `burn-subs` · `scenes` (dò điểm cắt) · `vertical` (16:9 → 9:16 nền mờ) · `pip` (webcam góc màn hình) · `logo`.
