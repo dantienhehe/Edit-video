@@ -60,8 +60,10 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
    - ✅ Xong: `python3 -m vagent.library seed|check`; đã tải 19 emoji Fluent (15 bản động APNG + 4 bản 3D tĩnh; "Star-struck" không có) và
      5 nhạc nền 40 s lên trang, ghi `library/seed-*` (24 doc). Kho asset không nhận .mp3 → nhạc là AAC trong vỏ .mp4.
      Mixkit: domain mở nhưng chưa có danh sách id (`references/library_sources.yaml` để trống). Pexels: domain chặn + chưa có key → bỏ qua.
-7. [ ] Kiểm thử đầu-cuối trên `projects/reel-test-inbox` (footage ở `input/k5.mp4` không có trên GitHub — nếu thiếu thì tạo clip thử
+7. [x] Kiểm thử đầu-cuối trên `projects/reel-test-inbox` (footage ở `input/k5.mp4` không có trên GitHub — nếu thiếu thì tạo clip thử
    bằng ffmpeg + piper, hoặc bỏ qua bước cần footage), cập nhật CLAUDE.md + docs/REEL.md, commit, push.
+   - ✅ Xong: `reel-synth.yaml` + edits (sửa chữ, dời chips, thêm popup, cỡ phụ đề, nhạc) → build OK (LUFS −14,9 với giọng piper), proxy 2,5 MB,
+     deliver 3 mảnh ghép khớp sha1. Chưa thử với footage người thật (k5.mp4 gốc không có trên GitHub).
 8. [ ] (Nếu còn dư) Học thêm thiết kế từ video TikTok/YouTube (Claude in Chrome nếu có, không thì WebSearch bài phân tích) → thêm 2–3
    công thức/phong cách mới trong `recipes/`, `styles/` + mẫu `reel.yaml` cho footage người nói (vd. phỏng vấn hỏi–đáp, review khoá học, CTA 15 s).
 

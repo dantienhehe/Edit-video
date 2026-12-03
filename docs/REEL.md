@@ -97,6 +97,13 @@ Chỉ đặt `y:`/`x:` khi muốn cố định vị trí; mặc định để m�
 `echo "<lời>" | python3 -m piper -m models/piper-vi-vais1000/vi_VN-vais1000-medium.onnx -c ...onnx.json -f k5.wav` rồi
 `ffmpeg -f lavfi -i testsrc2=s=1080x1920:r=30:d=<giây> -i k5.wav -shortest input/k5.mp4` (`pip install piper-tts`).
 
+## Giao qua trang studio (phiếu footage)
+1. `python3 -m vagent.fetch <link Drive> -o projects/<slug>/input` → `draft` → `suggest --write` → `sheet` → `build`.
+2. `python3 -m vagent.deliver split output/<tên>.mp4` → Artifact publish `asset: true` các mảnh (đúng thứ tự) → `vagent.deliver record` → phiếu `deliver`.
+3. Upload `output/<tên>.proxy.mp4` và `output/<tên>.timeline.json` (asset) → phiếu `editor: {proxy, timeline}` → nút "Mở Bàn dựng" hiện trên Hàng chờ.
+4. Phiếu `render` (người dùng bấm "Xuất video" ở Bàn dựng): chép `editorEdits` thành `edits.json` cạnh reel.yaml → `build` → giao lại (v2, v3…).
+Kiểm thử đầu-cuối (03/12): `reel-synth.yaml` + edits.json mẫu → build 15,5 s mất ~65 s trên cloud 2 nhân; mp4 40 MB → 3 mảnh; ghép khớp sha1.
+
 ## Quy trình cho Claude
 1. `draft` → đọc transcript in ra, xác định câu hỏi/đoạn hay/đoạn hỏng, viết `clips` + `beats` (mỗi 3–6 s một nhịp đồ hoạ, đừng dày hơn).
 2. `transcript` → soát `*.edit.txt`: lời nhầm thì thêm `fix:` (lỗi chung → `asr_fix.yaml`), đoạn cắt sai thì chỉnh `from/to` hoặc `raw`.

@@ -50,7 +50,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 | Quảng cáo dọc kiểu hook số liệu | skill `vstep-ads-video-edit` | — |
 
 ## Footage người nói → video marketing (`python3 -m vagent.reel ...`)
-`draft` (tạo reel.yaml + in lời) · `transcript` (lời sau cắt) · `sheet` (contact sheet mốc đồ hoạ) · `build`. Chi tiết: `docs/REEL.md`.
+`draft` (tạo reel.yaml + in lời, tự gợi ý beats) · `suggest` · `transcript` (lời sau cắt) · `sheet` (contact sheet mốc đồ hoạ) · `build` (+ timeline.json, proxy.mp4 cho Bàn dựng) · `editor` (chỉ dữ liệu Bàn dựng). Chỉnh sửa tay từ Bàn dựng: `edits.json` cạnh reel.yaml. Chi tiết: `docs/REEL.md`.
 - Đồ hoạ khai báo trong `beats:` với `at: "<lời nói>"` → không lệch khi cắt lại. Loại: hook, lower_third, question, behind (chữ sau người),
   popup, chips, checks, logos, image/video (chia đôi khung), stat, punch, flash, leak, sfx.
 - ASR nghe nhầm tên riêng → thêm vào `vagent/reel/asr_fix.yaml` (chung) hoặc `asr_fix:` trong brand.yaml, không sửa tay từng video.
@@ -84,7 +84,7 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Remotion cần Chrome headless: tự tải lần đầu, hoặc đặt `REMOTION_BROWSER=/đường/dẫn/chrome`.
 
 ## Studio "Marketing ngủ sớm" (trang web cho nhân sự) & hàng chờ
-- Trang: https://claude.ai/artifact/FargD7S8XKNENED1cmt3EY (mã nguồn `studio/`; slug `761a197e-26d1-459d-b542-ba1197bfeff1`). Nhân sự chọn thương hiệu / công thức / phong cách / khung hình / giọng, dán nội dung hoặc link Drive, hoặc chọn "Edit video quay sẵn".
+- Trang: https://claude.ai/artifact/FargD7S8XKNENED1cmt3EY (mã nguồn `studio/`; slug `761a197e-26d1-459d-b542-ba1197bfeff1`). 5 tab: Tạo video (thương hiệu, loại, link/nội dung; tuỳ chọn gập) · Bàn dựng · Hàng chờ (Tải video, Mở Bàn dựng, Edit ngay, Yêu cầu sửa, Dựng lại) · Thư viện (video mẫu + tư liệu `library`, `python3 -m vagent.library seed`) · Hướng dẫn. Capability: assets(upload interact), db, user(profile), downloads, sample.
 - Phiếu nằm trong database của artifact, collection `jobs`: `title, content, link, files[{id,name}], brand, recipe, style, format, dur, voice, mode (new|footage), foot[], note, who, prompt` + do Claude ghi: `status (moi|dang|sua|xong|can), progress (1 dòng), pct (0–100), output (link https), reply (1 câu), chat (link phiên dựng nếu có), project (thư mục projects/<slug>), projectFile (id project.yaml trên Drive, để sửa ở phiên khác)`; do trang ghi: `priority (true = Dựng ngay), edits[{t,at,by}]` (yêu cầu sửa), `editorEdits` (chỉnh sửa Bàn dựng → chép thành `edits.json` cạnh reel.yaml), `rebuild` (dựng lại từ đầu); Claude ghi thêm `deliver {name,size,mime,sha1,parts[]}`, `editor {proxy,timeline}` (id asset). Trạng thái thêm `render` = Bàn dựng bấm Xuất video.
 - Lệnh trong chat: "xử lý hàng chờ studio" (mọi phiếu `moi` + `sua`, `priority` trước, rồi cũ trước) · "xử lý phiếu <id>" (một phiếu) · "sửa phiếu <id>" (áp yêu cầu mới nhất trong `edits`).
 - Xử lý: `db_get`/`db_query` slug trên → `status: "dang"`, `progress`, `pct` → dựng theo `prompt` (studio-intake / footage auto), cập nhật `progress`/`pct` ở các mốc: kịch bản 20 · giọng 40 · render 60–90 · QC/tải Drive 95 → `status: "xong"`, `pct: 100`, `output` (link Drive), `reply`, `project`. Thiếu thông tin → `status: "can"` + `reply` hỏi lại. File tải lên đọc bằng `read_asset`.
