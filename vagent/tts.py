@@ -64,8 +64,7 @@ def _gemini(text: str, out: Path, v: dict) -> None:
     style = v.get("style", "Đọc bằng tiếng Việt chuẩn giọng miền Bắc, như một giảng viên trẻ thân thiện, rõ ràng, nhịp vừa phải")
     verbatim = not model.startswith("gemini-2.")  # Gemini 3.x TTS reads the text verbatim: style goes in the system instruction
     body = {
-        "contents": [{"parts": [{"text": text if verbatim else f"{style}: {text}"}]}],
-        **({"systemInstruction": {"parts": [{"text": style}]}} if verbatim else {}),
+        "contents": [{"parts": [{"text": text, "speech_metadata": {"style": style}} if verbatim else {"text": f"{style}: {text}"}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Kore")}}}},
     }
@@ -73,8 +72,12 @@ def _gemini(text: str, out: Path, v: dict) -> None:
                       headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, json=body, timeout=180)
     r.raise_for_status()
     part = r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+    data = base64.b64decode(part["data"])
+    if data[:4] == b"RIFF":  # Gemini 3.x returns WAV by default
+        wav = out.with_suffix(".src.wav"); wav.write_bytes(data)
+        return _to_wav(wav, out)
     pcm = out.with_suffix(".pcm")
-    pcm.write_bytes(base64.b64decode(part["data"]))
+    pcm.write_bytes(data)
     rate = 24000
     mt = part.get("mimeType", "")
     if "rate=" in mt:
