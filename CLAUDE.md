@@ -9,6 +9,12 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 - Nền mặc định theo brand guideline: **trắng + lưới phối cảnh** (`bgStyle: grid`), hạt trang trí màu thương hiệu ở hai mép (`decor`). Nền giấy ấm: `theme: {bgStyle: paper, bg: "#FFEFDA"}` trong project.yaml.
 - Mascot "giảng bài": thêm `presenter: <tư thế>` (hoặc `mascot:`) vào props, pipeline truyền độ lớn giọng từng frame (`voiceEnv`) để mascot nhún/nói theo lời dẫn.
 - Chuyển cảnh: `transition: wipe` ở đầu project.yaml → dải màu thương hiệu quét qua giữa các cảnh Remotion + tiếng `swoosh_fast` tự động.
+- **Lớp điện ảnh** (`templates/remotion/src/cinema.tsx`, mọi composition dùng Paper + KineticTitle), đặt ở đầu project.yaml hoặc từng cảnh:
+  `transition:` wipe · fade · flash · iris · zoom · slide · whip · glitch (SFX tự chọn theo kiểu) ·
+  `camera:` push_in · pull_out · pan_left · pan_right · tilt_up · drift · handheld · punch ·
+  `typo:` pop · typewriter · rise · slam · blur · stagger · scramble ·
+  `look:` film | letterbox, grain, vignette, light_leak (viền/hạt/loé đều màu brand).
+  Hiệu ứng ngoài danh sách → khối HyperFrames (skill `hyperframes-registry`, render riêng rồi ghép `type: video`).
 - Lưu ý: áo mascot in logo UniTutor — với video UniWrite/khác, nhắc người dùng nếu cần mascot áo riêng.
 - Brand kit mới: tạo `brands/<key>/` theo `brands/README.md`.
 
@@ -69,6 +75,7 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Phiếu nằm trong database của artifact, collection `jobs`: `title, content, link, files[{id,name}], brand, recipe, style, format, dur, voice, mode (new|footage), foot[], note, who, prompt` + do Claude ghi: `status (moi|dang|sua|xong|can), progress (1 dòng), pct (0–100), output (link https), reply (1 câu), chat (link phiên dựng nếu có), project (thư mục projects/<slug>), projectFile (id project.yaml trên Drive, để sửa ở phiên khác)`; do trang ghi: `priority (true = Dựng ngay), edits[{t,at}]` (yêu cầu sửa).
 - Lệnh trong chat: "xử lý hàng chờ studio" (mọi phiếu `moi` + `sua`, `priority` trước, rồi cũ trước) · "xử lý phiếu <id>" (một phiếu) · "sửa phiếu <id>" (áp yêu cầu mới nhất trong `edits`).
 - Xử lý: `db_get`/`db_query` slug trên → `status: "dang"`, `progress`, `pct` → dựng theo `prompt` (studio-intake / footage auto), cập nhật `progress`/`pct` ở các mốc: kịch bản 20 · giọng 40 · render 60–90 · QC/tải Drive 95 → `status: "xong"`, `pct: 100`, `output` (link Drive), `reply`, `project`. Thiếu thông tin → `status: "can"` + `reply` hỏi lại. File tải lên đọc bằng `read_asset`.
+- Phiếu có `adv` (transition/camera/typo/look/hf) → đặt vào project.yaml; `adv.hf` = tên khối HyperFrames cần dùng. Phiếu có `ref` → skill `style-learn` (xem video mẫu, áp phong cách); `learn: true` → lưu style mới (`styles/<key>.yaml` + db `styles/<key>` để trang hiện ★ + Drive "Marketing ngủ sớm/Phong cách").
 - Phiếu `sua`: mở lại `projects/<project>/`, sửa đúng cảnh được nêu, `vagent.build --only <cảnh>` (cache giữ cảnh khác), tải bản mới lên Drive (tên thêm `v2`, `v3`…), cập nhật `output` + `reply` ghi rõ đã sửa gì. Lịch ban đêm làm việc trên máy mới, nên nếu không còn thư mục dự án thì dựng lại từ `prompt` + toàn bộ `edits`.
 - Giao video: Google Drive "Marketing ngủ sớm/Đã dựng" (id `1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7`), `output` = link Drive.
 - Lịch tự động: mỗi giờ từ 1h–7h sáng (giờ VN+1, Asia/Shanghai) một phiên cloud xử lý các phiếu `moi`.

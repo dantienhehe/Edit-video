@@ -9,3 +9,7 @@ Dùng: `style: <tên>` trong project.yaml hoặc trong recipe. Thứ tự ghi đ
 | paper-explainer | Giải thích kinh tế/tài chính, số liệu | Bars, Donut, Lines, TermEquation, QuoteCard, ImageCallout |
 | stickman | Kể chuyện, tình huống, mẹo học | StickScene (nhân vật que + đạo cụ + thoại) |
 | kinetic-short | Video dọc ngắn, quảng cáo | KineticTitle, StatReveal, IconCards, MascotSay |
+
+
+## Phong cách học từ video tham khảo
+Tạo bằng skill `style-learn` (trường `source`, `learned`, `pacing`, `needs`). Trang studio đọc thêm danh sách từ database `styles` (đánh dấu ★).
