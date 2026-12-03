@@ -98,9 +98,10 @@ people:
 # Giọng đọc mặc định của cả họ thương hiệu (project.yaml / thương hiệu con có thể ghi đè)
 voice:
   engine: gemini                 # gemini → (lỗi/thiếu key) edge → piper
-  gemini_voice: Kore             # nữ, rõ ràng; thử thêm: Aoede, Leda (nữ) · Charon, Orus (nam)
-  style: "Đọc bằng tiếng Việt chuẩn, giọng nữ trẻ, thân thiện như một mentor, rõ ràng, nhịp vừa phải, nhấn nhẹ vào từ khoá"
-  name: vi-VN-HoaiMyNeural       # dùng khi rơi về edge
+  gemini_model: gemini-3.8-flash-tts
+  gemini_voice: vi-vn-assistant-5   # giọng nam người Việt, podcast, ấm (người dùng chọn 03/12/2026)
+  style: "Giọng miền Nam Sài Gòn, nói chuyện tự nhiên như đang tâm sự với bạn bè, nhịp hơi nhanh, nhấn nhá nhẹ nhàng vừa phải, không cường điệu, không giọng phát thanh viên hay đọc tin tức."
+  name: vi-VN-NamMinhNeural      # dùng khi rơi về edge (giọng nam cho khớp)
   rate: "+0%"
   lang: vi
 

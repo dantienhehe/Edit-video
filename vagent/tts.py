@@ -182,6 +182,9 @@ ENGINES = {"gemini": _gemini, "chirp": _chirp, "edge": _edge, "fpt": _fpt, "elev
 FALLBACK_ORDER = ["edge", "piper", "gtts", "espeak"]
 
 
+NATURAL = {"gemini", "chirp", "eleven", "openai"}
+
+
 def synthesize(text: str, out: Path, voice: dict | None = None, pronunciations: dict | None = None) -> str:
     """Write 48 kHz stereo WAV to `out`. Returns the engine that succeeded."""
     v = {**DEFAULT_VOICE, **(voice or {})}
@@ -200,7 +203,8 @@ def synthesize(text: str, out: Path, voice: dict | None = None, pronunciations: 
             errors.append("piper: models/piper-vi-vais1000 missing (run setup/download_models.sh)")
             continue
         try:
-            ENGINES[eng](spoken, out, v)
+            # LLM voices (gemini, chirp, eleven) đọc đúng tên riêng/tiếng Anh: không phiên âm kiểu "Diu ni rai"
+            ENGINES[eng](text if eng in NATURAL and not v.get("pronounce") else spoken, out, v)
             return eng
         except Exception as e:  # noqa: BLE001
             errors.append(f"{eng}: {str(e)[:140]}")
