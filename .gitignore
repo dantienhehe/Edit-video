@@ -11,3 +11,4 @@ models/
 templates/remotion/public/brands/
 .cache/
 .studio_env
+projects/*/dist/
