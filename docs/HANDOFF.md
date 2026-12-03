@@ -10,7 +10,7 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
   Đã thử trên `projects/reel-test-inbox` (clip 12 s). Còn có thể tinh chỉnh luật (chips cho "tư vấn và hỗ trợ…").
 
 ## Còn làm (theo thứ tự)
-1. [ ] **Dữ liệu Bàn dựng** (`vagent/reel/build.py`):
+1. [x] **Dữ liệu Bàn dựng** (`vagent/reel/build.py`):
    - Xuất `output/<tên>.timeline.json`: W,H,fps,total; segs [{i,out0,dur,tin,tout,src,zoom,ax,ay,mirror}];
      overlays [{beat (chỉ số trong beats), kind, t0,t1, x,y (tỉ lệ khung), w,h (px), text/items/value/label, color}];
      cues [{i,t0,t1,words:[[w,t0,t1]]}]; captions {style,size,y}; music {gain}; outro {...}.
@@ -20,6 +20,8 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
      `beats: {"<i>": {text?, items?, value?, label?, x?, y?, scale?, t0?, t1?, hidden?}}`,
      `captions: {size?, y?, style?, cues: {"<i>": "chữ mới"}}`, `segs: {"<i>": {zoom?, dx?, dy?, mirror?, removed?}}`,
      `music: {gain?}`, `outro: {headline?, cta?}`. Đồ hoạ có x/y từ edits thì không tự né (free).
+   - ✅ Xong (03/12): `load_edits`, `write_timeline`, `make_proxy` + lệnh `vagent.reel editor`; thử trên `reel-synth.yaml` (clip tổng hợp).
+     Chưa chắc: `scale` không áp cho image/video (VidOv); chỉ số beats/segs lệch nếu sửa reel.yaml sau khi đã có edits.
 2. [ ] **Footage từ Drive**: `vagent/fetch.py` — link file/thư mục Drive → tải về `input/` (gdown hoặc
    `drive.usercontent.google.com/download?id=..&confirm=t`). Lỗi quyền → thông báo rõ "đổi chia sẻ thành Bất kỳ ai có đường liên kết".
 3. [ ] **Giao video bằng mảnh**: `vagent/deliver.py` — cắt mp4 thành mảnh byte ≤ 30 MB (`<tên>.part01`…), manifest {name,size,parts[]}.

@@ -1,0 +1,27 @@
+# Bản thử với clip tổng hợp (testsrc + giọng piper) — dùng khi không có footage thật input/k5.mp4.
+# Tạo clip: xem docs/REEL.md mục "Kiểm thử". Giọng piper đọc "inbox", "ACCA" sai nên mốc neo vào từ khác.
+name: synth-test
+title: Chưa biết bắt đầu ACCA từ đâu?
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+sources:
+  k5: input/k5.mp4
+clips:
+  - {src: k5}
+beats:
+  - {at: "start+0.1", do: hook, text: "CHƯA BIẾT BẮT ĐẦU TỪ ĐÂU?", until: "thì"}
+  - {at: "tư vấn", do: behind, text: "TƯ VẤN", until: "lộ trình"}
+  - {at: "lộ trình", do: chips, items: ["Tư vấn lộ trình", "Hỗ trợ lớp ACCA"], until: "nhé+0.3"}
+  - {at: "tích lũy", do: punch}
+  - {at: "hôm nay", do: popup, text: "ACCA", color: accent, y: 0.2, until: "+1.5"}
+  - {at: "hành trình", do: logos, files: ["brand:unitutor"], title: "OFFER BIG4", until: "end"}
+captions:
+  style: box
+  keywords: [tư vấn, ACCA]
+music: {style: upbeat, gain: -21}
+outro:
+  headline: Luyện ACCA lớp nhỏ cùng UniTutor
+  cta: Inbox ngay
+  contact: auto
+  dur: 3.5

@@ -10,7 +10,8 @@ Khác với bản trước: mọi thứ **tự động hoặc khai báo trong 1 
 python3 -m vagent.reel draft input/a.mp4 input/b.mp4 -o projects/<slug>/reel.yaml --brand unigroup --sub unitutor --title "..."
 python3 -m vagent.reel transcript projects/<slug>/reel.yaml   # lời sau khi cắt → output/<tên>.edit.txt (đọc để đặt nhịp)
 python3 -m vagent.reel sheet projects/<slug>/reel.yaml        # contact sheet các mốc đồ hoạ (~40 s) → duyệt bố cục
-python3 -m vagent.reel build projects/<slug>/reel.yaml        # mp4 + .srt + transcript + edl.json
+python3 -m vagent.reel build projects/<slug>/reel.yaml        # mp4 + .srt + transcript + edl.json + timeline.json + proxy.mp4
+python3 -m vagent.reel editor projects/<slug>/reel.yaml       # chỉ dữ liệu Bàn dựng (timeline.json + proxy.mp4), ~15 s, chưa render đồ hoạ
 ```
 Tốc độ máy cloud 2 nhân: render ≈ 4–5 s cho mỗi giây video (2 phút ≈ 9–10 phút). Hình được cache theo nội dung spec:
 chỉ đổi nhạc/SFX thì không phải render hình lại.
@@ -73,6 +74,28 @@ outro: {headline: "Luyện ACCA lớp nhỏ cùng UniTutor", cta: "Inbox ngay", 
 **Mốc thời gian:** `at`/`until` nhận lời nói (`"inbox"`, `"Big4#2"` = lần thứ 2, `"nhé+0.3"` = lệch 0,3 s), `start`, `end`, số giây,
 hoặc `until: "+2.5"` (2,5 s sau `at`). Không tìm thấy lời → báo lỗi kèm gợi ý mở `*.transcript.txt`.
 Chỉ đặt `y:`/`x:` khi muốn cố định vị trí; mặc định để máy tự né mặt và né nhau.
+
+## Bàn dựng (sửa tay trên trang studio)
+- `output/<tên>.timeline.json`: `W,H,fps,total,speech_end`; `segs` [{i,out0,dur,tin,tout,src,zoom,ax,ay,dx,dy,mirror}];
+  `overlays` [{beat (chỉ số trong `beats`), kind, t0,t1, x,y (tâm lớp đầu, tỉ lệ khung), cx,cy,w,h (khung bao, px), text/items/value/label…, color, behind}];
+  `cues` [{i,t0,t1,words:[[chữ,t0,t1]]}]; `captions` {style,size,y}; `music` {gain,style}; `outro` {t0,t1,headline,cta}.
+- `output/<tên>.proxy.mp4`: footage đã cắt (chưa đồ hoạ) + tiếng đã trộn, 540x960 / 960x540, bitrate tự hạ để ≤ 30 MB. Trang vẽ đồ hoạ/phụ đề lên trên theo timeline.
+- Chỉnh sửa: `edits.json` cạnh reel.yaml (trang ghi vào `jobs/<id>.edits`, phiên Claude chép ra file) hoặc khoá `edits:` trong reel.yaml (file ghi đè khoá):
+```json
+{"beats":    {"0": {"text": "CHỮ MỚI"}, "2": {"x": 0.3, "y": 0.4, "scale": 0.8, "t0": 5.0, "t1": 7.5}, "4": {"hidden": true}},
+ "captions": {"size": 60, "y": 0.7, "style": "box", "cues": {"1": "chữ phụ đề mới"}},
+ "segs":     {"0": {"zoom": 1.15, "dx": 0.0, "dy": 0.02, "mirror": false}, "3": {"removed": true}},
+ "music":    {"gain": -26}, "outro": {"headline": "...", "cta": "..."}}
+```
+  Chỉ số `beats` = vị trí trong `beats:` của reel.yaml; chỉ số `segs` = `segs[].i` (đánh số toàn cục theo các đoạn sau cắt);
+  `t0/t1` là giây trên video đã cắt; `x/y` = tâm lớp đầu theo tỉ lệ khung — đồ hoạ có x/y thì không tự né mặt nữa.
+  Phụ đề sửa chữ thì thời gian từng từ chia lại theo độ dài. Đoạn bị xoá → đồ hoạ neo vào lời trong đoạn đó tự bỏ (có cảnh báo).
+  Lưu ý: đổi `beats`/`clips` trong reel.yaml sau khi đã có edits có thể làm lệch chỉ số → chạy `editor` lại và kiểm tra.
+
+## Kiểm thử không có footage thật
+`projects/reel-test-inbox/reel-synth.yaml` dùng clip tổng hợp: giọng piper + `testsrc2` →
+`echo "<lời>" | python3 -m piper -m models/piper-vi-vais1000/vi_VN-vais1000-medium.onnx -c ...onnx.json -f k5.wav` rồi
+`ffmpeg -f lavfi -i testsrc2=s=1080x1920:r=30:d=<giây> -i k5.wav -shortest input/k5.mp4` (`pip install piper-tts`).
 
 ## Quy trình cho Claude
 1. `draft` → đọc transcript in ra, xác định câu hỏi/đoạn hay/đoạn hỏng, viết `clips` + `beats` (mỗi 3–6 s một nhịp đồ hoạ, đừng dày hơn).

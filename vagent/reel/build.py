@@ -42,6 +42,32 @@ class Spec:
         return p if p.is_absolute() else (self.base / p)
 
 
+# ---------- chỉnh sửa từ Bàn dựng ----------
+def _merge(a: dict, b: dict) -> dict:
+    out = dict(a)
+    for k, v in (b or {}).items():
+        out[k] = _merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def load_edits(sp: "Spec") -> dict:
+    """edits.json cạnh reel.yaml (Bàn dựng ghi) + khoá `edits:` trong reel.yaml; file ghi đè khoá.
+    beats {"<i>": {text, items, value, label, x, y, scale, t0, t1, hidden}} · captions {size, y, style, cues {"<i>": "chữ"}}
+    segs {"<i>": {zoom, dx, dy, mirror, removed}} · music {gain} · outro {headline, cta}."""
+    e = dict(sp.get("edits") or {})
+    f = sp.base / "edits.json"
+    if f.exists():
+        e = _merge(e, json.loads(f.read_text(encoding="utf-8")) or {})
+    for k in ("beats", "segs"):
+        e[k] = {str(i): v for i, v in (e.get(k) or {}).items()}
+    cap = dict(e.get("captions") or {}); cap["cues"] = {str(i): v for i, v in (cap.get("cues") or {}).items()}
+    e["captions"] = cap
+    return e
+
+
+TEXT_KEYS = ("text", "items", "value", "label", "name", "role", "title", "headline", "cta")
+
+
 # ---------- neo thời gian theo lời nói ----------
 class Timeline:
     def __init__(self, words: list[dict], total: float):
@@ -183,8 +209,14 @@ def place(ovs, margin=16, zones=(), hide=None):
 
 
 # ---------- dựng ----------
-def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False, transcript_only: bool = False, log=print):
+def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False, transcript_only: bool = False, log=print,
+          editor_only: bool = False):
+    """editor_only: chỉ xuất dữ liệu Bàn dựng (timeline.json + proxy.mp4), không render hình đầy đủ."""
     sp = Spec(spec_path)
+    ed = load_edits(sp)
+    if ed.get("beats") or ed.get("segs") or ed.get("captions", {}).get("cues") or ed.get("music") or ed.get("outro"):
+        log(f"áp chỉnh sửa Bàn dựng: {len(ed.get('beats', {}))} đồ hoạ, {len(ed.get('segs', {}))} đoạn, "
+            f"{len(ed['captions'].get('cues', {}))} phụ đề")
     out_dir = out_dir or (sp.base / "output")
     out_dir.mkdir(parents=True, exist_ok=True)
     cache = sp.base / ".reel-cache"; cache.mkdir(exist_ok=True)
@@ -202,6 +234,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     t_out = 0.0
     transcript = []
     mirror_all = sp.get("mirror", False)
+    seg_counter = [0]  # chỉ số đoạn toàn cục (khớp `segs` trong timeline.json / edits.json)
     for ci, c in enumerate(clips):
         path = sp.src(c["src"])
         ws = wordsmod.get(path, cache, b, sp.get("fix"))
@@ -225,23 +258,37 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         face = fb
         log(f"  mặt: {fb}")
         zooms = cam_opt["zoom"]
-        rstart = []
+        rstart: list = []   # giờ ra (output) của từng đoạn, None = đã xoá
+        rseg: list = []     # chỉ số seg của từng đoạn
+        roff, acc = [], 0.0  # vị trí đoạn trong thời gian đã cắt của clip
+        first_kept = True
         for k, (a, bb) in enumerate(ranges):
+            roff.append(acc); acc += bb - a
+            gi = seg_counter[0]; seg_counter[0] += 1
+            se = ed["segs"].get(str(gi)) or {}
+            if se.get("removed"):
+                rstart.append(None); rseg.append(None); continue
             z = zooms[k % len(zooms)] if cam_opt["auto"] else 1.0
+            if se.get("zoom") is not None: z = float(se["zoom"])
             cam = dict(scale0=z, scale1=z + cam_opt["push"], shake=cam_opt["shake"], ax=anchor[0], ay=anchor[1], punches=[], moves=[])
             cam.update(c.get("camera") or {})
+            if se.get("zoom") is not None: cam.update(scale0=z, scale1=z + cam_opt["push"])
+            if se.get("dx") is not None: cam["x"] = float(se["dx"]) * W
+            if se.get("dy") is not None: cam["y"] = float(se["dy"]) * H
             tr = "cut"
-            if k == 0 and ci > 0:
+            if first_kept and ci > 0:
                 tr = c.get("transition", AUTO_TR[(ci - 1) % len(AUTO_TR)])
-            sg = E.Seg(path, a, bb, cam, tr=tr, name=f"c{ci + 1}r{k + 1}", mirror=c.get("mirror", mirror_all))
-            sg.out0 = t_out; sg.clip = ci; sg.face = face
-            rstart.append(t_out); segs.append(sg)
-            edl.append({"clip": ci + 1, "src": c["src"], "in": a, "out": bb, "t": round(t_out, 3)})
+            first_kept = False
+            sg = E.Seg(path, a, bb, cam, tr=tr, name=f"c{ci + 1}r{k + 1}", mirror=bool(se.get("mirror", c.get("mirror", mirror_all))))
+            sg.out0 = t_out; sg.clip = ci; sg.face = face; sg.gi = gi; sg.srckey = c["src"]
+            rstart.append(t_out); rseg.append(len(segs)); segs.append(sg)
+            edl.append({"clip": ci + 1, "src": c["src"], "in": a, "out": bb, "t": round(t_out, 3), "i": gi})
             t_out += bb - a
         for w in ow:
-            all_words.append({**w, "t0": round(rstart[w["range"]] + w["t0"] - sum(r[1] - r[0] for r in ranges[:w["range"]]), 3),
-                              "t1": round(rstart[w["range"]] + w["t1"] - sum(r[1] - r[0] for r in ranges[:w["range"]]), 3),
-                              "range": (ci, w["range"]), "seg": len(segs) - len(ranges) + w["range"]})
+            r = w["range"]
+            if rstart[r] is None: continue
+            all_words.append({**w, "t0": round(rstart[r] + w["t0"] - roff[r], 3), "t1": round(rstart[r] + w["t1"] - roff[r], 3),
+                              "range": (ci, r), "seg": rseg[r]})
     speech_end = t_out
     (out_dir / f"{name}.transcript.txt").write_text("\n\n".join(transcript), encoding="utf-8")
     (out_dir / f"{name}.edit.txt").write_text(wordsmod.pretty(all_words), encoding="utf-8")
@@ -253,6 +300,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
 
     # 2) outro
     oc = sp.get("outro")
+    if oc and ed.get("outro"): oc = {**oc, **{k: v for k, v in ed["outro"].items() if v is not None}}
     logo = b.logo if b else None
     if oc:
         od = float(oc.get("dur", 4.0))
@@ -269,9 +317,20 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     ovs, sfx, hide, leaks, flashes = [], [], [], [], []
     if logo and sp.get("watermark", True):
         o, _ = gfx.watermark(0.2, speech_end - 0.05, logo); ovs += o
-    for bt in sp.get("beats") or []:
+    beat_ovs = []  # (chỉ số beat, kind, beat, [Ov]) — cho timeline.json
+    for bi, bt0 in enumerate(sp.get("beats") or []):
+        be = ed["beats"].get(str(bi)) or {}
+        if be.get("hidden"): continue
+        bt = {**bt0, **{k: be[k] for k in TEXT_KEYS if be.get(k) is not None}}
         kind = bt["do"]
-        t0 = tl.at(bt.get("at", 0))
+        any_removed = any((v or {}).get("removed") for v in ed["segs"].values())
+        try:
+            t0 = float(be["t0"]) if be.get("t0") is not None else tl.at(bt.get("at", 0))
+            if kind not in ("punch", "flash", "leak", "sfx"):
+                t1_ = float(be["t1"]) if be.get("t1") is not None else tl.until(bt.get("until"), t0, kind)
+        except ValueError as e:
+            if not any_removed: raise
+            log(f"⚠ bỏ đồ hoạ #{bi} ({kind}): lời neo nằm trong đoạn đã xoá — {e}"); continue
         if kind == "punch":
             for sg in segs:
                 if sg.out0 <= t0 < sg.out0 + sg.dur: sg.cam["punches"].append((t0 - sg.out0, bt.get("amount", 0.08), bt.get("hold", 1.6)))
@@ -279,8 +338,8 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         if kind == "flash": flashes.append((t0, bt.get("dur", 0.18))); sfx.append((t0, bt.get("sfx", "impact"), -12)); continue
         if kind == "leak": leaks.append((t0 - 0.3, t0 + 0.5, bt.get("side", "r"))); continue
         if kind == "sfx": sfx.append((t0, bt["name"], bt.get("db", -10))); continue
-        t1 = tl.until(bt.get("until"), t0, kind)
-        args = {k: v for k, v in bt.items() if k not in ("at", "do", "until", "sfx")}
+        t1 = max(t1_, t0 + 0.3)
+        args = {k: v for k, v in bt.items() if k not in ("at", "do", "until", "sfx", "auto")}
         if kind == "logos":
             args["files"] = [str((sp.base / f) if not Path(f).is_absolute() else f) if not str(f).startswith("brand:") else
                              str(b.dir / "logos" / (str(f)[6:] + ".png")) for f in args.get("files", [])]
@@ -296,13 +355,26 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
                 fx = sg.face[0]
                 if abs(fx - 0.5) > 0.12:  # mặt lệch một bên → chữ nằm phía trống, chỉ khuất một phần
                     edge = fx + sg.face[2] / 2 if fx < 0.5 else 1 - (fx - sg.face[2] / 2)
-                    free = 1 - edge if fx < 0.5 else 1 - edge
                     args["x"] = (edge + 1) / 2 if fx < 0.5 else (1 - edge) / 2
                     args["fit"] = min(0.94, (1 - edge) * 1.5)
         o, s = gfx.KINDS[kind](t0, t1, **args)
+        moved = be.get("x") is not None or be.get("y") is not None
+        if be.get("scale") and float(be["scale"]) != 1.0:
+            k_ = float(be["scale"]); cx, cy = o[0].pos if o else (0, 0)
+            for x in o:
+                if isinstance(x, E.VidOv): continue
+                x.im = x.im.resize((max(1, int(x.im.width * k_)), max(1, int(x.im.height * k_))), gfx.Image.LANCZOS)
+                x.rgb, x.a = E.to_np(x.im); x._blur = {}
+                x.pos = (cx + (x.pos[0] - cx) * k_, cy + (x.pos[1] - cy) * k_)
+        if moved and o:  # dời cả nhóm: tâm lớp đầu → (x, y) tỉ lệ khung; không tự né nữa
+            cx, cy = o[0].pos
+            nx = float(be["x"]) * E.W if be.get("x") is not None else cx
+            ny = float(be["y"]) * E.H if be.get("y") is not None else cy
+            for x in o: x.pos = (x.pos[0] + nx - cx, x.pos[1] + ny - cy)
         for x in o:
-            x.group = id(bt); x.free = ("y" in bt) or kind in ("behind", "image", "video", "question", "lower_third")
+            x.group = id(bt); x.free = moved or ("y" in bt) or kind in ("behind", "image", "video", "question", "lower_third")
         ovs += o
+        beat_ovs.append((bi, kind, bt, o))
         if bt.get("sfx") is not False: sfx += [(a, (bt["sfx"] if isinstance(bt.get("sfx"), str) else n), g) for a, n, g in s]
         if kind in ("question",) or bt.get("hide_captions"): hide.append((t0, t1))
         if kind in ("image", "video"): hide.append((t0, t1)) if E.H <= E.W else None
@@ -338,17 +410,32 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     # 4) phụ đề
     copt = {"style": "box", "max_words": 6 if H > W else 8, "y": 0.75 if H > W else 0.86, "size": None, "karaoke": True,
             **(sp.get("captions") or {})}
+    copt.update({k: v for k, v in ed["captions"].items() if k in ("size", "y", "style") and v is not None})
     raw_cues = make_cues(all_words, copt["max_words"])
+    for ci_, txt in ed["captions"].get("cues", {}).items():  # sửa chữ phụ đề: chia lại thời gian từng từ theo độ dài
+        i_ = int(ci_)
+        if not (0 <= i_ < len(raw_cues)) or txt is None: continue
+        a, bb, ws = raw_cues[i_]
+        nw = str(txt).split()
+        if not nw: raw_cues[i_] = (a, a + 0.01, []); continue
+        s0, s1 = ws[0]["t0"], ws[-1]["t1"]
+        L = sum(len(x) + 1 for x in nw); acc = 0.0; new_ws = []
+        for x in nw:
+            w0 = s0 + (s1 - s0) * acc / L; acc += len(x) + 1
+            new_ws.append({"w": x, "t0": round(w0, 3), "t1": round(s0 + (s1 - s0) * acc / L, 3)})
+        raw_cues[i_] = (a, bb, new_ws)
+    raw_cues = [c_ for c_ in raw_cues if c_[2]]
     cues = [(a, bb, [(cap_text(w["w"], j == 0), w["t0"], w["t1"]) for j, w in enumerate(ws)], kw) for a, bb, ws in raw_cues]
     caps = None
+    cap_size = int(copt["size"] or gfx.S(56 if copt["style"] == "bold" else 52))
     if copt["style"] != "none":
-        caps = E.Captions(cues, int(H * copt["y"]), size=copt["size"] or gfx.S(56 if copt["style"] == "bold" else 52),
+        caps = E.Captions(cues, int(H * float(copt["y"])), size=cap_size,
                           style=copt["style"], hide=hide, karaoke=copt["karaoke"])
     write_srt(raw_cues, out_dir / f"{name}.srt")
 
     # 5) mask chữ sau người
     behind = [o for o in ovs if o.behind]
-    if behind and segmod.available():
+    if behind and segmod.available() and not editor_only:
         for sg in segs:
             if sg.clip < 0: continue
             for o in behind:
@@ -362,6 +449,16 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     elif behind:
         log("⚠ thiếu models/u2net_human_seg.onnx → chữ 'sau người' sẽ nằm trước người (chạy setup/download_models.sh)")
 
+    music_opt = sp.get("music")
+    if music_opt and (ed.get("music") or {}).get("gain") is not None: music_opt = {**music_opt, "gain": float(ed["music"]["gain"])}
+    tl_path = write_timeline(out_dir / f"{name}.timeline.json", W, H, total, segs, beat_ovs, raw_cues, copt, cap_size, music_opt, oc,
+                             speech_end, sp, name)
+    log(f"timeline → {tl_path}")
+    if editor_only:
+        mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [])
+        px = make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
+        log(f"PROXY → {px}")
+        return px
     look = {"grade": True, "vignette": True, "grain": True, **(sp.get("look") or {})}
     json.dump({"total": total, "speech_end": speech_end, "edl": edl, "sfx": sfx}, open(out_dir / f"{name}.edl.json", "w"),
               ensure_ascii=False, indent=1)
@@ -385,6 +482,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     # cache hình: cùng spec + cùng file nguồn + cùng mã engine → dùng lại (sửa nhạc/SFX không phải render lại)
     import hashlib
     hsh = hashlib.sha1(spec_path.read_bytes())
+    if (sp.base / "edits.json").exists(): hsh.update((sp.base / "edits.json").read_bytes())
     for f in sorted(Path(__file__).parent.glob("*.py")): hsh.update(f.read_bytes())
     for k in sp["sources"]:
         st_ = sp.src(k).stat(); hsh.update(f"{k}{st_.st_size}{int(st_.st_mtime)}".encode())
@@ -399,7 +497,11 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         for old in cache.glob("video_*.mp4"): old.unlink()
         tmpv.replace(vid)
     # 8) tiếng
-    mix = audio(segs, total, sfx, sp.get("music"), cache, sp.get("voice_gain") or [])
+    mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [])
+    try:
+        make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
+    except Exception as e:  # noqa: BLE001 — proxy chỉ để xem trước, không chặn bản chính
+        log(f"⚠ không tạo được proxy: {e}")
     final = out_dir / f"{name}.mp4"
     tmp = out_dir / f"{name}.tmp.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(vid), "-i", str(mix), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
@@ -409,6 +511,64 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", lufs)
     log(f"DONE {final} · {W}x{H} · {total:.1f}s · LUFS {m[-1] if m else '?'}")
     return final
+
+
+def write_timeline(path: Path, W, H, total, segs, beat_ovs, raw_cues, copt, cap_size, music, oc, speech_end, sp, name) -> Path:
+    """dữ liệu cho Bàn dựng trên trang studio: toạ độ x/y theo tỉ lệ khung (tâm lớp đầu của nhóm), w/h theo px."""
+    def r(v, n=3): return round(float(v), n)
+    out_segs = []
+    for sg in segs:
+        if sg.clip < 0: continue
+        out_segs.append({"i": sg.gi, "out0": r(sg.out0), "dur": r(sg.dur), "tin": r(sg.tin), "tout": r(sg.tout), "src": sg.srckey,
+                         "zoom": r(sg.cam.get("scale0", 1.0)), "ax": r(sg.cam.get("ax", 0.5)), "ay": r(sg.cam.get("ay", 0.38)),
+                         "dx": r(sg.cam.get("x", 0) / W), "dy": r(sg.cam.get("y", 0) / H), "mirror": bool(sg.mirror)})
+    overlays = []
+    for bi, kind, bt, o in beat_ovs:
+        if not o: continue
+        x0 = min(v.pos[0] - v.size[0] / 2 for v in o); x1 = max(v.pos[0] + v.size[0] / 2 for v in o)
+        y0 = min(v.pos[1] - v.size[1] / 2 for v in o); y1 = max(v.pos[1] + v.size[1] / 2 for v in o)
+        ov = {"beat": bi, "kind": kind, "t0": r(min(v.t0 for v in o)), "t1": r(max(v.t1 for v in o)),
+              "x": r(o[0].pos[0] / W, 4), "y": r(o[0].pos[1] / H, 4), "w": int(x1 - x0), "h": int(y1 - y0),
+              "cx": r((x0 + x1) / 2 / W, 4), "cy": r((y0 + y1) / 2 / H, 4), "color": bt.get("color"), "behind": bool(o[0].behind)}
+        for k in TEXT_KEYS:
+            if bt.get(k) is not None: ov[k] = bt[k]
+        overlays.append(ov)
+    cues = [{"i": i, "t0": r(a), "t1": r(b), "words": [[w["w"], r(w["t0"]), r(w["t1"])] for w in ws]} for i, (a, b, ws) in enumerate(raw_cues)]
+    data = {"name": name, "title": sp.get("title", ""), "W": W, "H": H, "fps": E.FPS, "total": r(total), "speech_end": r(speech_end),
+            "segs": out_segs, "overlays": overlays, "cues": cues,
+            "captions": {"style": copt["style"], "size": cap_size, "y": r(copt["y"])},
+            "music": {"gain": (music or {}).get("gain", -21) if music else None, "style": (music or {}).get("style")},
+            "outro": ({"t0": r(speech_end), "t1": r(total), "headline": oc.get("headline", ""), "cta": oc.get("cta", "Inbox ngay")} if oc else None),
+            "beats": [{k: v for k, v in b_.items() if k in ("at", "do", "until") or k in TEXT_KEYS} for b_ in (sp.get("beats") or [])]}
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def make_proxy(segs, mix: Path, total: float, out: Path, W, H, cache: Path, log=print, limit_mb: float = 30.0) -> Path:
+    """bản xem trước nhẹ cho Bàn dựng: footage đã cắt theo EDL (chưa đồ hoạ) + tiếng đã trộn; 540x960 / 960x540, ≤ limit_mb."""
+    pw, ph = (540, 960) if H > W else (960, 540) if W > H else (720, 720)
+    if W * H != 0 and abs(W / H - pw / ph) > 0.02: pw, ph = (int(round(540 * W / H / 2)) * 2, 540) if W > H else (540, int(round(540 * H / W / 2)) * 2)
+    kbps = int(min(1600, max(250, limit_mb * 8 * 1024 * 0.92 / max(total, 1) - 96)))
+    tmpd = cache / "proxy"; shutil.rmtree(tmpd, ignore_errors=True); tmpd.mkdir()
+    parts = []
+    for i, sg in enumerate(segs):
+        p = tmpd / f"p{i:03d}.mp4"
+        if sg.clip < 0:
+            cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=white:s={pw}x{ph}:r=30", "-t", f"{sg.dur:.3f}"]
+        else:
+            vf = f"scale={pw}:{ph}:force_original_aspect_ratio=increase,crop={pw}:{ph},fps=30" + (",hflip" if sg.mirror else "")
+            cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{sg.tin:.3f}", "-t", f"{sg.dur:.3f}", "-i", str(sg.src), "-an", "-vf", vf]
+        subprocess.run(cmd + ["-c:v", "libx264", "-preset", "veryfast", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k",
+                              "-bufsize", f"{kbps * 2}k", "-pix_fmt", "yuv420p", "-g", "30", str(p)], check=True)
+        parts.append(p)
+    lst = tmpd / "list.txt"; lst.write_text("".join(f"file '{p}'\n" for p in parts))
+    tmp = out.with_suffix(".tmp.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(mix), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "96k", "-ac", "2", "-shortest", "-movflags", "+faststart", str(tmp)], check=True)
+    tmp.replace(out)
+    mb = out.stat().st_size / 1048576
+    log(f"proxy {pw}x{ph} · {kbps} kbps · {mb:.1f} MB")
+    return out
 
 
 def audio(segs, total, sfx, music, cache: Path, voice_gain) -> Path:

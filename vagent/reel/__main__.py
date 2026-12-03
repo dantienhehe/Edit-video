@@ -3,7 +3,9 @@
   words  <video> [--brand unigroup]          transcript từng từ (đã sửa tên riêng) — đọc để viết reel.yaml
   draft  <video...> -o reel.yaml [--brand ..] tạo reel.yaml khởi đầu (hook từ câu đầu, outro, phụ đề, nhạc)
   sheet  <reel.yaml>                          contact sheet các mốc đồ hoạ (nhanh, để duyệt bố cục)
-  build  <reel.yaml>                          dựng video hoàn chỉnh → output/<tên>.mp4 + .srt + transcript
+  build  <reel.yaml>                          dựng video hoàn chỉnh → output/<tên>.mp4 + .srt + transcript (+ timeline.json, proxy.mp4)
+  editor <reel.yaml>                          chỉ dữ liệu Bàn dựng: output/<tên>.timeline.json + .proxy.mp4 (nhanh, chưa đồ hoạ)
+  (chỉnh sửa từ Bàn dựng: edits.json cạnh reel.yaml hoặc khoá `edits:` — xem docs/REEL.md)
 """
 from __future__ import annotations
 
@@ -45,6 +47,7 @@ def main(argv=None):
     s.add_argument("--title", default="")
     s = sp.add_parser("sheet"); s.add_argument("spec"); s.add_argument("--out")
     s = sp.add_parser("build"); s.add_argument("spec"); s.add_argument("--out")
+    s = sp.add_parser("editor"); s.add_argument("spec"); s.add_argument("--out")
     s = sp.add_parser("transcript"); s.add_argument("spec")
     s = sp.add_parser("suggest", help="đề xuất beats theo sổ tay editor (docs/EDITOR.md)"); s.add_argument("spec")
     s.add_argument("--write", action="store_true", help="ghi vào reel.yaml (thay các beat auto cũ, giữ beat tay)")
@@ -83,7 +86,7 @@ def main(argv=None):
         suggest_cmd(Path(a.spec), a.write); return
     if a.cmd == "transcript":
         build(Path(a.spec), transcript_only=True); return
-    build(Path(a.spec), Path(a.out) if getattr(a, "out", None) else None, sheet_only=(a.cmd == "sheet"))
+    build(Path(a.spec), Path(a.out) if getattr(a, "out", None) else None, sheet_only=(a.cmd == "sheet"), editor_only=(a.cmd == "editor"))
 
 
 if __name__ == "__main__":
