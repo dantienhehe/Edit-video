@@ -62,6 +62,7 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 
 ## Môi trường
 - Cài đặt trên máy: `bash setup/install.sh` (macOS/Linux) hoặc `setup/install.ps1` (Windows). Kiểm tra: `python -m vagent.doctor`.
+- Giọng đọc khuyên dùng: `gemini` (Gemini Flash TTS, có chỉnh phong cách, ~350đ/phút; `VAGENT_GEMINI_TTS_MODEL` chọn model) hoặc `chirp` (Google Chirp 3 HD `vi-VN-Chirp3-HD-*`, ~1 triệu ký tự/tháng miễn phí; key `GOOGLE_TTS_API_KEY` hoặc `GEMINI_API_KEY`). Cần cho phép domain `generativelanguage.googleapis.com` / `texttospeech.googleapis.com`.
 - Giọng đọc: `edge` (Edge HoaiMy/NamMinh, miễn phí, cần internet). Không có mạng thì tự lùi về `piper` (giọng neural tiếng Việt chạy offline), rồi `gtts`, rồi `espeak`. Giọng cao cấp: `fpt` (FPT.AI), `eleven` (ElevenLabs, clone được giọng giảng viên), `openai`. Key đặt trong `.env` (build tự đọc). Môi trường cloud chặn các API giọng đọc → chỉ có piper; trên máy người dùng mới gọi được Edge/ElevenLabs/FPT. Tên thương hiệu được đọc theo `pronunciations` trong brand kit.
 - Phụ đề: ASR tiếng Việt offline (sherpa-onnx) căn thời gian **từng từ** cho lời dẫn gốc. Không có model thì dùng Whisper; không có cả hai thì chia theo độ dài chữ. Tải model bằng `bash setup/download_models.sh`.
 - Nhạc nền: `music: {style: curious|lofi|upbeat|calm|corporate, gain: -24}` tự sinh đúng độ dài video từ nhạc cụ thật (FluidSynth + soundfont GM), được dùng thương mại. Cũng có thể dùng `music: {path: file.mp3}`.

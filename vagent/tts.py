@@ -60,10 +60,12 @@ def _gemini(text: str, out: Path, v: dict) -> None:
     import base64
     import requests  # type: ignore
 
-    model = v.get("gemini_model", "gemini-2.5-flash-preview-tts")
+    model = v.get("gemini_model") or os.environ.get("VAGENT_GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")
     style = v.get("style", "Đọc bằng tiếng Việt chuẩn giọng miền Bắc, như một giảng viên trẻ thân thiện, rõ ràng, nhịp vừa phải")
+    verbatim = not model.startswith("gemini-2.")  # Gemini 3.x TTS reads the text verbatim: style goes in the system instruction
     body = {
-        "contents": [{"parts": [{"text": f"{style}: {text}"}]}],
+        "contents": [{"parts": [{"text": text if verbatim else f"{style}: {text}"}]}],
+        **({"systemInstruction": {"parts": [{"text": style}]}} if verbatim else {}),
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": v.get("gemini_voice", "Kore")}}}},
     }
@@ -78,6 +80,22 @@ def _gemini(text: str, out: Path, v: dict) -> None:
     if "rate=" in mt:
         rate = int(mt.split("rate=")[1].split(";")[0])
     ffmpeg("-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", str(pcm), "-ar", "48000", "-ac", "2", str(out))
+
+
+def _chirp(text: str, out: Path, v: dict) -> None:
+    """Google Cloud TTS Chirp 3: HD (vi-VN), API key auth. ~1M ký tự/tháng miễn phí, sau đó $30/1M."""
+    import base64
+    import requests  # type: ignore
+
+    name = v.get("chirp_voice", "vi-VN-Chirp3-HD-Aoede")
+    body = {"input": {"text": text}, "voice": {"languageCode": name[:5], "name": name},
+            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 48000, "speakingRate": float(v.get("chirp_rate", 1.0))}}
+    key = os.environ.get("GOOGLE_TTS_API_KEY") or os.environ["GEMINI_API_KEY"]
+    r = requests.post("https://texttospeech.googleapis.com/v1/text:synthesize", params={"key": key}, json=body, timeout=180)
+    r.raise_for_status()
+    raw = out.with_suffix(".lin.wav")
+    raw.write_bytes(base64.b64decode(r.json()["audioContent"]))
+    _to_wav(raw, out)
 
 
 def _fpt(text: str, out: Path, v: dict) -> None:
@@ -153,7 +171,7 @@ def _espeak(text: str, out: Path, v: dict) -> None:
     _to_wav(raw, out)
 
 
-ENGINES = {"gemini": _gemini, "edge": _edge, "fpt": _fpt, "eleven": _eleven, "openai": _openai, "piper": _piper, "gtts": _gtts, "espeak": _espeak}
+ENGINES = {"gemini": _gemini, "chirp": _chirp, "edge": _edge, "fpt": _fpt, "eleven": _eleven, "openai": _openai, "piper": _piper, "gtts": _gtts, "espeak": _espeak}
 FALLBACK_ORDER = ["edge", "piper", "gtts", "espeak"]
 
 
