@@ -1,0 +1,8 @@
+# Giọng nữ miền Bắc — người dùng chọn 03/12/2026. Dùng: voice: nu-bac
+name: Nữ Bắc (Gemini)
+engine: gemini
+gemini_model: gemini-3.8-flash-tts
+gemini_voice: vi-vn-training-5
+style: "Giọng miền Bắc Hà Nội, nói chuyện tự nhiên như đang tâm sự với bạn bè, nhịp hơi nhanh, nhấn nhá nhẹ nhàng vừa phải, không cường điệu, không giọng phát thanh viên hay đọc tin tức."
+lang: vi
+script_tips: "Viết như nói: câu ngắn, thêm nhé/đấy/nhỉ/luôn/à ở chỗ chuyển ý, 1–2 từ mỗi câu là đủ. Không dùng từ đệm miền Nam (nè, á, nha)."
