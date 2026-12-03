@@ -89,7 +89,15 @@ pre{font-family:Montserrat,sans-serif;background:#fff;border:1.5px dashed var(--
 .job{background:#fff;border:2px solid var(--pk1);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
 .job b{color:var(--fb)}.job .meta{font-size:13px;color:#7a4a52}
 .st{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;white-space:nowrap}
-.st.moi{background:var(--ye2);color:#a55a00}.st.dang{background:var(--bl2);color:var(--bl)}.st.xong{background:var(--fb);color:#fff}.st.can{background:var(--pk2);color:var(--fb)}
+.st.moi{background:var(--ye2);color:#a55a00}.st.dang{background:var(--bl2);color:var(--bl)}.st.xong{background:var(--fb);color:#fff}.st.can{background:var(--pk2);color:var(--fb)}.st.sua{background:var(--ye1);color:#7a3d00}
+.job .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.job .acts button,.job .acts a{font:600 13px Montserrat,sans-serif;border:2px solid var(--fb);background:#fff;color:var(--fb);border-radius:10px;padding:7px 12px;min-height:36px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.job .acts .go{background:var(--pk);border-color:var(--pk);color:#fff}
+.prog{height:8px;border-radius:99px;background:var(--bl2);overflow:hidden;margin-top:6px;max-width:420px}.prog i{display:block;height:100%;background:var(--bl)}
+.job details{margin-top:6px;font-size:13px}.job details summary{cursor:pointer;color:var(--bl);font-weight:600}
+.job details pre{max-height:160px}
+.edit{display:grid;gap:6px;margin-top:8px}.edit textarea{min-height:70px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.links a{font-weight:700;color:#fff;background:var(--fb);border-radius:12px;padding:12px 16px;text-decoration:none}
 .job select{width:auto;padding:6px 8px;font-size:14px}
 .empty{border:2px dashed var(--pk1);border-radius:14px;padding:18px;text-align:center;color:#7a4a52}
 .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
@@ -170,7 +178,7 @@ footer{text-align:center;font-size:13px;color:#7a4a52;padding:28px 16px 40px}
 
 <section class="band" id="hang-cho">
   <h2>Hàng chờ</h2>
-  <p class="lead" id="qLead">Các phiếu đã gửi. Claude cập nhật trạng thái và link video khi dựng xong.</p>
+  <p class="lead" id="qLead">Các phiếu đã gửi. Claude cập nhật tiến độ, trạng thái và link video. Video xong nằm trong <a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">thư mục Drive “Đã dựng”</a>.</p>
   <div class="filters" id="qf"></div>
   <div class="queue" id="queue"><div class="empty">Đang tải hàng chờ…</div></div>
 </section>
@@ -179,10 +187,12 @@ footer{text-align:center;font-size:13px;color:#7a4a52;padding:28px 16px 40px}
   <h2>Hoạt động thế nào</h2>
   <div class="steps3">
     <div class="card"><b>1 · Gửi phiếu</b><p>Nhân sự chọn vài nút, dán nội dung hoặc link Drive. Không cần biết kịch bản hay dựng phim.</p></div>
-    <div class="card"><b>2 · Claude dựng</b><p>Trong Claude (repo <code>Edit-video</code>), nói “xử lý hàng chờ studio”. Claude viết kịch bản, chọn cảnh, lồng giọng, phụ đề, nhạc, logo rồi QC.</p></div>
+    <div class="card"><b>2 · Claude dựng</b><p>Tự động 1h–7h sáng, hoặc bấm “Dựng ngay” ở phiếu rồi dán lệnh vào chat dựng. Claude viết kịch bản, chọn cảnh, lồng giọng, phụ đề, nhạc, logo rồi QC.</p></div>
     <div class="card"><b>3 · Nhận video</b><p>Phiếu chuyển “Xong” kèm link MP4 + phụ đề .srt. Cần sửa cảnh nào thì ghi vào phiếu, chỉ cảnh đó được dựng lại.</p></div>
   </div>
-  <p class="hint" style="margin-top:16px">Không dùng hàng chờ được? Bấm “Sao chép yêu cầu cho Claude” và dán vào cuộc trò chuyện với Claude: cùng một kết quả.</p>
+  <div class="links"><a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">Thư mục video đã dựng (Drive)</a><a href="https://claude.ai/code/session_0128CrNP1SscStLjPBQZpF28" target="_blank" rel="noopener" style="background:var(--bl)">Mở chat dựng với Claude</a></div>
+  <p class="hint" style="margin-top:12px">Ở Hàng chờ: bấm <b>Dựng ngay</b> để ưu tiên một phiếu (lệnh được sao chép sẵn, dán vào chat dựng), <b>Yêu cầu sửa</b> để gửi chỉnh sửa cho video đã xong, <b>Xem chi tiết</b> để xem tiến độ và nội dung phiếu. Không gấp thì cứ để đó, Claude tự dựng từ 1h–7h sáng.</p>
+  <p class="hint" style="margin-top:8px">Không dùng hàng chờ được? Bấm “Sao chép yêu cầu cho Claude” và dán vào cuộc trò chuyện với Claude: cùng một kết quả.</p>
 </section>
 </main>
 <footer>Marketing ngủ sớm · UniGroup · màu và font theo brand kit UniGroup · Montserrat</footer>
@@ -296,7 +306,8 @@ $("gal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=G
 $("comps").innerHTML=STYLES.map(s=>`<details><summary>${esc(s.n)} — ${s.c.length} cảnh</summary><p class="hint">${esc(s.d)}</p><div class="tags">${s.c.map(c=>`<span class="tag">${c}</span>`).join("")}</div></details>`).join("");
 
 let db=null,user=null,assets=null,upAllowed=false,canW=true,me=null,jobs=[],qFilter="all",isEd=false;
-const STATUS={moi:"Mới",dang:"Đang dựng",xong:"Xong",can:"Cần bổ sung"};
+const STATUS={moi:"Mới",dang:"Đang dựng",sua:"Cần sửa",xong:"Xong",can:"Cần bổ sung"};
+const CHAT="https://claude.ai/code/session_0128CrNP1SscStLjPBQZpF28";let openEdit=null;
 function say(t,ok){$("msg").textContent=t;$("msg").style.color=ok?"#316DD3":"#B7192F"}
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(prompt());say("Đã sao chép. Dán vào cuộc trò chuyện với Claude.",1)}catch{say("Trình duyệt chặn sao chép — bôi đen khung phiếu ở trên để copy.")}};
 $("send").onclick=async()=>{
@@ -327,14 +338,35 @@ $("up").onchange=async()=>{
 function qRender(){
   const list=jobs.filter(j=>qFilter==="all"||(qFilter==="mine"?j.d.by&&j.d.by===me:j.d.status===qFilter));
   if(!list.length){$("queue").innerHTML=`<div class="empty">${jobs.length?"Không có phiếu nào ở mục này.":"Chưa có phiếu nào. Gửi phiếu đầu tiên ở trên."}</div>`;return}
-  $("queue").innerHTML=list.map(j=>{const d=j.d,st=STATUS[d.status]?d.status:"moi";
+  $("queue").innerHTML=list.map(j=>{const d=j.d,st=STATUS[d.status]?d.status:"moi",id=esc(j.id);
     const when=new Date(+d.createdAt||0).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-    const out=/^https:\/\//.test(d.output||"")?`<a href="${esc(d.output)}" target="_blank" rel="noopener">Mở video</a>`:"";
-    const sel=isEd?`<select data-id="${esc(j.id)}" aria-label="Trạng thái">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===st?"selected":""}>${v}</option>`).join("")}</select>`:`<span class="st ${st}">${STATUS[st]}</span>`;
-    return `<div class="job"><div><b>${esc(d.title||"(không tiêu đề)")}</b><div class="meta">${esc(when)} · ${esc(d.mode==="footage"?"Edit footage":d.recipe)} · ${esc(d.brand)} · ${esc(d.format)}${d.who?" · "+esc(d.who):""}</div>${d.reply?`<div class="meta" style="color:#316DD3">Claude: ${esc(d.reply)}</div>`:""}${out}</div><div>${sel}</div></div>`}).join("");
+    const out=/^https:\/\//.test(d.output||"")?`<a class="go" href="${esc(d.output)}" target="_blank" rel="noopener">Mở video</a>`:"";
+    const chat=/^https:\/\//.test(d.chat||"")?d.chat:CHAT;
+    const pct=Math.max(0,Math.min(100,+d.pct||0));
+    const prog=st==="dang"||d.progress?`<div class="meta">${esc(d.progress||"Đang dựng…")}${pct?" · "+pct+"%":""}</div>${pct?`<div class="prog"><i style="width:${pct}%"></i></div>`:""}`:"";
+    const sel=isEd?`<select data-id="${id}" aria-label="Trạng thái">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===st?"selected":""}>${v}</option>`).join("")}</select>`:`<span class="st ${st}">${STATUS[st]}</span>`;
+    const edits=Array.isArray(d.edits)?d.edits:[];
+    const acts=[st!=="dang"&&st!=="xong"?`<button type="button" data-act="now" data-id="${id}">${d.priority?"Đã ưu tiên · sao chép lại lệnh":"Dựng ngay"}</button>`:"",
+      st==="xong"||st==="sua"?`<button type="button" data-act="edit" data-id="${id}">Yêu cầu sửa</button>`:"",
+      out,`<a href="${esc(chat)}" target="_blank" rel="noopener">Mở chat${d.chat?" của phiếu":""}</a>`].join("");
+    const editBox=openEdit===j.id?`<div class="edit"><textarea id="ed_${id}" placeholder="Ví dụ: cảnh 3 đổi chữ “Lạm phát” thành “Lãi suất”; nhạc nhỏ lại; thêm logo UniWrite ở cuối"></textarea><div class="acts"><button type="button" class="go" data-act="saveEdit" data-id="${id}">Gửi yêu cầu sửa</button><button type="button" data-act="cancelEdit" data-id="${id}">Huỷ</button></div></div>`:"";
+    return `<div class="job"><div><b>${esc(d.title||"(không tiêu đề)")}</b>${d.priority&&st!=="xong"?' <span class="st sua">Ưu tiên</span>':""}<div class="meta">${esc(when)} · ${esc(d.mode==="footage"?"Edit footage":d.recipe)} · ${esc(d.brand)} · ${esc(d.format)}${d.who?" · "+esc(d.who):""}</div>${prog}${d.reply?`<div class="meta" style="color:#316DD3">Claude: ${esc(d.reply)}</div>`:""}
+      <div class="acts">${acts}</div>${editBox}
+      <details><summary>Xem chi tiết</summary>${edits.length?`<div class="meta"><b>Yêu cầu sửa:</b><br>${edits.map(e=>"• "+esc(e.t)).join("<br>")}</div>`:""}<pre>${esc(d.prompt||d.content||"")}</pre><div class="meta">Mã phiếu: ${id}</div></details></div><div>${sel}</div></div>`}).join("");
 }
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch{return false}}
+$("queue").onclick=async e=>{const b=e.target.closest("button[data-act]");if(!b||!db)return;const id=b.dataset.id,ref=db.collection("jobs").doc(id),job=jobs.find(x=>x.id===id);
+  if(b.dataset.act==="now"){const ok=await copyTxt("xử lý phiếu "+id);try{await ref.update({priority:true,status:"moi"})}catch{}
+    b.textContent=ok?"Đã sao chép lệnh — dán vào chat dựng":"Lệnh: xử lý phiếu "+id;
+    if(ok)setTimeout(()=>{const a=document.createElement("a");a.href=(job&&/^https:/.test(job.d.chat||""))?job.d.chat:CHAT;a.target="_blank";a.rel="noopener";a.click()},400)}
+  else if(b.dataset.act==="edit"){openEdit=id;qRender();const t=$("ed_"+id);t&&t.focus()}
+  else if(b.dataset.act==="cancelEdit"){openEdit=null;qRender()}
+  else if(b.dataset.act==="saveEdit"){const t=($("ed_"+id)||{}).value?.trim();if(!t)return;b.disabled=true;
+    const prev=Array.isArray(job&&job.d.edits)?job.d.edits:[];
+    try{await ref.update({status:"sua",priority:true,edits:[...prev,{t:t.slice(0,4000),at:Date.now()}]});openEdit=null;await copyTxt("sửa phiếu "+id)}catch{b.disabled=false}}
+};
 $("queue").onchange=async e=>{const s=e.target.closest("select[data-id]");if(!s||!db)return;try{await db.collection("jobs").doc(s.dataset.id).update({status:s.value})}catch{}};
-$("qf").innerHTML=[["all","Tất cả"],["mine","Của tôi"],["moi","Mới"],["dang","Đang dựng"],["xong","Xong"]].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==="all"}">${n}</button>`).join("");
+$("qf").innerHTML=[["all","Tất cả"],["moi","Mới"],["dang","Đang dựng"],["sua","Cần sửa"],["xong","Xong"],["can","Cần bổ sung"]].map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k==="all"}">${n}</button>`).join("");
 $("qf").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;qFilter=b.dataset.k;for(const c of $("qf").children)c.setAttribute("aria-pressed",c===b);qRender()};
 
 render();
