@@ -128,6 +128,15 @@ TRANSITION_SFX = {"wipe": "swoosh_fast", "slide": "swoosh_fast", "whip": "whoosh
                   "flash": "impact", "glitch": "click", "iris": "whoosh_low", "fade": "page_turn"}
 
 
+def scene_transition(spec: dict, i: int) -> str | None:
+    """Transition OUT of scene i (into i+1): the scene's own `transition`, else the project default."""
+    sc = spec["scenes"][i]
+    t = sc.get("transition", spec.get("transition"))
+    if not t or t == "none":
+        return None
+    return t if isinstance(t, str) else "wipe"
+
+
 def resolve_theme(brand_theme: dict, *layers: dict) -> dict:
     """Merge theme layers; values like '$bg_warm' point at the brand theme's roles (styles never carry hex)."""
     t = dict(brand_theme)
@@ -168,6 +177,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
 
     # ---- phase A (sequential): voice, durations, scene params ----
     plan, wavs, cues, sfx = [], [], [], []
+    tts_keys: dict[str, str] = {}
     t0 = 0.0
     cap_mode = spec.get("caption_mode", "auto")
     n = len(spec["scenes"])
@@ -181,9 +191,9 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
         p = brand_scene_params(b, typ, p)
         if typ == "remotion":
             cine = {}
-            if transition:
-                kind = transition if isinstance(transition, str) else "wipe"
-                cine["transition"] = kind if 0 < i < n - 1 else (f"{kind}-out" if i == 0 else f"{kind}-in")
+            outk, ink = scene_transition(spec, i), (scene_transition(spec, i - 1) if i > 0 else None)
+            if outk or ink:
+                cine["transition"] = f"{ink or 'none'}>{(outk if i < n - 1 else None) or 'none'}"
             for k in ("camera", "look", "typo"):   # cinematic layer: project default, scene override
                 v = sc.get(k, spec.get(k))
                 if v:
@@ -203,6 +213,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
             key = _hash("tts", text, v, pron, str(src) if src else None,
                         src.stat().st_mtime if src else None, os.environ.get("VAGENT_TTS"))
             cached = CACHE / "tts" / f"{key}.wav"
+            tts_keys[sid] = key
             if cached.exists() and not force and not (only and sid in only):
                 import shutil
                 shutil.copy(cached, raw_wav)
@@ -259,8 +270,9 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
         for s in sc.get("sfx", []):
             f = resolve(base, s["file"]) if "/" in s["file"] else ROOT / "assets" / "sfx" / f"{s['file']}.mp3"
             sfx.append((t0 + s.get("at", 0), f, s.get("gain", 0)))
-        if transition and i < n - 1:
-            sfx.append((t0 + dur - 0.3, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx') or TRANSITION_SFX.get(transition if isinstance(transition, str) else 'wipe', 'swoosh_fast')}.mp3",
+        outk = scene_transition(spec, i)
+        if outk and i < n - 1:
+            sfx.append((t0 + dur - 0.3, ROOT / "assets" / "sfx" / f"{spec.get('transition_sfx') or TRANSITION_SFX.get(outk, 'swoosh_fast')}.mp3",
                         spec.get("transition_gain", -6)))
         t0 += dur
 
@@ -332,6 +344,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
         muxed.replace(final)
 
     (work / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    (work / "tts_keys.json").write_text(json.dumps(tts_keys, indent=2))
     report = qc.check(final, out_dir / f"{name}_contact.jpg")
     log(f"DONE -> {final}  {report}")
     return final

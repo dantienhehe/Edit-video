@@ -20,12 +20,21 @@ export const TN = 8; // frames per transition half
 export const CONTENT_TRANSITIONS = ["zoom", "slide", "whip", "glitch"];
 export const OVERLAY_TRANSITIONS = ["wipe", "fade", "flash", "iris"];
 
+/** mode: "kind" (in+out) · "kind-in" · "kind-out" · "inKind>outKind" (per-scene; "none" allowed). */
+export function parseTransition(mode: string | undefined): { inK: string; outK: string } {
+  const m = String(mode || "none");
+  if (m.includes(">")) { const [a, b] = m.split(">"); return { inK: a || "none", outK: b || "none" }; }
+  const [kind, side] = m.split("-");
+  return { inK: side === "out" ? "none" : kind, outK: side === "in" ? "none" : kind };
+}
+
 export function transitionState(mode: string | undefined, f: number, D: number) {
-  const [kind, side] = String(mode || "none").split("-");
-  const hasIn = side !== "out", hasOut = side !== "in";
-  const pin = hasIn ? interpolate(f, [0, TN], [1, 0], clamp) : 0;           // 1 → 0 during the first frames
-  const pout = hasOut ? interpolate(f, [D - 1 - TN, D - 1], [0, 1], clamp) : 0; // 0 → 1 on the last frames
-  return { kind, pin, pout };
+  const { inK, outK } = parseTransition(mode);
+  const pin = inK !== "none" ? interpolate(f, [0, TN], [1, 0], clamp) : 0;              // 1 → 0 during the first frames
+  const pout = outK !== "none" ? interpolate(f, [D - 1 - TN, D - 1], [0, 1], clamp) : 0; // 0 → 1 on the last frames
+  // `kind` is whichever half is active right now (first half of the scene → in, second → out)
+  const kind = f < D / 2 ? inK : outK;
+  return { kind, inK, outK, pin: f < D / 2 ? pin : 0, pout: f >= D / 2 ? pout : 0 };
 }
 
 function cameraTransform(cam: string | undefined, f: number, D: number, W: number, H: number) {

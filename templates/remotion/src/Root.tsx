@@ -5,6 +5,7 @@ import { Bars, Donut, EndCard, IconCards, ImageCallout, Lines, MascotSay, QuoteC
 import { BaseProps } from "./theme";
 import { AbstractPart, CheckChain, FindingsMap, SixToThree } from "./academic";
 import { StickPoses, StickScene } from "./stickman";
+import { PuzzleGap } from "./gap";
 
 // Duration and size come from props, so the pipeline can fit each scene to its narration.
 const meta: CalculateMetadataFunction<BaseProps> = ({ props }) => ({
@@ -48,6 +49,7 @@ export const Root: React.FC = () => (
     {reg("FindingsMap", FindingsMap, { number: 3, question: "Tìm thấy gì, có ích cho ai?", leftTitle: "Key findings", rightTitle: "Implications", presenter: M + "thumbs_up_both.png",
       pairs: [{ icon: "Compass", finding: "Được tự chủ nội dung & cách dạy", implication: "Tôn trọng quyền tự chủ chuyên môn" }, { icon: "Award", finding: "Thấy mình có năng lực, yêu môn học", implication: "Hỗ trợ phát triển năng lực" }, { icon: "Users", finding: "Quan hệ tốt với học sinh", implication: "Vun đắp quan hệ với học sinh & đồng nghiệp" }] })}
     {reg("CheckChain", CheckChain, { title: "Kiểm tra 3 chỗ nối", presenter: M + "cheer_certificate.png", links: [{ a: "Mục tiêu", b: "Khoảng trống" }, { a: "Cách đo", b: "Mục tiêu" }, { a: "Hàm ý", b: "Kết quả" }] })}
+    {reg("PuzzleGap", PuzzleGap, { phase: "spot", pieces: ["Bài 1", "Bài 2", "Bài 3", "Bài 4", "Bài 5", "Bài 6", "Bài 7", "Bài 8"], label: "Research gap", presenter: M + "point.png" })}
     {reg("StickScene", StickScene, { title: "Deadline khoá luận", board: { title: "Kế hoạch 3 bước", lines: ["Chốt câu hỏi nghiên cứu", "Viết abstract 250 từ", "Nhờ mentor đọc lại"] },
       characters: [{ id: "a", x: 0.7 }], beats: [{ pose: "sad", say: "Còn 2 tuần mà chưa viết gì..." }, { pose: "think", think: "Bắt đầu từ đâu nhỉ?" }, { pose: "idea", prop: "idea", say: "Chia nhỏ thành 3 bước!" }, { pose: "cheer", prop: "check" }] })}
     {reg("StickDuo", StickScene, { characters: [{ id: "a", x: 0.3, color: "fg" }, { id: "b", x: 0.7, color: "accent3", facing: -1 }],

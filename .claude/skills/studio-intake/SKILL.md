@@ -36,3 +36,7 @@ Build nháp: `VAGENT_TTS=piper python3 -m vagent.build projects/<slug>/project.y
 
 ## Nhận việc từ trang Studio
 Khi người dùng nói "xử lý hàng chờ studio" (hoặc dán một phiếu bắt đầu bằng `/studio-intake`): đọc mục "Studio & hàng chờ" trong CLAUDE.md. Mỗi phiếu `moi` → đặt `dang` → dựng → `xong` + `output` + `reply`. Làm từng phiếu một; phiếu thiếu nội dung → `can` + câu hỏi trong `reply`.
+
+
+## Giao & lưu trữ (mỗi video)
+Luôn làm mục "Lưu trữ dự án & Sổ dự án" trong CLAUDE.md: cấp mã MNS-xxx, `vagent.archive pack`, thư mục Drive riêng, document `projects/<mã>`, 1 dòng sheet "Dự án" + dòng "Nhật ký". Sửa video cũ: bắt đầu từ `db_get projects/<mã>` + `README.md` của dự án, không đọc lại chat.

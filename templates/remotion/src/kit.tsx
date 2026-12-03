@@ -19,7 +19,7 @@ export const useExit = () => {
   return interpolate(f, [durationInFrames - 8, durationInFrames], [1, 0], clamp);
 };
 
-import { Camera, TransitionOverlay, Look, TypoText } from "./cinema";
+import { Camera, TransitionOverlay, Look, TypoText, parseTransition } from "./cinema";
 
 /** Seeded pseudo-random (deterministic per frame render). */
 const rnd = (seed: number) => { const x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); };
@@ -57,7 +57,8 @@ export const Paper: React.FC<{ c: Theme; children?: React.ReactNode; grid?: bool
       <Camera c={c}>{children}</Camera>
       <Look c={c} />
       <TransitionOverlay c={c} />
-      {String((c as any).transition).startsWith("wipe") && <Wipe c={c} f={f} D={D} mode={(c as any).transition} />}
+      {(() => { const t = parseTransition((c as any).transition); const wi = t.inK === "wipe", wo = t.outK === "wipe";
+        return wi || wo ? <Wipe c={c} f={f} D={D} mode={wi && wo ? "wipe" : wi ? "wipe-in" : "wipe-out"} /> : null; })()}
     </AbsoluteFill>
   );
 };

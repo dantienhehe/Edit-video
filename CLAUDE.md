@@ -81,6 +81,15 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Lịch tự động: mỗi giờ từ 1h–7h sáng (giờ VN+1, Asia/Shanghai) một phiên cloud xử lý các phiếu `moi`.
 - Công thức → `recipes/`, phong cách → `styles/`, video quay sẵn → `python3 -m vagent.footage auto <file> --brand <brand> [--vertical]`.
 
+## Lưu trữ dự án & Sổ dự án (bắt buộc mỗi lần giao)
+Mục tiêu: sửa video sau này chỉ cần mã dự án, không đọc lại chat, không dựng lại từ đầu.
+1. **Mã dự án** `MNS-xxx`: lấy `meta/counter.lastCode + 1` trong database studio (slug `761a197e-…`), ghi lại counter.
+2. **Đóng gói**: `python3 -m vagent.archive pack projects/<slug>/project.yaml --version N --code MNS-xxx` → `dist/` gồm `xuat-ban/` (mp4 vừa giới hạn tải, .srt, contact sheet), `source/` (project.yaml, script.txt, `build-cache.tar.gz.partNN` = cảnh đã render + giọng đã đọc), `README.md` (bảng cảnh + cách sửa), `project.json`.
+3. **Drive**: `Marketing ngủ sớm/Dự án/<MNS-xxx - Tên>/` (thư mục Dự án id `17DHbDZEPGQQP8KGoxgSIaiuMhJrsf4AJ`) với 2 thư mục con `xuat-ban`, `source`; README.md + project.json ở gốc. Connector Drive nhận tối đa ~7,5 MB/file (archive đã nén/chia sẵn). Bản sửa: thêm file `v2`, `v3`… vào cùng thư mục, không tạo thư mục mới.
+4. **Database** `projects/<MNS-xxx>`: title, brand, status (moi|dang|dang_giao|xong|can_sua|huy), version, format, duration_s, style, slug, job, scenes [{id,c,t}], drive {folder, xuatBan, source, projectYaml, readme, projectJson, video, srt, cacheParts[]}, feedback[], createdAt, updatedAt. Đây là "backend": đọc 1 document là đủ ngữ cảnh để sửa.
+5. **Sổ dự án** (Sheet https://claude.ai/artifact/UKV5gkmtogrQ6AUFjQqXQy, node `baa84923-4657`, qua Claude Docs `topic.sheets`): sheet "Dự án" 1 dòng/dự án (cập nhật trạng thái, phiên bản, link), sheet "Nhật ký" 1 dòng/sự kiện (dựng, feedback, sửa, giao, huỷ).
+6. **Sửa dự án** ("sửa dự án MNS-xxx: …"): `db_get projects/MNS-xxx` → tải `source/project.yaml` + các phần cache từ Drive → `vagent.archive restore` → sửa đúng cảnh → `vagent.build --only <cảnh>` → pack `--version N+1` → tải bản mới vào cùng thư mục → cập nhật database + Sổ dự án.
+
 ## Lệnh nhanh (mới)
 - `python3 -m vagent.new --list` · `python3 -m vagent.new <recipe> "<tiêu đề>" --brand unigroup/uniwrite` → tạo `projects/<slug>/` có khung kịch bản.
 - `python3 -m vagent.longform video.yaml` → video dài chia chương, một nhạc nền liền mạch, `chapters.txt` cho YouTube.
