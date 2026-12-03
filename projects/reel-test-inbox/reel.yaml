@@ -1,0 +1,28 @@
+name: inbox-unitutor
+title: Chưa biết bắt đầu ACCA từ đâu?
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+mirror: true          # footage quay camera trước bị lật gương (chữ ngược)
+sources:
+  k5: input/k5.mp4
+clips:
+  - {src: k5}
+fix:
+  lớp unic: lớp ACCA
+beats:
+  - {at: "start+0.1", do: hook, text: "CHƯA BIẾT BẮT ĐẦU TỪ ĐÂU?", until: "thì"}
+  - {at: "inbox", do: behind, text: "INBOX", until: "tư vấn"}
+  - {at: "tư vấn", do: chips, items: ["Tư vấn lộ trình", "Hỗ trợ lớp ACCA"], until: "nhé+0.3"}
+  - {at: "tích lũy", do: punch}
+  - {at: "ACCA", do: popup, text: "ACCA", color: accent, y: 0.2, until: "hôm nay"}
+  - {at: "hành trình", do: logos, files: ["brand:unitutor"], title: "OFFER BIG4", until: "end"}
+captions:
+  style: box
+  keywords: [inbox, ACCA, offer, UniTutor]
+music: {style: upbeat, gain: -21}
+outro:
+  headline: Luyện ACCA lớp nhỏ cùng UniTutor
+  cta: Inbox ngay
+  contact: auto
+  dur: 3.5

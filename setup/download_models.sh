@@ -12,4 +12,7 @@ fi
 if [ ! -d asr-vi-zipformer ]; then
   curl -L "$REL/asr-models/sherpa-onnx-zipformer-vi-int8-2025-04-20.tar.bz2" | tar xj && mv sherpa-onnx-zipformer-vi-int8-2025-04-20 asr-vi-zipformer
 fi
+# Tách người (chữ sau người) + dò mặt (đồ hoạ né mặt, zoom neo vào mặt) cho vagent.reel
+[ -f u2net_human_seg.onnx ] || curl -L -o u2net_human_seg.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx
+[ -f face_yunet.onnx ] || curl -L -o face_yunet.onnx https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
 echo "Models ready in $(pwd)"

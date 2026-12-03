@@ -41,10 +41,19 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 | Motion graphics mới / phức tạp (React) | Remotion + skill `remotion:*` | thêm composition vào `templates/remotion/src/` |
 | Ảnh minh hoạ có chuyển động Ken Burns | ffmpeg zoompan | `image` + `motion: zoom_in/zoom_out/pan_left/pan_right/none` |
 | Footage có sẵn (quay giảng, screen record) | ffmpeg | `video` + `start`, `end`, `keep_audio: true` |
+| **Footage người nói → video marketing** (KOC, phỏng vấn, CTA, quay dọc): cắt theo lời, bỏ câu nói lại, đồ hoạ neo theo lời, chữ sau người, phụ đề từng từ | `python3 -m vagent.reel` — xem `docs/REEL.md` | file riêng `reel.yaml` |
 | Phim hoạt hình vẽ tay + nhạc tổng hợp | plugin `animation-studio` | (dự án riêng, ghép vào bằng `type: video`) |
 | Làm sạch âm thanh, logo, lower third cho video quay người nói | plugin `video-cleanup` hoặc `python -m vagent.footage` | — |
 | Xem/hiểu một video tham khảo (URL hoặc file) | skill `watch` / `watch-video` | — |
 | Quảng cáo dọc kiểu hook số liệu | skill `vstep-ads-video-edit` | — |
+
+## Footage người nói → video marketing (`python3 -m vagent.reel ...`)
+`draft` (tạo reel.yaml + in lời) · `transcript` (lời sau cắt) · `sheet` (contact sheet mốc đồ hoạ) · `build`. Chi tiết: `docs/REEL.md`.
+- Đồ hoạ khai báo trong `beats:` với `at: "<lời nói>"` → không lệch khi cắt lại. Loại: hook, lower_third, question, behind (chữ sau người),
+  popup, chips, checks, logos, image/video (chia đôi khung), stat, punch, flash, leak, sfx.
+- ASR nghe nhầm tên riêng → thêm vào `vagent/reel/asr_fix.yaml` (chung) hoặc `asr_fix:` trong brand.yaml, không sửa tay từng video.
+- Footage quay camera trước bị lật gương (chữ ngược) → `mirror: true`.
+- Cần `models/` (u2net + YuNet + ASR): `bash setup/download_models.sh`.
 
 ## Chỉnh sửa footage có sẵn (`python -m vagent.footage ...`)
 `cut-silence` (cắt khoảng lặng) · `trim` · `concat` · `clean-audio` (khử ồn + loudnorm) · `transcribe` (Whisper → .srt) · `burn-subs` · `scenes` (dò điểm cắt) · `vertical` (16:9 → 9:16 nền mờ) · `pip` (webcam góc màn hình) · `logo`.
@@ -80,7 +89,7 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Phiếu `sua`: mở lại `projects/<project>/`, sửa đúng cảnh được nêu, `vagent.build --only <cảnh>` (cache giữ cảnh khác), tải bản mới lên Drive (tên thêm `v2`, `v3`…), cập nhật `output` + `reply` ghi rõ đã sửa gì. Lịch ban đêm làm việc trên máy mới, nên nếu không còn thư mục dự án thì dựng lại từ `prompt` + toàn bộ `edits`.
 - Giao video: Google Drive "Marketing ngủ sớm/Đã dựng" (id `1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7`), `output` = link Drive.
 - Lịch tự động: mỗi giờ từ 1h–7h sáng (giờ VN+1, Asia/Shanghai) một phiên cloud xử lý các phiếu `moi`.
-- Công thức → `recipes/`, phong cách → `styles/`, video quay sẵn → `python3 -m vagent.footage auto <file> --brand <brand> [--vertical]`.
+- Công thức → `recipes/`, phong cách → `styles/`, video quay sẵn → `python3 -m vagent.footage auto <file> --brand <brand> [--vertical]` (bài giảng dài) hoặc `python3 -m vagent.reel` (footage người nói → video marketing, xem `docs/REEL.md`).
 
 ## Lưu trữ dự án & Sổ dự án (bắt buộc mỗi lần giao)
 Mục tiêu: sửa video sau này chỉ cần mã dự án, không đọc lại chat, không dựng lại từ đầu.

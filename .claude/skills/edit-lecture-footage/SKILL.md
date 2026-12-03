@@ -4,6 +4,11 @@ description: Biên tập video bài giảng / talking-head / screen recording đ
 ---
 # Biên tập footage bài giảng
 
+**Video marketing từ footage người nói (KOC, phỏng vấn, tư vấn, CTA, quay dọc điện thoại):** dùng `python3 -m vagent.reel`
+(cắt theo lời + bỏ câu nói lại, camera động, đồ hoạ thương hiệu neo theo lời nói, chữ sau người, phụ đề khớp từng từ, SFX, outro).
+Hướng dẫn đầy đủ: `docs/REEL.md`. Thứ tự: `draft` → `transcript` (soát lời) → `sheet` (duyệt bố cục) → `build`.
+Bài giảng dài chỉ cần sạch tiếng + phụ đề + logo: dùng `vagent.footage auto` như dưới.
+
 **Nhanh nhất:** `python3 -m vagent.footage auto <file> <out_dir> --brand unigroup/<sub> [--vertical]` làm trọn bước 2–6 dưới đây trong một lệnh
 (phụ đề dùng ASR tiếng Việt offline khi không có Whisper). Dự án có intro/outro/B-roll: `python3 -m vagent.new footage-edit "<tên>"`.
 

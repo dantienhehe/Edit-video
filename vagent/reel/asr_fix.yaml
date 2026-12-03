@@ -1,0 +1,37 @@
+# Từ điển sửa lỗi ASR tiếng Việt cho tên riêng / từ tiếng Anh (cụm ASR nghe nhầm: viết đúng).
+# So khớp không dấu, không phân biệt hoa thường. Cụm dài được ưu tiên. Brand kit có thể thêm `asr_fix:` riêng.
+# Thêm dòng mới mỗi khi soát phụ đề thấy ASR nghe sai lặp lại.
+in bắt: inbox
+in bóc: inbox
+in box: inbox
+ai bóc: inbox
+ác ca: ACCA
+kiến thức ac: kiến thức ACCA
+môn ac: môn ACCA
+chứng chỉ ac: chứng chỉ ACCA
+học ac: học ACCA
+a c c a: ACCA
+ây xi xi ây: ACCA
+cờ ép a: CFA
+xi ép a: CFA
+bích phô: Big4
+bích bốn: Big4
+big phô: Big4
+big four: Big4
+ok for: offer
+óp phơ: offer
+ốp phơ: offer
+ô phơ: offer
+áp lai: apply
+ấp lai: apply
+ép lai: apply
+tiu tơ: tutor
+tu tơ: tutor
+séc ti phi kết: certificate
+xê vê: CV
+ai ây ét ét: IELTS
+ta ét: task
+đét lai: deadline
+phít bách: feedback
+mét tơ: mentor
+men tơ: mentor

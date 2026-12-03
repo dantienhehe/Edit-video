@@ -1,0 +1,60 @@
+"""python -m vagent.reel <lệnh>
+
+  words  <video> [--brand unigroup]          transcript từng từ (đã sửa tên riêng) — đọc để viết reel.yaml
+  draft  <video...> -o reel.yaml [--brand ..] tạo reel.yaml khởi đầu (hook từ câu đầu, outro, phụ đề, nhạc)
+  sheet  <reel.yaml>                          contact sheet các mốc đồ hoạ (nhanh, để duyệt bố cục)
+  build  <reel.yaml>                          dựng video hoàn chỉnh → output/<tên>.mp4 + .srt + transcript
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import yaml
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="vagent.reel")
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    s = sp.add_parser("words"); s.add_argument("video"); s.add_argument("--brand")
+    s = sp.add_parser("draft"); s.add_argument("videos", nargs="+"); s.add_argument("-o", "--out", default="reel.yaml")
+    s.add_argument("--brand", default="unigroup"); s.add_argument("--sub"); s.add_argument("--format", default="vertical")
+    s.add_argument("--title", default="")
+    s = sp.add_parser("sheet"); s.add_argument("spec"); s.add_argument("--out")
+    s = sp.add_parser("build"); s.add_argument("spec"); s.add_argument("--out")
+    s = sp.add_parser("transcript"); s.add_argument("spec")
+    a = ap.parse_args(argv)
+    from . import words as W
+    if a.cmd == "words":
+        from .. import brand as brandmod
+        b = brandmod.load(a.brand) if a.brand else None
+        ws = W.get(Path(a.video), Path(a.video).parent / ".reel-cache", b)
+        print(W.pretty(ws))
+        return
+    if a.cmd == "draft":
+        from .. import brand as brandmod
+        out = Path(a.out)
+        b = brandmod.load(a.brand, a.sub, a.title)
+        srcs = {f"c{i + 1}": str(Path(v).resolve()) for i, v in enumerate(a.videos)}
+        first = W.get(Path(a.videos[0]), Path(a.videos[0]).parent / ".reel-cache", b)
+        sents = W.sentences(first)
+        hook = " ".join(first[i]["w"] for i in sents[0][:7]) if sents else a.title
+        d = {"name": out.stem, "title": a.title or hook, "brand": a.brand, "sub_brand": (b.sub if b else a.sub), "format": a.format,
+             "sources": srcs, "clips": [{"src": k} for k in srcs],
+             "cut": {"silence": 0.35, "fillers": True, "retakes": True},
+             "camera": {"auto": True, "shake": 0.8},
+             "beats": [{"at": "start+0.15", "do": "hook", "text": (a.title or hook).upper(), "until": "+2.4"}],
+             "captions": {"style": "box", "keywords": []},
+             "music": {"style": "upbeat", "gain": -21},
+             "outro": {"headline": a.title or "", "cta": "Inbox ngay", "contact": "auto", "dur": 4}}
+        out.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
+        print(f"→ {out}\n\n" + W.pretty(first))
+        return
+    from .build import build
+    if a.cmd == "transcript":
+        build(Path(a.spec), transcript_only=True); return
+    build(Path(a.spec), Path(a.out) if getattr(a, "out", None) else None, sheet_only=(a.cmd == "sheet"))
+
+
+if __name__ == "__main__":
+    main()

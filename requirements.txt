@@ -26,3 +26,4 @@ piper-tts
 sherpa-onnx
 midiutil
 rembg[cpu]
+onnxruntime

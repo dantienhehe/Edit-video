@@ -3,6 +3,9 @@ description: Edit video quay sẵn (bài giảng, talking-head, livestream, scre
 style: grid-academic
 footage: true
 rules: |
+  Video marketing / KOC / phỏng vấn / CTA từ footage người nói → vagent.reel (docs/REEL.md):
+    python3 -m vagent.reel draft input/*.mp4 -o projects/<slug>/reel.yaml --brand unigroup --sub <sub> --title "<tiêu đề>"
+    → transcript → sheet → build. Đồ hoạ neo theo lời nói (at: "từ khoá"), tự né mặt, phụ đề khớp từng từ.
   Nhanh (1 lệnh): python3 -m vagent.footage auto input/<file>.mp4 output/ --brand <brand/sub> [--vertical] [--no-cut]
     → lọc ồn + cắt khoảng lặng + transcript (Whisper hoặc ASR offline) + phụ đề + logo thương hiệu.
     Sửa chính tả trong output/<file>.srt rồi chạy lại với --srt output/<file>.srt.

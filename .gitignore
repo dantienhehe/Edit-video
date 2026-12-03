@@ -12,3 +12,5 @@ templates/remotion/public/brands/
 .cache/
 .studio_env
 projects/*/dist/
+.reel-cache/
+projects/reel-test-inbox/input/

@@ -122,3 +122,16 @@ watermark:
   position: tr          # tr | tl | br | bl
   width_ratio: 0.09     # chiều rộng logo / chiều rộng khung
   opacity: 0.9
+
+# Sửa lỗi nhận giọng (ASR) cho tên thương hiệu — dùng khi edit footage (vagent.reel). Cụm nghe nhầm: viết đúng.
+asr_fix:
+  unite: UniTutor
+  uni tơ: UniTutor
+  iu ni tơ: UniTutor
+  uni tu tơ: UniTutor
+  uni rai: UniWrite
+  uni ghi: UniWrite
+  uni gờ rúp: UniGroup
+  uni group: UniGroup
+  uni connect: UniConnect
+  uni ác ca: UniACCA
