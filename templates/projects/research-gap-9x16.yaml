@@ -1,0 +1,192 @@
+# Mẫu tham khảo đầy đủ của recipe concept-puzzle-60s (MNS-002 "Research Gap là gì?", người dùng duyệt 03/12/2026)
+title: Research Gap là gì?
+brand: unigroup/uniwrite
+style: grid-academic
+format: vertical
+output: research_gap_la_gi
+transition: fade
+music:
+  style: curious
+  gain: -24
+caption_style: brand
+voice: nam-saigon
+scenes:
+- id: hook
+  type: remotion
+  camera: punch
+  typo: slam
+  transition: zoom
+  params:
+    composition: SectionCard
+    props:
+      text: Research Gap là gì?
+      kicker: Hỏi nhanh
+      mascot: thinking
+  narration: Thầy cô cứ bảo đề tài phải có research gap. Mà gap là cái gì vậy ta?
+  sfx:
+  - file: question
+    at: 2.6
+    gain: -8
+- id: build
+  type: remotion
+  camera: push_in
+  transition: whip
+  params:
+    composition: PuzzleGap
+    props:
+      phase: build
+      pieces:
+      - Toán
+      - Sinh học
+      - Y học
+      - Kinh tế
+      - Tâm lý
+      - Giáo dục
+      - Môi trường
+      - Công nghệ
+  narration: 'Tưởng tượng nè: kiến thức của loài người là một bức tranh xếp hình khổng lồ. Mỗi nghiên cứu đã làm là một mảnh ghép.'
+  sfx:
+  - file: pop
+    at: 0.5
+    gain: -10
+  - file: pop
+    at: 1.4
+    gain: -10
+  - file: pop
+    at: 2.3
+    gain: -10
+  - file: pop_high
+    at: 3.2
+    gain: -10
+  - file: pop
+    at: 4.1
+    gain: -10
+  - file: pop_high
+    at: 5.0
+    gain: -10
+- id: spot
+  type: remotion
+  transition: flash
+  params:
+    composition: PuzzleGap
+    props:
+      phase: spot
+      pieces:
+      - Toán
+      - Sinh học
+      - Y học
+      - Kinh tế
+      - Tâm lý
+      - Giáo dục
+      - Môi trường
+      - Công nghệ
+      label: Research gap = mảnh còn thiếu
+      presenter: point
+  narration: Mà nhìn kỹ á, vẫn còn một chỗ trống. Chưa ai tìm ra mảnh ghép đó hết. Chỗ trống đó chính là research gap, khoảng trống nghiên cứu.
+  sfx:
+  - file: whoosh_low
+    at: 0.3
+    gain: -12
+  - file: question
+    at: 3.4
+    gain: -8
+  - file: ding
+    at: 4.6
+    gain: -8
+- id: example
+  type: remotion
+  camera: pan_right
+  typo: rise
+  transition: slide
+  params:
+    composition: IconCards
+    props:
+      title: Ví dụ
+      items:
+      - icon: Building2
+        label: Học sinh thành phố
+        sub: Đã có nhiều nghiên cứu
+      - icon: Mountain
+        label: Học sinh vùng núi
+        sub: Chưa ai hỏi → khoảng trống!
+  narration: 'Ví dụ nha: học sinh thành phố dùng TikTok để học thì nhiều người nghiên cứu rồi. Còn học sinh vùng núi thì sao? Chưa ai hỏi luôn. Đó, khoảng trống đó!'
+  sfx:
+  - file: pop
+    at: 0.6
+    gain: -8
+  - file: pop
+    at: 3.0
+    gain: -8
+  - file: sparkle
+    at: 6.0
+    gain: -8
+- id: kinds
+  type: remotion
+  camera: drift
+  transition: iris
+  params:
+    composition: IconCards
+    props:
+      title: Khoảng trống hay nằm ở
+      items:
+      - icon: Users
+        label: Nhóm người chưa ai hỏi
+      - icon: MapPin
+        label: Nơi chốn chưa ai đến
+      - icon: Swords
+        label: Kết quả còn cãi nhau
+  narration: 'Khoảng trống hay nằm ở ba chỗ nè: nhóm người chưa ai hỏi, nơi chốn chưa ai tới, hoặc mấy kết quả còn cãi nhau.'
+  sfx:
+  - file: pop
+    at: 2.2
+    gain: -8
+  - file: pop
+    at: 3.8
+    gain: -8
+  - file: pop
+    at: 5.3
+    gain: -8
+- id: fill
+  type: remotion
+  transition: wipe
+  params:
+    composition: PuzzleGap
+    props:
+      phase: fill
+      pieces:
+      - Toán
+      - Sinh học
+      - Y học
+      - Kinh tế
+      - Tâm lý
+      - Giáo dục
+      - Môi trường
+      - Công nghệ
+      fillLabel: Nghiên cứu của bạn
+      label: Bức tranh hoàn chỉnh!
+      presenter: cheer
+  narration: Muốn tìm thì đọc phần hạn chế với hướng nghiên cứu tiếp theo trong các bài báo. Rồi mang mảnh ghép của bạn lấp vô là xong!
+  sfx:
+  - file: whoosh
+    at: 3.2
+    gain: -8
+  - file: impact
+    at: 3.9
+    gain: -12
+  - file: success
+    at: 4.2
+    gain: -8
+- id: cta
+  type: remotion
+  params:
+    composition: EndCard
+    props:
+      headline: Tìm đúng khoảng trống cùng UniWrite
+      cta: Inbox để được mentor NCKH 1-1
+      contact: auto
+      mascot: thumbs_up
+  narration: Bí đề tài hả? Để mentor UniWrite giúp bạn tìm đúng khoảng trống nha!
+  sfx:
+  - file: sparkle
+    at: 0.3
+    gain: -6

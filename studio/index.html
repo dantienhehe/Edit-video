@@ -274,6 +274,7 @@ const STYLES=[
 const RECIPES=[
  {k:"nckh-60s",n:"Newbie NCKH 60s",d:"1 kỹ năng viết học thuật trong ~60 giây.",b:"uniwrite",s:"grid-academic",f:"16:9",dur:"60s"},
  {k:"acca-tip-30s",n:"Mẹo ACCA dọc",d:"Hook + 3 ý + CTA, 20–40 giây.",b:"unitutor",s:"kinetic-short",f:"9:16",dur:"30s"},
+ {k:"concept-puzzle-60s",n:"Khái niệm bằng ẩn dụ",d:"1 khái niệm học thuật, lớp 5 cũng hiểu, dọc ~60 giây.",b:"uniwrite",s:"grid-academic",f:"9:16",dur:"60s"},
  {k:"story-stickman",n:"Kể chuyện stickman",d:"Tình huống/mẹo bằng nhân vật que, 45–90 giây.",b:null,s:"stickman",f:"16:9",dur:"60s"},
  {k:"explainer-long",n:"Giải thích dài",d:"5–20 phút kiểu YouTube, chia chương.",b:null,s:"paper-explainer",f:"16:9",dur:"10-20p"},
  {k:"free",n:"Tự do",d:"Để Claude chọn bố cục theo nội dung.",b:null,s:null,f:null,dur:null}];
@@ -290,6 +291,7 @@ const VOICES=[
  {k:"piper",n:"Piper · bản nháp",h:"Offline, chỉ để duyệt bố cục — không dùng để đăng."}];
 const FOOT=[["clean","Lọc ồn, chuẩn âm lượng",1],["cut","Cắt khoảng lặng",1],["subs","Phụ đề tiếng Việt",1],["logo","Logo thương hiệu",1],["intro","Intro/outro thương hiệu",0],["broll","Chèn đồ hoạ minh hoạ (B-roll)",0],["vertical","Thêm bản dọc 9:16",0]];
 const GAL=[
+ {id:"researchgap",n:"Research Gap là gì? — UniWrite",t:"Ẩn dụ xếp hình · mascot · giọng Nam Sài Gòn",tags:[["9:16",""],["53 giây","y"],["UniWrite","p"]],r:"concept-puzzle-60s",b:"uniwrite",tall:1},
  {id:"nckh",n:"Abstract 250 từ — UniWrite",t:"Lưới học thuật · mascot giảng bài · highlight",tags:[["16:9",""],["54 giây","y"],["UniWrite","p"]],r:"nckh-60s"},
  {id:"paper",n:"Giá trị thời gian của tiền — UniTutor",t:"Nền giấy · biểu đồ động · thẻ trích dẫn",tags:[["16:9",""],["46 giây","y"],["UniTutor","p"]],r:"free",s:"paper-explainer",b:"unitutor"},
  {id:"stickman",n:"Deadline khoá luận — stickman",t:"Hoạt hình que · bong bóng thoại · đạo cụ",tags:[["16:9",""],["19 giây","y"],["UniWrite","p"]],r:"story-stickman",b:"uniwrite"},

@@ -1,0 +1,22 @@
+name: concept-puzzle-60s
+description: Giải thích 1 khái niệm học thuật bằng ẩn dụ dễ hiểu (học sinh lớp 5 cũng hiểu), dọc 9:16 ~50–60 giây, mascot + đồ hoạ động. Mẫu gốc MNS-002 "Research Gap là gì?".
+brand: unigroup/uniwrite
+style: grid-academic
+words: [110, 150]
+defaults: { format: vertical, captions: true, transition: fade, music: { style: curious, gain: -24 }, voice: nam-saigon }
+example: templates/projects/research-gap-9x16.yaml
+rules: |
+  Mạch 7 cảnh: hook câu hỏi (mascot thinking) → ẩn dụ dựng hình → chỉ ra điểm mấu chốt → ví dụ đời thường (so sánh A vs B)
+  → 3 dạng/3 chỗ hay gặp → cách áp dụng (lấp mảnh ghép) → CTA mentor.
+  Một ẩn dụ xuyên suốt cả video (xếp hình, bản đồ, công thức nấu ăn…). PuzzleGap hợp khái niệm "thiếu/khoảng trống";
+  ẩn dụ khác → dùng IconCards/TermEquation/StickScene thay thế.
+  Lời dẫn viết như nói, câu ngắn, có từ đệm theo giọng (nam-saigon/nu-saigon: nè, á, nha; nu-bac: nhé, đấy).
+  Mỗi cảnh một transition/camera khác nhau (xem example). Không thuật ngữ khi chưa giải thích bằng ẩn dụ.
+skeleton:
+  - { id: hook, type: remotion, camera: punch, typo: slam, transition: zoom, params: { composition: SectionCard, props: { text: "TODO", kicker: "Hỏi nhanh", mascot: thinking } }, narration: "TODO", sfx: [{ file: question, at: 2.6, gain: -8 }] }
+  - { id: build, type: remotion, camera: push_in, transition: whip, params: { composition: PuzzleGap, props: { phase: build, pieces: ["TODO"] } }, narration: "TODO" }
+  - { id: spot, type: remotion, camera: drift, transition: flash, params: { composition: PuzzleGap, props: { phase: spot, pieces: ["TODO"], label: "TODO" } }, narration: "TODO" }
+  - { id: example, type: remotion, camera: pan_left, transition: slide, params: { composition: IconCards, props: { title: "Ví dụ", items: [{ icon: Building2, label: "TODO", sub: "TODO" }] } }, narration: "TODO" }
+  - { id: kinds, type: remotion, transition: iris, params: { composition: IconCards, props: { title: "TODO", items: [{ icon: Users, label: "TODO" }] } }, narration: "TODO" }
+  - { id: fill, type: remotion, camera: push_in, transition: wipe, params: { composition: PuzzleGap, props: { phase: fill, pieces: ["TODO"], fillLabel: "TODO" } }, narration: "TODO" }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "TODO", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }
