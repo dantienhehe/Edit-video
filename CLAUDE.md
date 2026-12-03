@@ -1,5 +1,7 @@
 # Video Agent — hướng dẫn cho Claude
 
+> Chat mới: đọc thêm `docs/CONTEXT.md` (quyết định, sở thích, link hệ thống đã chốt). Edit hay như editor: `docs/EDITOR.md`.
+
 Repo này biến Claude thành một **agent dựng video**: video giải thích kiến thức, video giảng bài, motion graphics, hoạt hình, và chỉnh sửa footage có sẵn. Ngôn ngữ mặc định: **tiếng Việt**.
 
 ## ⚠️ Thương hiệu (bắt buộc)
