@@ -135,7 +135,7 @@ export const Sticker: React.FC<{ text: string; c: Theme; size: number; delay?: n
         <div style={{
           background: solid ? c.fg : c.highlight, color: solid ? c.paper : c.fg, fontWeight: 900, fontSize: size,
           padding: `${size * 0.22}px ${size * 0.45}px`, borderRadius: size * 0.18, lineHeight: 1.15, textAlign: "center",
-          boxShadow: `${size * 0.12}px ${size * 0.12}px 0 ${solid ? c.accent : c.fg}`, letterSpacing: -0.5,
+          boxShadow: `${size * 0.12}px ${size * 0.12}px 0 ${solid ? c.accent : c.fg}`, letterSpacing: -0.5, textWrap: "balance",
         }}>{typo === "pop" ? text : <TypoText text={text} mode={typo} delay={delay + 3} />}</div>
       </div>
     );

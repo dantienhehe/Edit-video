@@ -325,7 +325,7 @@ export const EndCard: React.FC<EndCardProps> = ({ headline, cta, contact, mascot
         flexDirection: "column", gap: u * 0.035, paddingBottom: tall ? height * 0.3 : 0 }}>
         <div style={{ opacity: usePop(0) }}><Logo src={logo} width={u * 0.42} /></div>
         <div style={{ maxWidth: tall ? width * 0.85 : width * 0.5 }}><Sticker text={headline} c={c} size={u * 0.055} delay={8} tilt={0} /></div>
-        {cta && <div style={{ fontSize: u * 0.04, fontWeight: 800, color: c.accent, opacity: usePop(16) }}>{cta}</div>}
+        {cta && <div style={{ fontSize: u * 0.04, fontWeight: 800, color: c.accent, opacity: usePop(16), maxWidth: "86%", textAlign: tall ? "center" : "left", textWrap: "balance" } as React.CSSProperties}>{cta}</div>}
         {contact && <div style={{ fontSize: u * 0.026, fontWeight: 600, color: c.fg, border: `${u * 0.003}px solid ${c.fg}`, borderRadius: 999,
           padding: `${u * 0.012}px ${u * 0.03}px`, opacity: usePop(22) }}>{contact}</div>}
       </AbsoluteFill>

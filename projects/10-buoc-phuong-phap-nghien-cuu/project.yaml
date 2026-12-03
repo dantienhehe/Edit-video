@@ -1,0 +1,85 @@
+title: "10 bước xây dựng phương pháp nghiên cứu"
+recipe: story-stickman
+style: stickman
+brand: unigroup/uniwrite
+format: vertical
+output: 10_buoc_phuong_phap_nghien_cuu
+transition: wipe
+pronunciations: { "SPSS": "ét pê ét ét", "NVivo": "en vi vô", "UniWrite": "Diu ni rai" }
+scenes:
+  - id: s1
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "10 bước xây dựng phương pháp nghiên cứu"
+        characters: [{ id: a, x: 0.5 }]
+        beats:
+          - { pose: facepalm, prop: paper }
+          - { pose: think, think: "Bắt đầu từ đâu?" }
+          - { pose: idea, prop: idea }
+    narration: "Viết chương phương pháp mà không biết bắt đầu từ đâu? Làm theo mười bước này."
+    sfx: [{ file: question, at: 1.6, gain: -8 }, { file: ding, at: 3.6, gain: -8 }]
+  - id: s2
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "Bước 1–3"
+        board: { lines: ["1. Xác định vấn đề nghiên cứu", "2. Tổng quan tài liệu", "3. Lập trường triết học"] }
+        characters: [{ id: a, x: 0.5 }]
+        beats:
+          - { pose: point }
+          - { pose: present, prop: book }
+          - { pose: think, think: "Đo lường hay thấu hiểu?" }
+    narration: "Một, xác định vấn đề và khoảng trống nghiên cứu. Hai, đọc tài liệu để học cách người khác thu thập và phân tích dữ liệu. Ba, chọn lập trường: thực chứng để đo lường, diễn giải để hiểu trải nghiệm."
+    sfx: [{ file: pop, at: 0.4, gain: -8 }]
+  - id: s3
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "Bước 4–6"
+        board: { lines: ["4. Thiết kế nghiên cứu", "5. Cách thu thập dữ liệu", "6. Chiến lược chọn mẫu"] }
+        characters: [{ id: a, x: 0.5 }]
+        beats:
+          - { pose: present }
+          - { pose: point, prop: paper }
+          - { pose: idea, prop: check }
+    narration: "Bốn, chọn thiết kế định lượng, định tính hay hỗn hợp. Năm, chọn cách và công cụ thu thập dữ liệu. Sáu, xác định đối tượng, tiêu chí và cỡ mẫu."
+    sfx: [{ file: pop, at: 0.4, gain: -8 }]
+  - id: s4
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "Bước 7–8"
+        board: { lines: ["7. Kế hoạch phân tích dữ liệu", "8. Tiêu chí chất lượng"] }
+        characters: [{ id: a, x: 0.5 }]
+        beats:
+          - { pose: point }
+          - { pose: shrug, say: "SPSS không phải phương pháp!" }
+          - { pose: present, prop: check }
+    narration: "Bảy, chọn cách phân tích ngay từ đầu. Nhớ rằng SPSS hay NVivo chỉ là phần mềm, không phải phương pháp. Tám, đặt tiêu chí chất lượng: độ tin cậy, độ giá trị, hay tính khả tín."
+    sfx: [{ file: error, at: 3.0, gain: -10 }]
+  - id: s5
+    type: remotion
+    params:
+      composition: StickScene
+      props:
+        title: "Bước 9–10"
+        board: { lines: ["9. Đạo đức nghiên cứu", "10. Thử nghiệm & hiệu chỉnh"] }
+        characters: [{ id: a, x: 0.5 }]
+        beats:
+          - { pose: present, prop: paper }
+          - { pose: think }
+          - { pose: cheer, prop: trophy }
+    narration: "Chín, minh bạch về đạo đức và xin phê duyệt trước khi thu dữ liệu. Mười, chạy thử quy mô nhỏ rồi hiệu chỉnh lại."
+    sfx: [{ file: success, at: 5.0, gain: -8 }]
+  - id: outro
+    type: remotion
+    params:
+      composition: EndCard
+      props: { headline: "Mentor NCKH 1-1 cùng UniWrite", cta: "Inbox để được đồng hành từ đề cương đến bảo vệ", contact: auto, mascot: thumbs_up }
+    narration: "Cần người đồng hành? Mentor nghiên cứu khoa học của UniWrite luôn sẵn sàng."
+    sfx: [{ file: sparkle, at: 0.3, gain: -6 }]

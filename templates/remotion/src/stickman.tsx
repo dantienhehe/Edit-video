@@ -113,8 +113,8 @@ export const StickScene: React.FC<StickSceneProps> = ({ title, board, characters
   const { width, height, fps, durationInFrames: D } = useVideoConfig();
   const tall = height > width;
   const chars = characters && characters.length ? characters : [{ id: "a", x: board ? 0.68 : 0.5 }];
-  const groundY = height * (tall ? 0.72 : 0.83);
-  const u = (height * (tall ? 0.3 : 0.5)) / 140;
+  const groundY = height * (tall ? 0.8 : 0.83);
+  const u = (height * (tall ? 0.32 : 0.5)) / 140;
   const start = 4, span = D * 0.85 - start;
   const timed = beats.map((b, i) => ({ ...b, who: b.who || chars[0].id, f0: b.at !== undefined ? Math.round(b.at * fps) : Math.round(start + (i * span) / Math.max(beats.length, 1)) }));
   const env = voiceEnv && voiceEnv.length ? (voiceEnv[Math.min(f, voiceEnv.length - 1)] || 0) : 0;
@@ -122,19 +122,19 @@ export const StickScene: React.FC<StickSceneProps> = ({ title, board, characters
   return (
     <Paper c={c}>
       <AbsoluteFill>
-        {title && <div style={{ position: "absolute", top: height * 0.05, left: 0, right: 0, textAlign: "center", zIndex: 5 }}>
-          <Sticker text={title} c={c} size={Math.min(width, height) * 0.048} variant="marker" /></div>}
+        {title && <div style={{ position: "absolute", top: height * (tall ? 0.06 : 0.05), left: width * (tall ? 0.06 : 0), right: width * (tall ? 0.16 : 0), textAlign: "center", zIndex: 5 }}>
+          <Sticker text={title} c={c} size={Math.min(width, height) * (tall ? 0.06 : 0.048)} variant="marker" /></div>}
         {/* ground line */}
         <svg width={width} height={height} style={{ position: "absolute" }}>
           <path d={`M${width * 0.04} ${groundY + 2}Q${width * 0.5} ${groundY - 4 + noise(Math.floor(f / 3)) * 2} ${width * 0.96} ${groundY + 2}`} stroke={c.fg} strokeWidth={Math.max(2, u * 1.6)} fill="none" strokeLinecap="round" opacity={0.35} />
         </svg>
         {board && (() => {
-          const bx = width * (tall ? 0.08 : 0.06), bw = width * (tall ? 0.84 : 0.46), by = height * (tall ? 0.14 : 0.18), bh = height * (tall ? 0.3 : 0.58);
+          const bx = width * (tall ? 0.07 : 0.06), bw = width * (tall ? 0.86 : 0.46), by = height * (tall ? 0.15 : 0.18), bh = height * (tall ? 0.29 : 0.58);
           const shown = (i: number) => interpolate(f, [8 + i * (D * 0.6) / Math.max(board.lines.length, 1), 16 + i * (D * 0.6) / Math.max(board.lines.length, 1)], [0, 1], clamp);
           return <div style={{ position: "absolute", left: bx, top: by, width: bw, height: bh, background: c.paper, border: `${u * 3}px solid ${c.fg}`, borderRadius: u * 6,
             boxShadow: `${u * 4}px ${u * 4}px 0 ${c.bg_alt}`, padding: u * 14, boxSizing: "border-box", fontFamily: c.font, color: c.fg }}>
             {board.title && <div style={{ fontWeight: 900, fontSize: u * 16, marginBottom: u * 8, color: c.accent }}>{board.title}</div>}
-            {board.lines.map((ln, i) => <div key={i} style={{ fontWeight: 700, fontSize: u * 13, lineHeight: 1.35, opacity: shown(i), transform: `translateX(${(1 - shown(i)) * -20}px)`, marginBottom: u * 4 }}>
+            {board.lines.map((ln, i) => <div key={i} style={{ fontWeight: 700, fontSize: u * (tall ? 13.2 : 13), lineHeight: 1.35, opacity: shown(i), transform: `translateX(${(1 - shown(i)) * -20}px)`, marginBottom: u * 4 }}>
               <span style={{ color: c.accent2 }}>• </span>{ln}</div>)}
           </div>;
         })()}
@@ -161,7 +161,8 @@ export const StickScene: React.FC<StickSceneProps> = ({ title, board, characters
           const propP = cur?.prop ? spring({ frame: f - cur.f0 - 4, fps, config: { damping: 9 } }) : 0;
           const bubble = cur?.say || cur?.think;
           const bp = bubble ? spring({ frame: f - cur!.f0 - 2, fps, config: { damping: 13 } }) : 0;
-          const bw = Math.min(width * (tall ? 0.7 : 0.3), u * 170);
+          const bw = tall && board ? width * 0.4 : Math.min(width * (tall ? 0.7 : 0.3), u * 170);
+          const side = tall && board;  // portrait with a whiteboard: bubble beside the head, not over the board
           return <React.Fragment key={ch.id}>
             <svg width={width} height={height} style={{ position: "absolute" }}>
               <ellipse cx={x} cy={groundY + 3} rx={u * 26} ry={u * 4} fill={c.bg_alt} />
@@ -172,7 +173,8 @@ export const StickScene: React.FC<StickSceneProps> = ({ title, board, characters
               {(cur?.pose === "sit" || cur?.pose === "type") && <path d={`M${x - facing * u * 14} ${groundY - u * 28}h${facing * u * 32}M${x - facing * u * 12} ${groundY - u * 28}V${groundY}M${x + facing * u * 14} ${groundY - u * 28}V${groundY}`} stroke={c.muted} strokeWidth={u * 3} strokeLinecap="round" />}
               {cur?.prop && <Prop name={cur.prop} x={x + facing * u * 26} y={headTop - u * 18} u={u} c={c} p={propP} />}
             </svg>
-            {bubble && <div style={{ position: "absolute", left: Math.min(Math.max(x - bw / 2 + facing * u * 40, width * 0.03), width * 0.97 - bw), top: headTop - u * 26 - u * 60,
+            {bubble && <div style={{ position: "absolute", left: side ? (x < width * 0.5 ? x + u * 26 : x - u * 26 - bw) : Math.min(Math.max(x - bw / 2 + facing * u * 40, width * 0.03), width * 0.97 - bw),
+              top: side ? headTop - u * 6 : headTop - u * 26 - u * 60,
               width: bw, transform: `scale(${bp})`, transformOrigin: "bottom center", opacity: bp, zIndex: 6 }}>
               <div style={{ background: c.paper, border: `${u * 2.4}px ${cur?.think ? "dashed" : "solid"} ${c.fg}`, borderRadius: cur?.think ? u * 30 : u * 10, padding: `${u * 7}px ${u * 10}px`,
                 fontFamily: c.font, fontWeight: 800, fontSize: u * 11.5, color: c.fg, lineHeight: 1.3, textAlign: "center", boxShadow: `${u * 3}px ${u * 3}px 0 ${c.fg}` }}>{bubble}</div>
