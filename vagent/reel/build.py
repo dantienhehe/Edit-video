@@ -52,7 +52,7 @@ def _merge(a: dict, b: dict) -> dict:
 
 def load_edits(sp: "Spec") -> dict:
     """edits.json cạnh reel.yaml (Bàn dựng ghi) + khoá `edits:` trong reel.yaml; file ghi đè khoá.
-    beats {"<i>": {text, items, value, label, x, y, scale, t0, t1, hidden}} · captions {size, y, style, cues {"<i>": "chữ"}}
+    beats {"<i>": {text, items, value, label, x, y, scale, t0, t1, hidden}} · add_beats [{do, t0, t1, text…}] · captions {size, y, style, cues {"<i>": "chữ"}}
     segs {"<i>": {zoom, dx, dy, mirror, removed}} · music {gain} · outro {headline, cta}."""
     e = dict(sp.get("edits") or {})
     f = sp.base / "edits.json"
@@ -318,7 +318,14 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     if logo and sp.get("watermark", True):
         o, _ = gfx.watermark(0.2, speech_end - 0.05, logo); ovs += o
     beat_ovs = []  # (chỉ số beat, kind, beat, [Ov]) — cho timeline.json
-    for bi, bt0 in enumerate(sp.get("beats") or []):
+    all_beats = list(sp.get("beats") or [])
+    for a in ed.get("add_beats") or []:  # đồ hoạ mới thêm từ Bàn dựng (gợi ý được chấp nhận): t0/t1 theo giây sau cắt
+        if not a.get("do") or a.get("do") not in gfx.KINDS and a.get("do") not in ("punch", "flash", "sfx"): continue
+        t0a = float(a.get("t0", 0)); nb = {"at": t0a, "do": a["do"], "until": float(a.get("t1", t0a + 2.5)), "auto": True}
+        nb.update({k: a[k] for k in TEXT_KEYS + ("color", "name") if a.get(k) is not None})
+        all_beats.append(nb)
+    sp.d["_beats_all"] = all_beats
+    for bi, bt0 in enumerate(all_beats):
         be = ed["beats"].get(str(bi)) or {}
         if be.get("hidden"): continue
         bt = {**bt0, **{k: be[k] for k in TEXT_KEYS if be.get(k) is not None}}
@@ -539,7 +546,7 @@ def write_timeline(path: Path, W, H, total, segs, beat_ovs, raw_cues, copt, cap_
             "captions": {"style": copt["style"], "size": cap_size, "y": r(copt["y"])},
             "music": {"gain": (music or {}).get("gain", -21) if music else None, "style": (music or {}).get("style")},
             "outro": ({"t0": r(speech_end), "t1": r(total), "headline": oc.get("headline", ""), "cta": oc.get("cta", "Inbox ngay")} if oc else None),
-            "beats": [{k: v for k, v in b_.items() if k in ("at", "do", "until") or k in TEXT_KEYS} for b_ in (sp.get("beats") or [])]}
+            "beats": [{k: v for k, v in b_.items() if k in ("at", "do", "until") or k in TEXT_KEYS} for b_ in (sp.get("_beats_all") or sp.get("beats") or [])]}
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return path
 
