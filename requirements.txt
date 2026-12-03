@@ -27,3 +27,4 @@ sherpa-onnx
 midiutil
 rembg[cpu]
 onnxruntime
+gdown>=5
