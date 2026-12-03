@@ -13,6 +13,29 @@ from pathlib import Path
 import yaml
 
 
+def suggest_cmd(spec: Path, write: bool):
+    import json
+    from .build import build
+    from .suggest import describe, suggest
+    d = yaml.safe_load(spec.read_text(encoding="utf-8")) or {}
+    name = d.get("name") or spec.stem
+    build(spec, transcript_only=True)
+    out = spec.resolve().parent / "output"
+    ws = json.loads((out / f"{name}.words.json").read_text(encoding="utf-8"))
+    total = ws[-1]["t1"] if ws else 0
+    kws = (d.get("captions") or {}).get("keywords") or []
+    beats = suggest(ws, total, d.get("hook") or "", d.get("speaker"), kws)
+    print(describe(beats))
+    if write:
+        manual = [b for b in (d.get("beats") or []) if not b.get("auto")]
+        hook_manual = any(b.get("do") == "hook" for b in manual)
+        auto = [{k: v for k, v in b.items() if k != "t"} for b in beats if not (hook_manual and b["do"] == "hook")]
+        d["beats"] = manual + auto
+        spec.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
+        print(f"→ ghi {len(auto)} beat tự động vào {spec}")
+    return beats
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="vagent.reel")
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -23,6 +46,8 @@ def main(argv=None):
     s = sp.add_parser("sheet"); s.add_argument("spec"); s.add_argument("--out")
     s = sp.add_parser("build"); s.add_argument("spec"); s.add_argument("--out")
     s = sp.add_parser("transcript"); s.add_argument("spec")
+    s = sp.add_parser("suggest", help="đề xuất beats theo sổ tay editor (docs/EDITOR.md)"); s.add_argument("spec")
+    s.add_argument("--write", action="store_true", help="ghi vào reel.yaml (thay các beat auto cũ, giữ beat tay)")
     a = ap.parse_args(argv)
     from . import words as W
     if a.cmd == "words":
@@ -47,10 +72,15 @@ def main(argv=None):
              "captions": {"style": "box", "keywords": []},
              "music": {"style": "upbeat", "gain": -21},
              "outro": {"headline": a.title or "", "cta": "Inbox ngay", "contact": "auto", "dur": 4}}
+        d["beats"] = []
+        if a.title: d["hook"] = a.title
         out.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
-        print(f"→ {out}\n\n" + W.pretty(first))
+        suggest_cmd(out, True)
+        print(f"→ {out}")
         return
     from .build import build
+    if a.cmd == "suggest":
+        suggest_cmd(Path(a.spec), a.write); return
     if a.cmd == "transcript":
         build(Path(a.spec), transcript_only=True); return
     build(Path(a.spec), Path(a.out) if getattr(a, "out", None) else None, sheet_only=(a.cmd == "sheet"))

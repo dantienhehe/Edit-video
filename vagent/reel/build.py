@@ -245,6 +245,9 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     speech_end = t_out
     (out_dir / f"{name}.transcript.txt").write_text("\n\n".join(transcript), encoding="utf-8")
     (out_dir / f"{name}.edit.txt").write_text(wordsmod.pretty(all_words), encoding="utf-8")
+    (out_dir / f"{name}.words.json").write_text(json.dumps([{k: w[k] for k in ("w", "t0", "t1") if k in w} | ({"fix": True} if w.get("fix") else {})
+                                                            | {"r": list(w["range"]) if isinstance(w.get("range"), tuple) else w.get("range")} for w in all_words],
+                                                           ensure_ascii=False), encoding="utf-8")
     log(f"transcript → {out_dir / (name + '.transcript.txt')} · sau cắt: {speech_end:.1f}s")
     if transcript_only: return out_dir / f"{name}.edit.txt"
 
