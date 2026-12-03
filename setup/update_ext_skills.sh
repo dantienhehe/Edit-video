@@ -9,13 +9,23 @@ declare -A SRC=(
   [charlie947/motion-graphics-skills]="skills/vox-explainer skills/animated-chart skills/motion-effects"
   [digitalsamba/claude-code-video-toolkit]=".claude/skills/video-design .claude/skills/ffmpeg .claude/skills/elevenlabs"
   [affaan-m/ECC]="skills/manim-video skills/video-editing skills/motion-foundations skills/motion-patterns"
+  [kajisho5/ffmpeg-skill]="skills/ffmpeg-skill"
+  [kurbaitaev/ghost-editor]=".:ghost-editor"
+  [agricidaniel/claude-shorts]=".:claude-shorts"
+  [Barty-Bart/motion-graphics]="skills/motion-broll skills/sound-effects"
+  [cloudai-x/threejs-skills]="skills/threejs-fundamentals skills/threejs-animation skills/threejs-react-three-fiber skills/threejs-materials"
+  [anthropics/skills]="skills/canvas-design"
+  [nextlevelbuilder/ui-ux-pro-max-skill]=".claude/skills/ui-ux-pro-max .claude/skills/banner-design"
+  [heygen-com/hyperframes]="skills/hyperframes skills/hyperframes-cli skills/reverse-any-video skills/style-sampling"
 )
+EXCL=(--exclude=.git --exclude=.github --exclude=docs --exclude=node_modules --exclude='*.jpeg' --exclude='*.gif')
 for repo in "${!SRC[@]}"; do
-  git clone -q --depth 1 "https://github.com/$repo" "$TMP/$(basename $repo)"
+  [ -d "$TMP/$(basename $repo)" ] || git clone -q --depth 1 "https://github.com/$repo" "$TMP/$(basename $repo)"
   owner=${repo%%/*}
-  for path in ${SRC[$repo]}; do
-    name=$(basename "$path"); dst=".claude/skills/ext-$owner-$name"
-    rm -rf "$dst"; cp -r "$TMP/$(basename $repo)/$path" "$dst"; cp "$TMP/$(basename $repo)/LICENSE" "$dst/LICENSE.upstream"
+  for item in ${SRC[$repo]}; do
+    path=${item%%:*}; name=$(basename "$path"); [[ $item == *:* ]] && name=${item#*:}
+    dst=".claude/skills/ext-$owner-$name"
+    rm -rf "$dst"; mkdir -p "$dst"; rsync -a "${EXCL[@]}" "$TMP/$(basename $repo)/$path/" "$dst/"; cp "$TMP/$(basename $repo)/LICENSE" "$dst/LICENSE.upstream" 2>/dev/null || cp "$dst/LICENSE.txt" "$dst/LICENSE.upstream"
     echo "updated $dst"
   done
 done
