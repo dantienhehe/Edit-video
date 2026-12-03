@@ -72,6 +72,8 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
      dựa trên bài phân tích định dạng short edu (WebSearch; vẫn không có Claude in Chrome để xem video). Đã dựng nháp `projects/test-myth-fact`
      (1080×1920, −16,4 LUFS, 0 khung đen); sửa: bỏ mascot ở cảnh CheckChain khung dọc vì đè chuỗi. Lưu ý: `--jobs 3` Remotion trên cloud bị hết RAM → dùng `--jobs 1`.
    - Mục 5: ca này thử update_trigger lần nữa → vẫn bị chặn (cần người dùng duyệt trong chat).
+   - Kiểm tra trang studio (xem thử 5 tab): không lỗi console (chỉ font Google bị mạng phiên chặn). Đã thêm style + 2 recipe mới vào
+     danh sách Tuỳ chọn thêm, publish bản 10 (giữ capability + database).
 
 ## Ghi chú kỹ thuật
 - Môi trường cloud mới cần: `pip install --break-system-packages sherpa-onnx onnxruntime opencv-python-headless pysubs2 pyyaml soundfile midiutil`,
