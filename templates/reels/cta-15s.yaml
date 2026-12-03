@@ -1,0 +1,22 @@
+# Mẫu: CTA 15 GIÂY (tư vấn viên / giảng viên kêu gọi inbox, đăng ký), dọc 9:16, 12–18 s. Nhịp nhanh: thay đổi mỗi 2–3 s.
+# hook (nỗi đau) → chữ sau người (tên thương hiệu) → 2–3 lợi ích (chips) → kêu gọi (popup + flash) → outro có nút.
+name: cta-TODO
+title: "TODO tiêu đề"
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+sources:
+  a: input/TODO.mp4
+clips:
+  - {src: a}
+cut: {silence: 0.25, fillers: true, retakes: true}
+camera: {auto: true, shake: 0.8, zoom: [1.0, 1.1], punch_every: 3.5}
+beats:
+  - {at: "start+0.1", do: hook, text: "TODO NỖI ĐAU / CÂU HỎI", until: "+2.2"}
+  - {at: "TODO tên thương hiệu", do: behind, text: "TODO"}
+  - {at: "TODO lợi ích", do: chips, items: ["TODO lợi ích 1", "TODO lợi ích 2", "TODO lợi ích 3"], until: "+3.0"}
+  - {at: "TODO inbox", do: popup, text: "INBOX NGAY", color: accent, y: 0.2}
+  - {at: "TODO inbox", do: flash}
+captions: {style: bold, keywords: [inbox]}
+music: {style: upbeat, gain: -20}
+outro: {headline: "TODO", cta: "Inbox ngay", contact: auto, dur: 3}

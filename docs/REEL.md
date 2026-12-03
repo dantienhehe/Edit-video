@@ -92,6 +92,9 @@ Chỉ đặt `y:`/`x:` khi muốn cố định vị trí; mặc định để m�
   Phụ đề sửa chữ thì thời gian từng từ chia lại theo độ dài. Đoạn bị xoá → đồ hoạ neo vào lời trong đoạn đó tự bỏ (có cảnh báo).
   Lưu ý: đổi `beats`/`clips` trong reel.yaml sau khi đã có edits có thể làm lệch chỉ số → chạy `editor` lại và kiểm tra.
 
+## Mẫu có sẵn
+`templates/reels/`: `phong-van-hoi-dap.yaml` (thẻ câu hỏi #n, tên, số liệu), `review-khoa-hoc.yaml` (kết quả lên đầu, checks, logos), `cta-15s.yaml` (nhịp nhanh, chips, popup + flash). Copy rồi thay các `TODO` bằng lời thật.
+
 ## Kiểm thử không có footage thật
 `projects/reel-test-inbox/reel-synth.yaml` dùng clip tổng hợp: giọng piper + `testsrc2` →
 `echo "<lời>" | python3 -m piper -m models/piper-vi-vais1000/vi_VN-vais1000-medium.onnx -c ...onnx.json -f k5.wav` rồi

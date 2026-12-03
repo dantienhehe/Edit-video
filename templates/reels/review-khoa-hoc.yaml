@@ -1,0 +1,24 @@
+# Mẫu: REVIEW KHOÁ HỌC / CẢM NHẬN HỌC VIÊN (testimonial), dọc 9:16, 25–45 s.
+# Cấu trúc: kết quả trước (hook = câu "đắt" nhất, đưa lên đầu bằng clip thứ 2) → trước khi học (khó khăn) → điều thích ở khoá (checks)
+# → kết quả cụ thể (stat/logos) → lời khuyên + CTA. Chỉ đồ hoạ điều học viên nói, không thêm số liệu.
+name: review-TODO
+title: "TODO tiêu đề"
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+sources:
+  a: input/TODO.mp4
+clips:
+  - {src: a, from: "TODO câu kết quả hay nhất", to: "TODO hết câu đó"}          # hook đưa lên đầu
+  - {src: a, from: "TODO bắt đầu kể", to: "TODO hết phần chính", transition: zoom}
+beats:
+  - {at: "start+0.1", do: hook, text: "TODO KẾT QUẢ ≤ 8 TỪ", until: "+2.6"}
+  - {at: "TODO tên", do: lower_third, name: "TODO HỌ TÊN", role: "Học viên TODO"}
+  - {at: "TODO khó khăn", do: popup, text: "TODO trước khi học", color: white, y: 0.2}
+  - {at: "TODO điều thích", do: checks, items: ["TODO ý 1", "TODO ý 2", "TODO ý 3"], until: "+3.5"}
+  - {at: "TODO điểm/kết quả", do: stat, value: "TODO", label: "TODO"}
+  - {at: "TODO tên công ty/trường", do: logos, files: ["brand:unitutor"], title: "TODO"}
+  - {at: "TODO lời khuyên", do: punch}
+captions: {style: box, keywords: []}
+music: {style: upbeat, gain: -22}
+outro: {headline: "TODO tên khoá học", cta: "Inbox để được tư vấn", contact: auto, dur: 3.5}

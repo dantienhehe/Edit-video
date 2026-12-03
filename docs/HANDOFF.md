@@ -64,8 +64,10 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
    bằng ffmpeg + piper, hoặc bỏ qua bước cần footage), cập nhật CLAUDE.md + docs/REEL.md, commit, push.
    - ✅ Xong: `reel-synth.yaml` + edits (sửa chữ, dời chips, thêm popup, cỡ phụ đề, nhạc) → build OK (LUFS −14,9 với giọng piper), proxy 2,5 MB,
      deliver 3 mảnh ghép khớp sha1. Chưa thử với footage người thật (k5.mp4 gốc không có trên GitHub).
-8. [ ] (Nếu còn dư) Học thêm thiết kế từ video TikTok/YouTube (Claude in Chrome nếu có, không thì WebSearch bài phân tích) → thêm 2–3
+8. [x] (Nếu còn dư) Học thêm thiết kế từ video TikTok/YouTube (Claude in Chrome nếu có, không thì WebSearch bài phân tích) → thêm 2–3
    công thức/phong cách mới trong `recipes/`, `styles/` + mẫu `reel.yaml` cho footage người nói (vd. phỏng vấn hỏi–đáp, review khoá học, CTA 15 s).
+   - ✅ Một phần: 3 mẫu `templates/reels/` (phong-van-hoi-dap, review-khoa-hoc, cta-15s) dựa trên docs/EDITOR.md, đã thử `sheet` mẫu CTA.
+     CHƯA làm phần học từ video TikTok/YouTube (phiên này không có Claude in Chrome) và chưa thêm recipe/style mới — để ca sau nếu cần.
 
 ## Ghi chú kỹ thuật
 - Môi trường cloud mới cần: `pip install --break-system-packages sherpa-onnx onnxruntime opencv-python-headless pysubs2 pyyaml soundfile midiutil`,

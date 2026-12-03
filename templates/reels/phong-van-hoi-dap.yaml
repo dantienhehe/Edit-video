@@ -1,0 +1,26 @@
+# Mẫu: PHỎNG VẤN HỎI–ĐÁP (học viên / giảng viên / chuyên gia), dọc 9:16, 30–60 s mỗi câu hỏi.
+# Dùng: copy vào projects/<slug>/reel.yaml, sửa sources + các mốc `at:` theo lời thật (xem output/*.edit.txt sau `transcript`).
+# Nhịp (docs/EDITOR.md): thẻ câu hỏi #n khi người hỏi nói → tên người trả lời lần đầu → số liệu/điểm thi → chữ sau người cho từ khoá → CTA cuối.
+name: phong-van-TODO
+title: "TODO tiêu đề"
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+sources:
+  q: input/TODO.mp4            # một file chứa cả người hỏi + người trả lời
+clips:
+  - {src: q, from: "TODO câu hỏi 1", to: "TODO hết câu trả lời 1"}
+  - {src: q, from: "TODO câu hỏi 2", to: "TODO hết câu trả lời 2", transition: whip}
+cut: {silence: 0.35, fillers: true, retakes: true}
+voice_gain: []                  # người hỏi thu to hơn → [[q, giây_bắt_đầu, giây_kết_thúc, -4]]
+beats:
+  - {at: "start+0.1", do: hook, text: "TODO HOOK ≤ 8 TỪ", until: "+2.4"}
+  - {at: "TODO câu hỏi 1", do: question, n: 1, text: "TODO câu hỏi ngắn?", until: "+3.2"}
+  - {at: "TODO tên", do: lower_third, name: "TODO HỌ TÊN", role: "TODO thành tích / chức danh"}
+  - {at: "TODO con số", do: stat, value: "TODO", label: "TODO nhãn ngắn"}
+  - {at: "TODO từ khoá", do: behind, text: "TODO"}
+  - {at: "TODO câu hỏi 2", do: question, n: 2, text: "TODO câu hỏi 2?", until: "+3.2"}
+  - {at: "TODO câu nhấn mạnh", do: punch}
+captions: {style: box, keywords: []}
+music: {style: lofi, gain: -23}
+outro: {headline: "TODO", cta: "Inbox ngay", contact: auto, dur: 3.5}
