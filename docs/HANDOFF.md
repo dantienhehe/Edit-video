@@ -49,9 +49,11 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
      lịch sử "Yêu cầu sửa" [{t,at,by}] — ghi đè sẽ mất dữ liệu. Xuất video thêm 1 dòng vào `edits` và đặt `status: "render"`.
      "Dựng lại từ đầu" đặt `status: "moi", rebuild: true`. Gợi ý được chấp nhận → `editorEdits.add_beats` (build.py đã hỗ trợ).
      Chưa chắc: tua video proxy phụ thuộc `/_blob/` hỗ trợ Range (máy thử không kiểm được); 3 asset thử ở mục 3 vẫn còn trong kho (xoá được).
-5. [ ] **Lịch ban đêm**: cập nhật prompt scheduled task "Marketing ngủ sớm – xử lý hàng chờ ban đêm" (list_triggers → update_trigger):
+5. [~] **Lịch ban đêm** (prompt đã viết, CHƯA áp): cập nhật prompt scheduled task "Marketing ngủ sớm – xử lý hàng chờ ban đêm" (list_triggers → update_trigger):
    xử lý `moi`, `sua`, `render` (render = áp `edits` rồi dựng lại, giao mảnh); footage → `vagent.reel` (draft→suggest→sheet→build);
    sau khi xong: PushNotification "Video <tên> xong"; xoá asset mảnh của phiếu `xong` > 30 ngày (delete_asset) và ghi `deliver.expired: true`.
+   - ⏸ Prompt mới ở `docs/NIGHT_PROMPT.md`. Phiên tự động bị chặn sửa scheduled task (cần người dùng duyệt trong chat).
+     Người dùng nhắn "cập nhật prompt lịch ban đêm theo docs/NIGHT_PROMPT.md" trong một chat là xong → đổi thành [x].
 6. [ ] **Thư viện có sẵn**: emoji động Fluent (MIT, GitHub microsoft/fluentui-emoji — qua api.github.com / media.githubusercontent.com),
    5 nhạc nền tự sinh (`vagent.music bed`) → upload asset + ghi `library`. Mixkit (`assets.mixkit.co`) và Pexels (`api.pexels.com`, cần key
    `PEXELS_API_KEY`) chỉ bật khi domain mở — viết code tự kiểm tra, không có thì bỏ qua.
