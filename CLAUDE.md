@@ -68,6 +68,8 @@ Bài giảng quay sẵn thường theo thứ tự: `clean-audio` → `cut-silenc
 - Trang: https://claude.ai/artifact/FargD7S8XKNENED1cmt3EY (mã nguồn `studio/`; slug `761a197e-26d1-459d-b542-ba1197bfeff1`). Nhân sự chọn thương hiệu / công thức / phong cách / khung hình / giọng, dán nội dung hoặc link Drive, hoặc chọn "Edit video quay sẵn".
 - Phiếu nằm trong database của artifact, collection `jobs`: `title, content, link, files[{id,name}], brand, recipe, style, format, dur, voice, mode (new|footage), foot[], note, who, status (moi|dang|xong|can), output, reply, prompt`.
 - "Xử lý hàng chờ studio": `db_query` slug trên, `jobs` có `status == "moi"` → `db_str_replace`/`db_write` đặt `status: "dang"` → dựng theo `prompt` (studio-intake / footage auto) → đặt `status: "xong"`, `output` (link https), `reply` (1 câu). Thiếu thông tin → `status: "can"` + `reply` hỏi lại. File tải lên đọc bằng `read_asset`.
+- Giao video: Google Drive "Video Studio/Đã dựng" (id `1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7`), `output` = link Drive.
+- Lịch tự động: mỗi giờ từ 1h–7h sáng (giờ VN+1, Asia/Shanghai) một phiên cloud xử lý các phiếu `moi`.
 - Công thức → `recipes/`, phong cách → `styles/`, video quay sẵn → `python3 -m vagent.footage auto <file> --brand <brand> [--vertical]`.
 
 ## Lệnh nhanh (mới)
