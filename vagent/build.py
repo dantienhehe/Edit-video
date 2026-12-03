@@ -162,7 +162,17 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
 
     narr_all = " ".join(s.get("narration", "") or "" for s in spec["scenes"])
     b = brandmod.load(spec.get("brand"), spec.get("sub_brand"), spec.get("title", ""), narr_all)
-    voice = {**brandmod.brand_voice(b), **(spec.get("voice") or {})}
+    sv = spec.get("voice") or {}
+    if isinstance(sv, str):
+        sv = {"preset": sv}
+    if sv.get("preset"):  # thư viện giọng: voices/<key>.yaml
+        vp = Path(__file__).resolve().parent.parent / "voices" / f"{sv['preset']}.yaml"
+        if not vp.exists():
+            raise SystemExit(f"Không có giọng '{sv['preset']}' trong voices/")
+        lib = yaml.safe_load(vp.read_text()) or {}
+        lib.pop("name", None); lib.pop("script_tips", None)
+        sv = {**lib, **{k: v for k, v in sv.items() if k != "preset"}}
+    voice = {**brandmod.brand_voice(b), **sv}
     if b:
         log(f"brand: {b.data['name']} / {b.sub}  logo={b.logo.name if b.logo else '-'}  style={spec.get('style') or spec['_recipe'].get('style', '-')}")
         brandmod.sync_to_remotion(b, TEMPLATES / "remotion")

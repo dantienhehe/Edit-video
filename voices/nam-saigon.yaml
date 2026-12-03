@@ -1,0 +1,9 @@
+# Giọng "Nam 2" — người dùng chọn 03/12/2026 (MNS-002 v2). Dùng: voice: nam-saigon trong project.yaml
+name: Nam Sài Gòn (Gemini)
+engine: gemini
+gemini_model: gemini-3.8-flash-tts
+gemini_voice: vi-vn-assistant-5
+style: "Giọng miền Nam Sài Gòn, nói chuyện tự nhiên như đang tâm sự với bạn bè, nhịp hơi nhanh, nhấn nhá nhẹ nhàng vừa phải, không cường điệu, không giọng phát thanh viên hay đọc tin tức."
+lang: vi
+# Lời dẫn nên có từ đệm miền Nam vừa phải: nè, á, nha, đó, luôn, hả
+script_tips: "Viết như nói: câu ngắn, thêm nè/á/nha/đó/luôn/hả ở chỗ chuyển ý, 1–2 từ mỗi câu là đủ."

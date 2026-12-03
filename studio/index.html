@@ -280,7 +280,8 @@ const RECIPES=[
 const FORMATS=[["16:9","Ngang 16:9 · YouTube"],["9:16","Dọc 9:16 · TikTok/Reels"],["1:1","Vuông 1:1"],["4:5","4:5 · Feed"]];
 const DURS=[["30s","~30 giây",30],["60s","~1 phút",60],["90s","~1,5 phút",90],["3-5p","3–5 phút",240],["10-20p","10–20 phút",900]];
 const VOICES=[
- {k:"gemini",n:"Gemini · Kore",h:"Giọng tự nhiên, rẻ (~0,03 USD/phút). Cần API key Gemini."},
+ {k:"nam-saigon",n:"★ Nam Sài Gòn",h:"Giọng nam miền Nam, nói chuyện tự nhiên, nhấn nhá nhẹ (Gemini). Giọng mặc định đã duyệt."},
+ {k:"gemini",n:"Gemini · tự chọn",h:"Claude chọn giọng Gemini hợp nội dung (~350đ/phút)."},
  {k:"eleven",n:"ElevenLabs",h:"Giọng giống người thật nhất, clone được giọng giảng viên. Cần key."},
  {k:"edge",n:"Edge · HoaiMy",h:"Miễn phí, chạy trên máy cá nhân (không chạy trên cloud)."},
  {k:"file",n:"File ghi âm của tôi",h:"Tải file hoặc dán link Drive; mỗi cảnh một file hoặc một file dài."},
@@ -297,7 +298,7 @@ const ADV_T=[["","Theo phong cách"],["wipe","Dải màu quét"],["fade","Mờ d
 const ADV_C=[["","Đứng yên"],["push_in","Đẩy vào (push in)"],["pull_out","Kéo ra (pull out)"],["pan_left","Lia trái"],["pan_right","Lia phải"],["tilt_up","Ngửa máy (tilt)"],["drift","Trôi nhẹ"],["handheld","Cầm tay"],["punch","Giật zoom"]];
 const ADV_Y=[["","Bật lên (mặc định)"],["typewriter","Đánh máy"],["rise","Trồi lên"],["slam","Đập mạnh"],["blur","Mờ → nét"],["stagger","Rơi từng chữ"],["scramble","Giải mã"]];
 const ADV_L=[["film","Phim (gộp)"],["letterbox","Viền điện ảnh"],["grain","Hạt film"],["vignette","Tối viền"],["light_leak","Loé sáng"]];
-const S={adv:{t:"",c:"",y:"",l:[],hf:[]},mode:"new",brand:"unigroup",recipe:"nckh-60s",style:"grid-academic",format:"16:9",dur:"60s",voice:"gemini",foot:Object.fromEntries(FOOT.map(x=>[x[0],!!x[2]])),files:[]};
+const S={adv:{t:"",c:"",y:"",l:[],hf:[]},mode:"new",brand:"unigroup",recipe:"nckh-60s",style:"grid-academic",format:"16:9",dur:"60s",voice:"nam-saigon",foot:Object.fromEntries(FOOT.map(x=>[x[0],!!x[2]])),files:[]};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nm=(arr,k)=>(arr.find(x=>(x.k||x[0])===k)||{}).n||(arr.find(x=>x[0]===k)||[])[1]||k;
