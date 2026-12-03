@@ -68,6 +68,10 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
    công thức/phong cách mới trong `recipes/`, `styles/` + mẫu `reel.yaml` cho footage người nói (vd. phỏng vấn hỏi–đáp, review khoá học, CTA 15 s).
    - ✅ Một phần: 3 mẫu `templates/reels/` (phong-van-hoi-dap, review-khoa-hoc, cta-15s) dựa trên docs/EDITOR.md, đã thử `sheet` mẫu CTA.
      CHƯA làm phần học từ video TikTok/YouTube (phiên này không có Claude in Chrome) và chưa thêm recipe/style mới — để ca sau nếu cần.
+   - ✅ Ca 03/12 tối: thêm style `myth-buster` + recipe `myth-fact-45s` (Hiểu lầm vs Sự thật) và `top3-countdown-40s` (đếm ngược 3→1, hook "Ngừng làm X"),
+     dựa trên bài phân tích định dạng short edu (WebSearch; vẫn không có Claude in Chrome để xem video). Đã dựng nháp `projects/test-myth-fact`
+     (1080×1920, −16,4 LUFS, 0 khung đen); sửa: bỏ mascot ở cảnh CheckChain khung dọc vì đè chuỗi. Lưu ý: `--jobs 3` Remotion trên cloud bị hết RAM → dùng `--jobs 1`.
+   - Mục 5: ca này thử update_trigger lần nữa → vẫn bị chặn (cần người dùng duyệt trong chat).
 
 ## Ghi chú kỹ thuật
 - Môi trường cloud mới cần: `pip install --break-system-packages sherpa-onnx onnxruntime opencv-python-headless pysubs2 pyyaml soundfile midiutil`,

@@ -1,0 +1,23 @@
+name: myth-buster
+description: Video dọc "Hiểu lầm vs Sự thật" — ngắt nhịp mạnh (pattern interrupt) mỗi 2–4 giây, chữ đập to, máy giật nhẹ, nền lưới trắng theo brand.
+source: tổng hợp bài phân tích định dạng short edu 2026 (hook "đừng làm X", myth vs fact, chữ trên màn hình ngay giây 0) — quy đổi về brand kit
+theme: { bgStyle: grid, decor: true }
+defaults:
+  format: vertical
+  transition: flash
+  camera: punch
+  typo: slam
+  music: { style: upbeat, gain: -23 }
+  caption_style: tiktok
+  lead: 0.12
+  tail: 0.3
+compositions: [KineticTitle, SectionCard, MascotSay, IconCards, StatChips, CheckChain, EndCard]
+sfx: { myth: error, fact: success, appear: pop, transition: impact, reveal: sparkle }
+pacing: |
+  Giây 0: chữ hook đã nằm trên màn hình (không fade-in chậm). Cảnh "Hiểu lầm" ≤ 3 s, cảnh "Sự thật" 4–7 s.
+  Đổi khung (camera/transition/typo) ít nhất mỗi 3 s; không 2 cảnh liền nhau cùng transition.
+color_roles: |
+  Hiểu lầm = $fg (Fire Brick) + gạch ngang chữ; Sự thật = $accent3 (Blue) + dấu tick. Không thêm màu đỏ/xanh lá ngoài brand.
+notes: |
+  Hiểu lầm luôn kèm SFX error, Sự thật kèm success/ding. Mascot `thinking` ở hiểu lầm, `point`/`thumbs_up` ở sự thật.
+  Nội dung chính trong 60% phía trên khung, chừa đáy cho phụ đề TikTok. Không chế giễu người học — "nhiều bạn nghĩ…", không "bạn ngu".

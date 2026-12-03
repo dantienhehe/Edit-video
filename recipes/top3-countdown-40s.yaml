@@ -1,0 +1,20 @@
+name: top3-countdown-40s
+description: Danh sách đếm ngược "3 lỗi / 3 mẹo / 3 công cụ" dọc 30–45 giây — hook "Ngừng làm X", số thứ tự to 3 → 2 → 1, mục số 1 là đáng giá nhất.
+brand: unigroup
+style: kinetic-short
+words: [85, 120]
+defaults: { format: vertical, captions: true, transition: whip, voice: { rate: "+8%" } }
+rules: |
+  Hook ≤ 3 s, chữ có ngay trên màn hình: "Ngừng làm X nếu muốn Y" / "3 lỗi khiến bạn mất điểm …". Hứa giữ mục hay nhất cho cuối ("số 1 bất ngờ nhất").
+  Mỗi mục: số thứ tự lớn (StatReveal, value = 3/2/1, label = tên mục) rồi 1 cảnh giải thích ngắn (MascotSay/IconCards/StickScene). Mỗi mục ≤ 9 s.
+  Mỗi mục một camera/typo khác nhau để giữ nhịp. Mục số 1 dùng camera push_in + SFX riser.
+  Kết: 1 câu tóm 3 mục + CTA "lưu lại / comment" + EndCard theo sub-brand.
+skeleton:
+  - { id: hook, type: remotion, camera: punch, typo: slam, transition: zoom, params: { composition: KineticTitle, props: { words: ["TODO", "Ngừng", "làm", "…"], highlight: [1] } }, narration: "TODO", sfx: [{ file: impact, at: 0.1, gain: -8 }] }
+  - { id: n3, type: remotion, camera: pan_left, typo: pop, params: { composition: StatReveal, props: { value: 3, prefix: "#", suffix: "", label: "TODO" } }, narration: "TODO", sfx: [{ file: pop_high, at: 0.3, gain: -6 }] }
+  - { id: n3x, type: remotion, camera: drift, transition: slide, params: { composition: MascotSay, props: { text: "TODO", emphasis: "TODO", mascot: point } }, narration: "TODO" }
+  - { id: n2, type: remotion, camera: pan_right, typo: typewriter, params: { composition: StatReveal, props: { value: 2, prefix: "#", suffix: "", label: "TODO" } }, narration: "TODO", sfx: [{ file: pop_high, at: 0.3, gain: -6 }] }
+  - { id: n2x, type: remotion, camera: tilt_up, transition: wipe, params: { composition: IconCards, props: { title: "TODO", items: [{ icon: Lightbulb, label: "TODO" }] } }, narration: "TODO" }
+  - { id: n1, type: remotion, camera: push_in, typo: slam, transition: flash, params: { composition: StatReveal, props: { value: 1, prefix: "#", suffix: "", label: "TODO" } }, narration: "TODO", sfx: [{ file: riser, at: 0, gain: -10 }, { file: impact, at: 1.2, gain: -8 }] }
+  - { id: n1x, type: remotion, camera: drift, transition: iris, params: { composition: MascotSay, props: { text: "TODO", emphasis: "TODO", mascot: cheer } }, narration: "TODO" }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "TODO", cta: "Lưu lại để dùng khi cần", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

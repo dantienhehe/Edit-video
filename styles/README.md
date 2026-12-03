@@ -9,6 +9,7 @@ Dùng: `style: <tên>` trong project.yaml hoặc trong recipe. Thứ tự ghi đ
 | paper-explainer | Giải thích kinh tế/tài chính, số liệu | Bars, Donut, Lines, TermEquation, QuoteCard, ImageCallout |
 | stickman | Kể chuyện, tình huống, mẹo học | StickScene (nhân vật que + đạo cụ + thoại) |
 | kinetic-short | Video dọc ngắn, quảng cáo | KineticTitle, StatReveal, IconCards, MascotSay |
+| myth-buster | Dọc "Hiểu lầm vs Sự thật", ngắt nhịp mạnh | KineticTitle (slam), MascotSay, IconCards, CheckChain |
 
 
 ## Phong cách học từ video tham khảo

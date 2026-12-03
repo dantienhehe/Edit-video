@@ -11,3 +11,5 @@ Claude chỉ điền lời dẫn + props. Build sẽ từ chối chạy khi còn
 | explainer-long | (theo nội dung) | paper-explainer | 16:9 | 5–20 phút, chia chương |
 | story-stickman | (theo nội dung) | stickman | 16:9 | 45–90 s |
 | concept-puzzle-60s | unigroup/uniwrite | grid-academic | 9:16 | 50–60 s |
+| myth-fact-45s | unigroup (đổi sub-brand) | myth-buster | 9:16 | 35–50 s |
+| top3-countdown-40s | unigroup (đổi sub-brand) | kinetic-short | 9:16 | 30–45 s |

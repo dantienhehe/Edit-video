@@ -1,0 +1,20 @@
+name: myth-fact-45s
+description: Hiểu lầm vs Sự thật — dọc 35–50 giây, bóc 2–3 hiểu lầm phổ biến về học/thi/viết học thuật, mỗi hiểu lầm một cảnh đập + một cảnh sửa.
+brand: unigroup
+style: myth-buster
+words: [95, 130]
+defaults: { format: vertical, captions: true, voice: { rate: "+6%" } }
+rules: |
+  Hook (≤ 3 s) dạng "Đừng tin điều này nữa…" hoặc "90% bạn đang hiểu sai X" — chỉ dùng con số khi có nguồn, không thì bỏ số.
+  Lặp 2–3 cặp: myth (KineticTitle, chữ "HIỂU LẦM", highlight cụm sai, SFX error) → fact (MascotSay hoặc IconCards, SFX success).
+  Câu sự thật phải kiểm chứng được (fact-checker) hoặc là kinh nghiệm mentor ghi rõ "theo kinh nghiệm mentor".
+  Cảnh tổng kết: CheckChain hoặc StatChips 1 dòng. CTA cụ thể theo sub-brand (UniWrite: viết học thuật; UniTutor: ACCA/CFA…).
+  Sub-brand đổi `brand:` (unigroup/uniwrite, unigroup/unitutor…) và tiêu đề EndCard.
+skeleton:
+  - { id: hook, type: remotion, camera: punch, typo: slam, transition: glitch, params: { composition: SectionCard, props: { kicker: "Đừng tin nữa", text: "TODO hiểu lầm lớn nhất về …", mascot: thinking } }, narration: "TODO", sfx: [{ file: impact, at: 0.1, gain: -8 }] }
+  - { id: m1, type: remotion, camera: handheld, typo: slam, transition: flash, params: { composition: KineticTitle, props: { words: ["HIỂU", "LẦM:", "TODO"], highlight: [2] } }, narration: "TODO", sfx: [{ file: error, at: 0.4, gain: -8 }] }
+  - { id: f1, type: remotion, camera: push_in, typo: rise, transition: wipe, params: { composition: MascotSay, props: { text: "TODO sự thật", emphasis: "TODO", mascot: point } }, narration: "TODO", sfx: [{ file: success, at: 0.5, gain: -8 }] }
+  - { id: m2, type: remotion, camera: handheld, typo: slam, transition: flash, params: { composition: KineticTitle, props: { words: ["HIỂU", "LẦM:", "TODO"], highlight: [2] } }, narration: "TODO", sfx: [{ file: error, at: 0.4, gain: -8 }] }
+  - { id: f2, type: remotion, camera: drift, typo: stagger, transition: slide, params: { composition: IconCards, props: { title: "Sự thật", items: [{ icon: Check, label: "TODO" }] } }, narration: "TODO", sfx: [{ file: ding, at: 0.6, gain: -8 }] }
+  - { id: recap, type: remotion, transition: zoom, params: { composition: CheckChain, props: { title: "TODO nhớ 2 điều", links: [{ a: "TODO", b: "TODO" }] } }, narration: "TODO", sfx: [{ file: sparkle, at: 1.5, gain: -8 }] }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "TODO", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

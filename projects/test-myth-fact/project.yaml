@@ -1,0 +1,12 @@
+# Thử công thức myth-fact-45s (nội dung minh hoạ, không phát hành)
+title: Hiểu lầm khi viết khoá luận
+recipe: myth-fact-45s
+brand: unigroup/uniwrite
+scenes:
+  - { id: hook, type: remotion, camera: punch, typo: slam, transition: glitch, params: { composition: SectionCard, props: { kicker: "Đừng tin nữa", text: "2 hiểu lầm khi viết khoá luận", mascot: thinking } }, narration: "Đừng tin hai điều này khi viết khoá luận nữa nha.", sfx: [{ file: impact, at: 0.1, gain: -8 }] }
+  - { id: m1, type: remotion, camera: handheld, typo: slam, transition: flash, params: { composition: KineticTitle, props: { words: ["HIỂU", "LẦM:", "càng", "dài", "càng", "tốt"], highlight: [3] } }, narration: "Hiểu lầm một: khoá luận càng dài càng được điểm cao.", sfx: [{ file: error, at: 0.4, gain: -8 }] }
+  - { id: f1, type: remotion, camera: push_in, typo: rise, transition: wipe, params: { composition: MascotSay, props: { text: "Hội đồng chấm lập luận rõ, không chấm số trang.", emphasis: "lập luận rõ", mascot: point } }, narration: "Sự thật là hội đồng chấm lập luận rõ ràng, không đếm số trang.", sfx: [{ file: success, at: 0.5, gain: -8 }] }
+  - { id: m2, type: remotion, camera: handheld, typo: slam, transition: flash, params: { composition: KineticTitle, props: { words: ["HIỂU", "LẦM:", "viết", "abstract", "đầu", "tiên"], highlight: [3] } }, narration: "Hiểu lầm hai: phải viết abstract đầu tiên.", sfx: [{ file: error, at: 0.4, gain: -8 }] }
+  - { id: f2, type: remotion, camera: drift, typo: stagger, transition: slide, params: { composition: IconCards, props: { title: "Sự thật", items: [{ icon: Check, label: "Viết abstract sau cùng" }, { icon: Lightbulb, label: "Khi đã có kết quả" }] } }, narration: "Theo kinh nghiệm mentor, abstract nên viết sau cùng, khi bạn đã có kết quả.", sfx: [{ file: ding, at: 0.6, gain: -8 }] }
+  - { id: recap, type: remotion, transition: zoom, params: { composition: CheckChain, props: { title: "Nhớ 2 điều", links: [{ a: "Lập luận", b: "Số trang" }, { a: "Kết quả", b: "Abstract" }] } }, narration: "Nhớ nha: lập luận trước số trang, kết quả trước abstract.", sfx: [{ file: sparkle, at: 1.5, gain: -8 }] }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "Viết học thuật cùng UniWrite", cta: "Inbox để được mentor 1-1", contact: auto, mascot: thumbs_up } }, narration: "Theo dõi UniWrite để viết học thuật dễ hơn nhé!" }
