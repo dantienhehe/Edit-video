@@ -1,0 +1,7 @@
+# Nguồn ngoài cho `python3 -m vagent.library seed` (chỉ chạy khi domain mở / có key).
+# Mixkit: id hiệu ứng âm thanh lấy trên mixkit.co/free-sound-effects (số trong link tải). Giấy phép: Mixkit Free License.
+mixkit_sfx: []
+#  - {id: 2000, name: "Tiếng vỗ tay", tags: [khen, vỗ tay]}
+# Pexels: cần PEXELS_API_KEY trong .env và mở domain api.pexels.com + images.pexels.com.
+pexels: []
+#  - {query: "sinh viên học nhóm", n: 3}

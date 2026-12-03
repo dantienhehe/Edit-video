@@ -54,9 +54,12 @@ Danh sách đã được người dùng chốt; không hỏi lại, không thêm
    sau khi xong: PushNotification "Video <tên> xong"; xoá asset mảnh của phiếu `xong` > 30 ngày (delete_asset) và ghi `deliver.expired: true`.
    - ⏸ Prompt mới ở `docs/NIGHT_PROMPT.md`. Phiên tự động bị chặn sửa scheduled task (cần người dùng duyệt trong chat).
      Người dùng nhắn "cập nhật prompt lịch ban đêm theo docs/NIGHT_PROMPT.md" trong một chat là xong → đổi thành [x].
-6. [ ] **Thư viện có sẵn**: emoji động Fluent (MIT, GitHub microsoft/fluentui-emoji — qua api.github.com / media.githubusercontent.com),
+6. [x] **Thư viện có sẵn**: emoji động Fluent (MIT, GitHub microsoft/fluentui-emoji — qua api.github.com / media.githubusercontent.com),
    5 nhạc nền tự sinh (`vagent.music bed`) → upload asset + ghi `library`. Mixkit (`assets.mixkit.co`) và Pexels (`api.pexels.com`, cần key
    `PEXELS_API_KEY`) chỉ bật khi domain mở — viết code tự kiểm tra, không có thì bỏ qua.
+   - ✅ Xong: `python3 -m vagent.library seed|check`; đã tải 19 emoji Fluent (15 bản động APNG + 4 bản 3D tĩnh; "Star-struck" không có) và
+     5 nhạc nền 40 s lên trang, ghi `library/seed-*` (24 doc). Kho asset không nhận .mp3 → nhạc là AAC trong vỏ .mp4.
+     Mixkit: domain mở nhưng chưa có danh sách id (`references/library_sources.yaml` để trống). Pexels: domain chặn + chưa có key → bỏ qua.
 7. [ ] Kiểm thử đầu-cuối trên `projects/reel-test-inbox` (footage ở `input/k5.mp4` không có trên GitHub — nếu thiếu thì tạo clip thử
    bằng ffmpeg + piper, hoặc bỏ qua bước cần footage), cập nhật CLAUDE.md + docs/REEL.md, commit, push.
 8. [ ] (Nếu còn dư) Học thêm thiết kế từ video TikTok/YouTube (Claude in Chrome nếu có, không thì WebSearch bài phân tích) → thêm 2–3
