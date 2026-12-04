@@ -1,7 +1,8 @@
 # MNS-003 · 86HSK — Học tiếng Trung online cho sinh viên UEH
 
 - Thương hiệu: 86HSK (brand kit tạm `brands/86hsk/`, logo + màu từ ảnh cover fanpage; font Montserrat)
-- **v3 (05/12/2026)**: 9:16 · 1080x1920 · 30 fps · 75,6 s · x1.3 · LUFS −14,3 (v3: bỏ giọng nền chen + "được học online" lặp ở 1:46–1:48 thô, giới hạn độ dài từ ≤ 0,5 s, gate −34 dB, chữ nổi: trắng viền đỏ / nền trắng / hộp vàng, hình CV + chứng chỉ HSK minh hoạ)
+- **v4 (05/12/2026)**: phủ B-roll đoạn cảnh gốc nói "thứ 4" lệch lời (1:46,4–1:50,4 thô) — cô chữa bài tua nhanh → Bảng vàng.
+- v3: 9:16 · 1080x1920 · 30 fps · 75,6 s · x1.3 · LUFS −14,3 (v3: bỏ giọng nền chen + "được học online" lặp ở 1:46–1:48 thô, giới hạn độ dài từ ≤ 0,5 s, gate −34 dB, chữ nổi: trắng viền đỏ / nền trắng / hộp vàng, hình CV + chứng chỉ HSK minh hoạ)
 - Phiếu studio: `p0ezfknt43r0b5vxbspb`
 
 ## Quy trình dựng (chạy theo thứ tự)

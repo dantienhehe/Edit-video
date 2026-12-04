@@ -32,7 +32,7 @@ RANGES = [
     ("kq2",  108.68, 116.15),   # (bỏ giọng nền chen + "được học online" lặp 106.9–108.7) nhưng ẵm trọn 250+ … mơ ước
     ("cta",  134.40, 145.00),   # Sinh viên UEH ơi … tháng này nè
 ]
-BROLL = [(50.9, 58.1), (96.4, 100.5), (100.5, 105.6), (110.4, 117.1)]  # khung đã phủ B-roll trong filled_x100
+BROLL = [(50.9, 58.1), (96.4, 100.5), (100.5, 108.6), (108.6, 117.1)]  # khung đã phủ B-roll trong filled_x100
 
 
 def runs(a, b):

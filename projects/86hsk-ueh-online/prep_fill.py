@@ -53,10 +53,10 @@ def freeze_panel(name, at, dur):
 GAPS = [
     (50.9, 58.1, lambda d: class_panel("g1_lop_online", 2405, d)),           # "2 buổi/tuần, học tại nhà"
     (96.4, 105.6, None),                                                       # chia đôi bên dưới
-    (110.4, 117.1, lambda d: image_panel("g4_bang_vang", d)),                  # "sẵn sàng làm đẹp CV… mức lương"
+    (108.6, 117.1, lambda d: image_panel("g4_bang_vang", d)),                  # "ẵm trọn 250+ HSK 3, HSK 4… mức lương" (cảnh gốc 106.4–110.4 nói "thứ 4", lệch lời)
 ]
 SPLIT = [(96.4, 100.5, lambda d: class_panel("g2_chu_han", 3604, d)),           # "học chữ Hán… theo hệ thống"
-         (100.5, 105.6, lambda d: class_panel("g3_chua_bai", 6560, d, ff=12))]  # "nhờ vậy dù học online" (tua nhanh cô chữa bài)
+         (100.5, 108.6, lambda d: class_panel("g3_chua_bai", 6560, d, ff=12))]  # "nhờ vậy dù học online" (tua nhanh cô chữa bài)
 
 
 def main():

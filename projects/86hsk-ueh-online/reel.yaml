@@ -92,29 +92,20 @@ clips:
   transition: push
 - src: c1
   from: 56.546
-  to: 57.199
+  to: 58.2
   raw: true
   transition: burn
-  camera:
+  camera: &id001
     shake: 0.0
     scale0: 1.0
     scale1: 1.03
     punches: []
 - src: c1
-  from: 57.199
-  to: 59.522
-  raw: true
-  transition: whip
-- src: c1
-  from: 59.522
+  from: 58.2
   to: 63.945
   raw: true
   transition: spin
-  camera:
-    shake: 0.0
-    scale0: 1.0
-    scale1: 1.03
-    punches: []
+  camera: *id001
 - src: c1
   from: 63.945
   to: 72.1
@@ -310,7 +301,7 @@ beats:
   value: 250+
   label: HSK 3 · HSK 4
   until: 60.553
-  y: 0.25
+  y: 0.14
   light: true
 - at: 60.653
   do: popup
