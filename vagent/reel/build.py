@@ -473,7 +473,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
                              speech_end, sp, name)
     log(f"timeline → {tl_path}")
     if editor_only:
-        mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")))
+        mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")), gate_db=(sp.get("audio") or {}).get("gate"))
         px = make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
         log(f"PROXY → {px}")
         return px
@@ -518,7 +518,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         for old in cache.glob("video_*.mp4"): old.unlink()
         tmpv.replace(vid)
     # 8) tiếng
-    mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")))
+    mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")), gate_db=(sp.get("audio") or {}).get("gate"))
     try:
         make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
     except Exception as e:  # noqa: BLE001 — proxy chỉ để xem trước, không chặn bản chính
@@ -593,7 +593,7 @@ def make_proxy(segs, mix: Path, total: float, out: Path, W, H, cache: Path, log=
     return out
 
 
-def audio(segs, total, sfx, music, cache: Path, voice_gain, passthrough: bool = False) -> Path:
+def audio(segs, total, sfx, music, cache: Path, voice_gain, passthrough: bool = False, gate_db=None) -> Path:
     """passthrough: video đã dựng xong (chế độ wrap) — giữ nguyên tiếng gốc (đã có nhạc), không lọc giọng,
     không fade ở chỗ nối liền mạch giữa 2 cảnh."""
     parts = []
@@ -621,6 +621,9 @@ def audio(segs, total, sfx, music, cache: Path, voice_gain, passthrough: bool = 
     chain = ("anull" if passthrough else
              "highpass=f=80,afftdn=nf=-28,equalizer=f=3000:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=5:release=90:makeup=2,"
              "loudnorm=I=-16:TP=-1.5:LRA=9")
+    if gate_db is not None and not passthrough:  # hạ tiếng nền (người nói chuyện phía sau) trong khoảng nghỉ giữa các từ
+        chain = (f"highpass=f=80,agate=threshold={10 ** (float(gate_db) / 20):.4f}:ratio=8:range=0.1:attack=3:release=160:knee=2,"
+                 + chain.split(",", 1)[1])
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-af", chain,
                     "-ar", "48000", str(voice)], check=True)
     ins = ["-i", str(voice)]

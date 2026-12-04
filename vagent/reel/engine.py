@@ -468,10 +468,10 @@ class Captions:
                 sw, sf = stroke, C.get("cap_stroke", C["main"])
                 if bold and is_kw:  # từ khoá: hộp màu chính sau chữ (kiểu highlighter), chữ trắng viền mảnh đỏ đậm
                     tw = d0.textlength(w, font=f); x += 12
-                    d.rounded_rectangle([x - 16, y - 2, x + tw + 16, y + self.size * 1.2], 16, fill=C["main"] + (255,),
-                                        outline=C["white"] + (255,), width=4)
-                    col = C["white"] if j != active else C["hl"]
-                    sw, sf = max(2, stroke // 3), tuple(int(v * 0.45) for v in C["main"])
+                    d.rounded_rectangle([x - 16, y - 2, x + tw + 16, y + self.size * 1.2], 16, fill=C["hl"] + (255,),
+                                        outline=(20, 20, 20, 255), width=4)
+                    col = tuple(int(v * 0.6) for v in C["main"]) if j != active else C["white"]
+                    sw, sf = (0, None) if j != active else (max(2, stroke // 3), tuple(int(v * 0.6) for v in C["main"]))
                 d.text((x, y), w, font=f, fill=col, stroke_width=sw, stroke_fill=sf)
                 x += d0.textlength(w + " ", font=f) + (12 if bold and is_kw else 0)
             y += lh

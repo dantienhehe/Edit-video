@@ -7,42 +7,42 @@ sources:
   c1: input/edit_x130.mp4
 clips:
 - src: c1
-  from: 0
-  to: 2.385
+  from: 0.0
+  to: 2.316
   raw: true
 - src: c1
-  from: 2.385
-  to: 5.269
+  from: 2.316
+  to: 5.2
   raw: true
   transition: push
 - src: c1
-  from: 5.269
-  to: 10.15
+  from: 5.2
+  to: 10.081
   raw: true
   transition: lens
 - src: c1
-  from: 10.15
-  to: 15.3
+  from: 10.081
+  to: 15.215
   raw: true
   transition: whip
 - src: c1
-  from: 15.3
-  to: 18.9
+  from: 15.215
+  to: 18.723
   raw: true
   transition: zoom
 - src: c1
-  from: 18.9
-  to: 23.254
+  from: 18.723
+  to: 23.077
   raw: true
   transition: burn
 - src: c1
-  from: 23.254
-  to: 25.715
+  from: 23.077
+  to: 25.538
   raw: true
   transition: spin
 - src: c1
-  from: 25.715
-  to: 31.023
+  from: 25.538
+  to: 30.846
   raw: true
   transition: lens
   camera:
@@ -51,33 +51,33 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 31.023
-  to: 34.292
+  from: 30.846
+  to: 34.115
   raw: true
   transition: push
 - src: c1
-  from: 34.292
-  to: 39.0
+  from: 34.115
+  to: 38.823
   raw: true
   transition: whip
 - src: c1
-  from: 39.0
-  to: 41.923
+  from: 38.823
+  to: 41.646
   raw: true
   transition: spin
 - src: c1
-  from: 41.923
-  to: 48.192
+  from: 41.646
+  to: 47.915
   raw: true
   transition: lens
 - src: c1
-  from: 48.192
-  to: 51.192
+  from: 47.915
+  to: 50.915
   raw: true
   transition: burn
 - src: c1
-  from: 51.192
-  to: 53.669
+  from: 50.915
+  to: 53.392
   raw: true
   transition: zoom
   camera:
@@ -86,13 +86,13 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 53.669
-  to: 56.823
+  from: 53.392
+  to: 56.546
   raw: true
   transition: push
 - src: c1
-  from: 56.823
-  to: 57.476
+  from: 56.546
+  to: 57.199
   raw: true
   transition: burn
   camera:
@@ -101,13 +101,13 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 57.476
-  to: 60.73
+  from: 57.199
+  to: 59.522
   raw: true
   transition: whip
 - src: c1
-  from: 60.73
-  to: 65.153
+  from: 59.522
+  to: 63.945
   raw: true
   transition: spin
   camera:
@@ -116,8 +116,8 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 65.153
-  to: 73.308
+  from: 63.945
+  to: 72.1
   raw: true
   transition: dip
 cut:
@@ -141,7 +141,6 @@ fix:
   bạn ghi: bản ghi
   rồi chữa: và chữa
   từ vực: từ vựng
-  được học online nhưng hình với điểm khác hs hs bốn: vẫn học online nhưng ẵm trọn 250+ HSK 3, HSK 4
   pren chóc xịn: rinh job xịn
   điêu mức: deal mức
   ui ơi: UEH ơi
@@ -154,169 +153,191 @@ fix:
   chữ hán: chữ Hán
   tiếng anh: tiếng Anh
   tiếng trung: tiếng Trung
+  nhưng hình với điểm khác hs hs bốn: nhưng ẵm trọn 250+ HSK 3, HSK 4
 beats:
-- at: 1.25
+- at: 1.181
   do: behind
   text: CV
-  until: 2.35
+  until: 2.281
+  color: outline
 - at: 0.1
   do: hook
   text: SINH VIÊN UEH ƠI!
-  until: 1.2
-- at: 1.3
+  until: 1.131
+- at: 1.231
   do: popup
   text: NỔI BẬT?
   anim: slam
-  until: 2.35
+  until: 2.281
   y: 0.13
-- at: 2.45
+  color: white
+- at: 2.381
   do: popup
   text: SĂN THỰC TẬP
   anim: arc_l
-  until: 3.7
+  until: 3.631
   y: 0.16
-- at: 3.8
+  color: white
+- at: 3.731
   do: popup
   text: TẬP ĐOÀN ĐA QUỐC GIA
-  color: accent
+  color: white
   anim: slam
-  until: 5.2
+  until: 5.131
   y: 0.16
-- at: 5.4
+- at: 5.331
   do: video
-  path: broll/vis_cv.mp4
-  until: 9.9
-- at: 10.2
+  path: broll/vis_cv2.mp4
+  until: 9.831
+- at: 10.131
   do: video
   path: broll/vis_lich_kin.mp4
-  until: 15.1
-- at: 15.45
+  until: 15.031
+- at: 15.273
   do: behind
   text: CÂN BẰNG?
-  until: 18.6
-- at: 19.0
+  until: 18.423
+  color: outline
+- at: 18.823
   do: behind
   text: 86HSK
-  until: 23.1
-- at: 20.0
+  until: 22.923
+  color: outline
+- at: 19.823
   do: popup
   text: HỌC ONLINE
-  color: accent
+  color: white
   anim: bounce
-  until: 22.8
+  until: 22.623
   y: 0.14
-- at: 23.3
+- at: 23.123
   do: stat
   value: '01'
   label: CHỦ ĐỘNG THỜI GIAN
-  until: 25.6
+  until: 25.423
   y: 0.25
-- at: 25.8
+  light: true
+- at: 25.623
   do: video
   path: broll/vis_lich_2buoi.mp4
-  until: 28.9
+  until: 28.723
   split: false
   y: 0.46
   w: 0.96
   h: 0.42
-- at: 29.0
+- at: 28.823
   do: chips
   items:
   - Học tại nhà
   - Tiết kiệm di chuyển
   - Hợp lịch trên trường
-  until: 31.0
+  until: 30.823
   y: 0.16
-- at: 31.05
+  light: true
+- at: 30.873
   do: stat
   value: '02'
   label: TƯƠNG TÁC TRỰC TIẾP
-  until: 33.9
+  until: 33.723
   y: 0.25
-- at: 34.4
+  light: true
+- at: 34.223
   do: popup
   text: THẦY CÔ TRỰC TIẾP DẠY
   anim: slam
-  until: 36.5
+  until: 36.323
   y: 0.14
-- at: 36.6
+  color: white
+- at: 36.423
   do: chips
   items:
   - Tương tác 2 chiều
   - Sửa phát âm ngay trên lớp
-  until: 38.95
+  until: 38.773
   y: 0.14
-- at: 39.05
+  light: true
+- at: 38.873
   do: stat
   value: '03'
   label: THEO SÁT TIẾN ĐỘ
-  until: 41.85
+  until: 41.573
   y: 0.25
-- at: 42.0
+  light: true
+- at: 41.723
   do: video
   path: broll/vis_luutru.mp4
-  until: 46.461
-- at: 46.561
+  until: 46.184
+- at: 46.284
   do: popup
   text: CHỮA BÀI TỪNG BUỔI
-  color: accent
+  color: white
   anim: bounce
-  until: 48.161
+  until: 47.884
   y: 0.14
-- at: 48.261
+- at: 47.984
   do: stat
   value: '04'
   label: NHỚ CHỮ HÁN CÓ PHƯƠNG PHÁP
-  until: 49.411
+  until: 49.134
   y: 0.25
-- at: 49.411
+  light: true
+- at: 49.134
   do: video
   path: broll/vis_domino.mp4
-  until: 51.161
-- at: 52.461
+  until: 50.884
+- at: 52.184
   do: popup
   text: KHÔNG HỌC VẸT
   anim: slam
-  until: 53.611
+  until: 53.334
   y: 0.15
-- at: 53.711
+  color: white
+- at: 53.434
   do: stat
   value: '05'
   label: LỘ TRÌNH + CAM KẾT ĐẦU RA
-  until: 54.661
+  until: 54.384
   y: 0.25
-- at: 54.661
+  light: true
+- at: 54.384
   do: video
   path: broll/vis_lotrinh.mp4
-  until: 56.811
-- at: 56.861
+  until: 56.534
+- at: 56.584
   do: leak
-- at: 59.561
+- at: 58.353
   do: stat
   value: 250+
   label: HSK 3 · HSK 4
-  until: 61.761
+  until: 60.553
   y: 0.25
-- at: 61.861
+  light: true
+- at: 60.653
   do: popup
   text: CV ĐẸP · JOB XỊN
-  color: accent
+  color: white
   anim: slam
-  until: 65.061
+  until: 63.853
   y: 0.15
-- at: 65.211
+- at: 64.003
   do: behind
   text: UEH ƠI!
-  until: 67.061
-- at: 67.111
+  until: 65.853
+  color: outline
+- at: 65.903
   do: popup
   text: ĐỪNG ĐỢI NĂM CUỐI!
   anim: slam
-  until: 68.661
+  until: 66.55
   y: 0.15
-- at: 68.761
+  color: white
+- at: 66.6
+  do: image
+  path: broll/cv_hsk.png
+  until: 67.5
+- at: 67.553
   do: flash
-- at: 68.761
+- at: 67.553
   do: comment_cta
   keyword: HSK
   note: để 86HSK tư vấn lộ trình + ưu đãi
@@ -352,3 +373,5 @@ outro:
   contact: auto
   dur: 3.5
   transition: burn
+audio:
+  gate: -34

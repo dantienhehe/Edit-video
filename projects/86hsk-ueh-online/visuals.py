@@ -265,8 +265,79 @@ def v_lotrinh(t, dur):
     return im
 
 
-SCENES = {"cv": v_cv, "lich_kin": v_lich_kin, "lich_2buoi": v_lich_2buoi, "luutru": v_luutru, "domino": v_domino, "lotrinh": v_lotrinh}
-DUR = {"cv": 4.4, "lich_kin": 4.8, "lich_2buoi": 4.2, "luutru": 5.0, "domino": 3.8, "lotrinh": 3.4}
+
+# ---------- CV + chứng chỉ HSK (hình minh hoạ, không phải giấy thật) ----------
+INK = (40, 40, 48); GREY = (150, 150, 160); LINE = (226, 226, 232)
+
+
+def silhouette(r=58):
+    im = Image.new("RGBA", (2 * r, 2 * r), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([0, 0, 2 * r - 1, 2 * r - 1], 18, fill=TINT)
+    d.ellipse([r * 0.62, r * 0.32, r * 1.38, r * 1.08], fill=(232, 160, 140))
+    d.chord([r * 0.25, r * 1.05, r * 1.75, r * 2.6], 180, 360, fill=RED)
+    d.pieslice([r * 0.55, r * 0.2, r * 1.45, r * 0.95], 180, 360, fill=(110, 50, 30))  # tóc
+    return im
+
+
+def cv_paper(stage=3, w=430, h=600):
+    """tờ CV A4: ảnh, tên, mục học vấn/kinh nghiệm/chứng chỉ. stage: số dòng chứng chỉ đã hiện (1..3)."""
+    c = card(w, h, WHITE, 12)
+    d = ImageDraw.Draw(c); o = 24
+    d.rectangle([o, o, o + w, o + 120], fill=RED)
+    sil = silhouette(46); c.paste(sil, (o + 24, o + 14), sil)
+    d.text((o + 140, o + 26), "NGUYỄN MINH ANH", font=F(26), fill=WHITE)
+    d.text((o + 140, o + 64), "Sinh viên năm 2 · UEH", font=F(19, "SemiBold"), fill=(255, 225, 220))
+    y = o + 150
+    for head, lines in [("HỌC VẤN", ["Đại học Kinh tế TP.HCM (UEH)"]), ("KINH NGHIỆM", ["Thực tập sinh Marketing", "CLB Kinh doanh quốc tế"])]:
+        d.text((o + 28, y), head, font=F(19), fill=RED); d.line([(o + 28, y + 28), (o + w - 28, y + 28)], fill=LINE, width=2); y += 40
+        for l in lines: d.text((o + 28, y), "• " + l, font=F(18, "Medium"), fill=INK); y += 30
+        y += 14
+    d.text((o + 28, y), "CHỨNG CHỈ", font=F(19), fill=RED); d.line([(o + 28, y + 28), (o + w - 28, y + 28)], fill=LINE, width=2); y += 42
+    rows = [("Chuyên ngành: Kinh doanh quốc tế", INK), ("IELTS 7.0", INK), ("HSK 4 — Tiếng Trung", RED)]
+    for i, (l, col) in enumerate(rows[:stage]):
+        ck = check_icon(13, RED if i < 2 else GOLD); c.paste(ck, (o + 28, y - 2), ck)
+        d.text((o + 64, y), l, font=F(19, "Bold" if i == 2 else "Medium"), fill=col); y += 36
+    return c
+
+
+def hsk_cert(w=360, h=250):
+    """chứng chỉ HSK minh hoạ (ghi rõ MINH HOẠ)."""
+    c = card(w, h, (255, 250, 238), 10)
+    d = ImageDraw.Draw(c); o = 24
+    d.rectangle([o + 8, o + 8, o + w - 8, o + h - 8], outline=GOLD, width=4)
+    d.rectangle([o + 16, o + 16, o + w - 16, o + h - 16], outline=(240, 210, 160), width=2)
+    t = text_el("汉语水平考试", CJ(30), RED); c.paste(t, (o + (w - t.width) // 2, o + 26), t)
+    t = text_el("CHỨNG CHỈ HSK 4", F(30), DARK); c.paste(t, (o + (w - t.width) // 2, o + 78), t)
+    t = text_el("Chinese Proficiency Test", F(16, "SemiBold"), GREY); c.paste(t, (o + (w - t.width) // 2, o + 120), t)
+    d.text((o + 34, o + 160), "Điểm:", font=F(20, "SemiBold"), fill=INK); d.text((o + 102, o + 152), "250+", font=F(32), fill=RED)
+    seal = Image.new("RGBA", (82, 82), (0, 0, 0, 0)); sd = ImageDraw.Draw(seal)
+    sd.ellipse([2, 2, 80, 80], outline=RED, width=5); sd.ellipse([12, 12, 70, 70], outline=RED, width=2)
+    st = text_el("HSK", F(20), RED); seal.paste(st, ((82 - st.width) // 2, (82 - st.height) // 2), st)
+    seal = seal.rotate(-12, resample=Image.BICUBIC); c.paste(seal, (o + w - 118, o + h - 118), seal)
+    t = text_el("hình minh hoạ", F(13, "SemiBold"), GREY); c.paste(t, (o + 30, o + h - 40), t)
+    return c
+
+
+def v_cv2(t, dur):
+    im = bg(); title(im, t, "CV NỔI BẬT CẦN GÌ?", 50)
+    stage = 1 + (t > 1.05) + (t > 1.9)
+    k = ease_out(prog(t, 0.05, 0.45))
+    paste(im, cv_paper(stage), W / 2 - 150 + 0 * k, 390 + 120 * (1 - k), s=0.98, a=clamp(k * 2), rot=2 * (1 - k))
+    k = prog(t, 1.9, 0.5)
+    if k > 0:
+        s = 1.8 - 0.8 * back(k, 1.6)
+        paste(im, hsk_cert(), W / 2 + 225, 390 - 40 * (1 - k), s=s * 0.95, a=clamp(k * 3), rot=-7 * back(k))
+    k = back(prog(t, 2.7, 0.4))
+    paste(im, pill("+ LỢI THẾ ỨNG TUYỂN", F(28), GOLD, DARK), W / 2 + 225, 590, s=0.5 + 0.5 * k, a=clamp(k * 2), rot=-3)
+    return im
+
+
+def still(name, fn):
+    out = P / "broll" / f"{name}.png"; fn().save(out); return out
+
+
+SCENES = {"cv": v_cv, "cv2": v_cv2, "lich_kin": v_lich_kin, "lich_2buoi": v_lich_2buoi, "luutru": v_luutru, "domino": v_domino, "lotrinh": v_lotrinh}
+DUR = {"cv": 4.4, "cv2": 4.6, "lich_kin": 4.8, "lich_2buoi": 4.2, "luutru": 5.0, "domino": 3.8, "lotrinh": 3.4}
 
 
 def render(name, dur=None):
@@ -280,5 +351,10 @@ def render(name, dur=None):
 
 
 if __name__ == "__main__":
+    if "stills" in sys.argv:
+        def cv_full():
+            im = bg(); paste(im, cv_paper(3), W / 2 - 150, 380); paste(im, hsk_cert(), W / 2 + 225, 360, s=0.95, rot=-7)
+            paste(im, pill("CV + HSK = LỢI THẾ", F(30), RED, WHITE), W / 2, 625); return im
+        print("✓", still("cv_hsk", cv_full)); sys.exit()
     for n in (sys.argv[1:] or SCENES):
         print("✓", render(n))

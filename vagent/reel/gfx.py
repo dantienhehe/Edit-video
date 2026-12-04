@@ -87,10 +87,12 @@ def question(t0, t1, text, n=None, **_):
 
 def behind(t0, t1, text, color=None, y=None, size=None, x=0.5, fit=0.94, **_):
     """chữ khổng lồ đặt SAU người."""
-    col = color or E.C["main"]
+    outline = color == "outline"  # chữ trắng viền màu chính + bóng: nổi trên mọi nền
+    col = E.C["white"] if outline else (color or E.C["main"])
     sz = size or S(250 if len(text) <= 6 else 170)
     while True:
-        im = text_img(text.upper(), sz, "Black", fill=col, shadow=False, maxw=int(E.W * 0.95), spacing=0.95)
+        im = text_img(text.upper(), sz, "Black", fill=col, shadow=outline, maxw=int(E.W * 0.95), spacing=0.95,
+                      **({"stroke": max(6, sz // 18), "stroke_fill": E.C["main"]} if outline else {}))
         if im.width - 80 <= E.W * fit or sz < S(90): break
         sz = int(sz * 0.9)
     x = min(max(x, (im.width - 80) / 2 / E.W), 1 - (im.width - 80) / 2 / E.W)  # không tràn mép
@@ -106,11 +108,12 @@ def popup(t0, t1, text, color="main", y=0.18, x=0.5, rot=-3, **_):
     return [Ov(im, t0, t1, (E.W * x, E.H * y), anim="pop", out="shrink", rot=rot, wiggle=3, z=4)], [(t0, "pop", -10)]
 
 
-def chips(t0, t1, items, y=0.2, gap=0.35, **_):
-    """các nhãn hiện lần lượt (xếp dọc), màu luân phiên."""
+def chips(t0, t1, items, y=0.2, gap=0.35, light=False, **_):
+    """các nhãn hiện lần lượt (xếp dọc), màu luân phiên. light: nền trắng chữ màu chính (nổi trên nền màu thương hiệu)."""
     ovs, sfx = [], []
     cols = ["main", "accent", "info", "hl"]
-    ims = [box_text(t, S(48), "ExtraBold", bg=E.C[cols[i % 4]], pad=(34, 20)) for i, t in enumerate(items)]
+    ims = [box_text(t, S(48), "ExtraBold", bg=E.C["white"], fg=E.C[cols[i % 2]], pad=(34, 20)) if light else
+           box_text(t, S(48), "ExtraBold", bg=E.C[cols[i % 4]], pad=(34, 20)) for i, t in enumerate(items)]
     step = (ims[0].height - 34) if ims else 0
     y0 = E.H * y
     for i, im in enumerate(ims):
@@ -163,11 +166,11 @@ def image(t0, t1, path, y=0.27, w=0.86, h=None, **_):
     return [o], [(t0, "whoosh", -12)]
 
 
-def stat(t0, t1, value, label="", y=0.22, **_):
+def stat(t0, t1, value, label="", y=0.22, light=False, **_):
     a = text_img(str(value), S(200), "Black", fill=E.C["hl"], stroke=S(10), stroke_fill=E.C["main"])
     ovs = [Ov(a, t0, t1, (E.W / 2, E.H * y), anim="slam", out="blur", z=4)]
     if label:
-        ovs.append(Ov(box_text(label, S(46), "ExtraBold", bg=E.C["main"]), t0 + 0.25, t1, (E.W / 2, E.H * y + a.height * 0.5), anim="slide_up", out="fade", z=4))
+        ovs.append(Ov(box_text(label, S(46), "ExtraBold", bg=E.C["white"] if light else E.C["main"], fg=E.C["main"] if light else None), t0 + 0.25, t1, (E.W / 2, E.H * y + a.height * 0.5), anim="slide_up", out="fade", z=4))
     return ovs, [(t0, "taiko", -8)]
 
 

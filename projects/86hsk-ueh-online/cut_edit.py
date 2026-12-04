@@ -28,7 +28,8 @@ RANGES = [
     ("p3b",   79.75,  87.90),   # ("ừ" 79.1–79.7 bỏ) Tài liệu … trong quá trình học
     ("p4",    92.50,  99.62),   # Với phương pháp Domino … từng từ lẻ
     ("p5",   117.10, 121.20),   # Cuối cùng … rõ ràng  (đưa lên trước "Nhờ vậy" như kịch bản)
-    ("kq",   104.75, 116.15),   # Nhờ vậy … mức lương đáng mơ ước
+    ("kq",   104.75, 106.90),   # Nhờ vậy dù lựa chọn hình thức học online
+    ("kq2",  108.68, 116.15),   # (bỏ giọng nền chen + "được học online" lặp 106.9–108.7) nhưng ẵm trọn 250+ … mơ ước
     ("cta",  134.40, 145.00),   # Sinh viên UEH ơi … tháng này nè
 ]
 BROLL = [(50.9, 58.1), (96.4, 100.5), (100.5, 105.6), (110.4, 117.1)]  # khung đã phủ B-roll trong filled_x100
@@ -38,7 +39,7 @@ def runs(a, b):
     ws = [w for w in WORDS if a - 0.05 <= w["t0"] < b]
     out, cur = [], None
     for w in ws:
-        s, e = w["t0"] - 0.06, w["t1"] + 0.10
+        s, e = w["t0"] - 0.06, min(w["t1"], w["t0"] + 0.5) + 0.10  # từ dài bất thường = tiếng nền bị tính là tiếng nói
         if cur and s - cur[1] <= GAP: cur[1] = max(cur[1], e)
         else:
             if cur: out.append(cur)
