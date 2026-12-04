@@ -20,7 +20,8 @@ KEEP = 0.12     # chừa lại bao nhiêu ở mỗi chỗ cắt trong câu
 RANGES = [
     ("hook",   1.45,   5.35),   # Sinh viên UEH muốn có CV nổi bật
     ("san",   16.40,  20.15),   # săn cơ hội thực tập tốt hay là muốn ứng tuyển vào các tập đoàn đa quốc gia
-    ("hsk",   23.35,  47.45),   # Ngoài chuyên ngành … nhiều bạn sinh viên
+    ("hsk",   23.35,  34.00),   # Ngoài chuyên ngành … bài tập nhóm, thuyết trình
+    ("hsk_b", 34.78,  47.45),   # (bỏ âm "deadline" nói nuốt, nghe như "ba" 34.3–34.7) và hàng loạt hoạt động khác … nhiều bạn sinh viên
     ("p1",    47.70,  57.80),   # Thứ nhất … lịch học trên trường
     ("p2",    60.40,  64.65),   # Thứ hai … chẳng khác gì học offline cả
     ("p2b",   65.40,  72.60),   # Mỗi buổi học … ngay trên lớp
@@ -29,7 +30,8 @@ RANGES = [
     ("p4",    92.50,  99.62),   # Với phương pháp Domino … từng từ lẻ
     ("p5",   117.10, 121.20),   # Cuối cùng … rõ ràng  (đưa lên trước "Nhờ vậy" như kịch bản)
     ("kq",   104.75, 106.90),   # Nhờ vậy dù lựa chọn hình thức học online
-    ("kq2",  108.68, 116.15),   # (bỏ giọng nền chen + "được học online" lặp 106.9–108.7) nhưng ẵm trọn 250+ … mơ ước
+    ("kq2",  111.75, 116.15),   # (bỏ 106.9–111.75: giọng nền chen, "được học online" lặp, vế "ẵm trọn 250+ HSK 3, HSK 4" bị chồng tiếng gốc)
+                                #  sẵn sàng làm đẹp CV … mơ ước — con số 250+ giữ bằng chữ trên màn hình + Bảng vàng
     ("cta",  134.40, 145.00),   # Sinh viên UEH ơi … tháng này nè
 ]
 BROLL = [(50.9, 58.1), (96.4, 100.5), (100.5, 108.6), (108.6, 117.1)]  # khung đã phủ B-roll trong filled_x100

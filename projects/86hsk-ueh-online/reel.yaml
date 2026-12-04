@@ -22,27 +22,27 @@ clips:
   transition: lens
 - src: c1
   from: 10.081
-  to: 15.215
+  to: 14.615
   raw: true
   transition: whip
 - src: c1
-  from: 15.215
-  to: 18.723
+  from: 14.615
+  to: 18.123
   raw: true
   transition: zoom
 - src: c1
-  from: 18.723
-  to: 23.077
+  from: 18.123
+  to: 22.477
   raw: true
   transition: burn
 - src: c1
-  from: 23.077
-  to: 25.538
+  from: 22.477
+  to: 24.938
   raw: true
   transition: spin
 - src: c1
-  from: 25.538
-  to: 30.846
+  from: 24.938
+  to: 30.246
   raw: true
   transition: lens
   camera:
@@ -51,33 +51,33 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 30.846
-  to: 34.115
+  from: 30.246
+  to: 33.515
   raw: true
   transition: push
 - src: c1
-  from: 34.115
-  to: 38.823
+  from: 33.515
+  to: 38.223
   raw: true
   transition: whip
 - src: c1
-  from: 38.823
-  to: 41.646
+  from: 38.223
+  to: 41.046
   raw: true
   transition: spin
 - src: c1
-  from: 41.646
-  to: 47.915
+  from: 41.046
+  to: 47.315
   raw: true
   transition: lens
 - src: c1
-  from: 47.915
-  to: 50.915
+  from: 47.315
+  to: 50.315
   raw: true
   transition: burn
 - src: c1
-  from: 50.915
-  to: 53.392
+  from: 50.315
+  to: 52.792
   raw: true
   transition: zoom
   camera:
@@ -86,13 +86,13 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 53.392
-  to: 56.546
+  from: 52.792
+  to: 55.946
   raw: true
   transition: push
 - src: c1
-  from: 56.546
-  to: 58.2
+  from: 55.946
+  to: 57.6
   raw: true
   transition: burn
   camera: &id001
@@ -101,14 +101,14 @@ clips:
     scale1: 1.03
     punches: []
 - src: c1
-  from: 58.2
-  to: 63.945
+  from: 57.6
+  to: 60.983
   raw: true
   transition: spin
   camera: *id001
 - src: c1
-  from: 63.945
-  to: 72.1
+  from: 60.983
+  to: 69.138
   raw: true
   transition: dip
 cut:
@@ -123,7 +123,6 @@ fix:
   tám sáu a: 86HSK
   tám sáu ax: 86HSK
   đáng lẽ: đáng để
-  de và kết hợp khác: deadline và hàng loạt hoạt động khác
   số hai: Thứ hai
   chẳng khác gì học online: chẳng khác gì học offline
   mỗi học: mỗi buổi học
@@ -144,7 +143,7 @@ fix:
   chữ hán: chữ Hán
   tiếng anh: tiếng Anh
   tiếng trung: tiếng Trung
-  nhưng hình với điểm khác hs hs bốn: nhưng ẵm trọn 250+ HSK 3, HSK 4
+  kết hợp khác: và hàng loạt hoạt động khác
 beats:
 - at: 1.181
   do: behind
@@ -183,152 +182,152 @@ beats:
 - at: 10.131
   do: video
   path: broll/vis_lich_kin.mp4
-  until: 15.031
-- at: 15.273
+  until: 14.431
+- at: 14.673
   do: behind
   text: CÂN BẰNG?
-  until: 18.423
+  until: 17.823
   color: outline
-- at: 18.823
+- at: 18.223
   do: behind
   text: 86HSK
-  until: 22.923
+  until: 22.323
   color: outline
-- at: 19.823
+- at: 19.223
   do: popup
   text: HỌC ONLINE
   color: white
   anim: bounce
-  until: 22.623
+  until: 22.023
   y: 0.14
-- at: 23.123
+- at: 22.523
   do: stat
   value: '01'
   label: CHỦ ĐỘNG THỜI GIAN
-  until: 25.423
+  until: 24.823
   y: 0.25
   light: true
-- at: 25.623
+- at: 25.023
   do: video
   path: broll/vis_lich_2buoi.mp4
-  until: 28.723
+  until: 28.123
   split: false
   y: 0.46
   w: 0.96
   h: 0.42
-- at: 28.823
+- at: 28.223
   do: chips
   items:
   - Học tại nhà
   - Tiết kiệm di chuyển
   - Hợp lịch trên trường
-  until: 30.823
+  until: 30.223
   y: 0.16
   light: true
-- at: 30.873
+- at: 30.273
   do: stat
   value: '02'
   label: TƯƠNG TÁC TRỰC TIẾP
-  until: 33.723
+  until: 33.123
   y: 0.25
   light: true
-- at: 34.223
+- at: 33.623
   do: popup
   text: THẦY CÔ TRỰC TIẾP DẠY
   anim: slam
-  until: 36.323
+  until: 35.723
   y: 0.14
   color: white
-- at: 36.423
+- at: 35.823
   do: chips
   items:
   - Tương tác 2 chiều
   - Sửa phát âm ngay trên lớp
-  until: 38.773
+  until: 38.173
   y: 0.14
   light: true
-- at: 38.873
+- at: 38.273
   do: stat
   value: '03'
   label: THEO SÁT TIẾN ĐỘ
-  until: 41.573
+  until: 40.973
   y: 0.25
   light: true
-- at: 41.723
+- at: 41.123
   do: video
   path: broll/vis_luutru.mp4
-  until: 46.184
-- at: 46.284
+  until: 45.584
+- at: 45.684
   do: popup
   text: CHỮA BÀI TỪNG BUỔI
   color: white
   anim: bounce
-  until: 47.884
+  until: 47.284
   y: 0.14
-- at: 47.984
+- at: 47.384
   do: stat
   value: '04'
   label: NHỚ CHỮ HÁN CÓ PHƯƠNG PHÁP
-  until: 49.134
+  until: 48.534
   y: 0.25
   light: true
-- at: 49.134
+- at: 48.534
   do: video
   path: broll/vis_domino.mp4
-  until: 50.884
-- at: 52.184
+  until: 50.284
+- at: 51.584
   do: popup
   text: KHÔNG HỌC VẸT
   anim: slam
-  until: 53.334
+  until: 52.734
   y: 0.15
   color: white
-- at: 53.434
+- at: 52.834
   do: stat
   value: '05'
   label: LỘ TRÌNH + CAM KẾT ĐẦU RA
-  until: 54.384
+  until: 53.784
   y: 0.25
   light: true
-- at: 54.384
+- at: 53.784
   do: video
   path: broll/vis_lotrinh.mp4
-  until: 56.534
-- at: 56.584
+  until: 55.934
+- at: 55.984
   do: leak
-- at: 58.353
+- at: 57.62
   do: stat
   value: 250+
-  label: HSK 3 · HSK 4
-  until: 60.553
+  label: HSK 3 · HSK 4 · ẴM TRỌN
+  until: 59.45
   y: 0.14
   light: true
-- at: 60.653
+- at: 59.5
   do: popup
   text: CV ĐẸP · JOB XỊN
   color: white
   anim: slam
-  until: 63.853
+  until: 60.95
   y: 0.15
-- at: 64.003
+- at: 61.041
   do: behind
   text: UEH ƠI!
-  until: 65.853
+  until: 62.891
   color: outline
-- at: 65.903
+- at: 62.4
   do: popup
   text: ĐỪNG ĐỢI NĂM CUỐI!
   anim: slam
-  until: 66.55
+  until: 63.6
   y: 0.15
   color: white
-- at: 66.6
+- at: 63.638
   do: image
   path: broll/cv_hsk.png
-  until: 67.5
-- at: 67.553
+  until: 64.538
+- at: 64.591
   do: flash
-- at: 67.553
+- at: 64.591
   do: comment_cta
   keyword: HSK
   note: để 86HSK tư vấn lộ trình + ưu đãi
