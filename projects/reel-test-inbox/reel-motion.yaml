@@ -1,0 +1,18 @@
+name: motion-test
+title: Thử chuyển động
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+mirror: true
+sources: {k5: input/k5.mp4}
+clips: [{src: k5}]
+fix: {"lớp unic": "lớp ACCA"}
+beats:
+  - {at: "start+0.1", do: hook, text: "CHƯA BIẾT BẮT ĐẦU TỪ ĐÂU?", until: "thì", anim: bounce}
+  - {at: "start", do: timer, until: "end", label: "GIÂY", y: 0.42, x: 0.18}
+  - {at: "inbox", do: punch}
+  - {at: "tư vấn", do: chips, items: ["Tư vấn lộ trình", "Hỗ trợ lớp ACCA"], until: "nhé+0.3", anim: arc_l}
+  - {at: "tích lũy", do: board, title: "Lộ trình ACCA", sub: "(trong 30 giây)", items: ["Kiến thức nền", "F1–F3", "F4–F9", "P-level", "Offer Big4"], marks: ["tích lũy", "kiến thức", "hôm nay", "hành trình", "offer"], until: "end", y: 0.27}
+  - {at: "offer", do: comment_cta, keyword: "ACCA", note: "để nhận lộ trình miễn phí", until: "end"}
+captions: {style: box, keywords: [inbox, ACCA, offer, UniTutor]}
+music: {style: upbeat, gain: -21}

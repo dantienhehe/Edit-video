@@ -64,12 +64,19 @@ beats:                         # đồ hoạ neo theo LỜI NÓI (sau khi cắt)
   - {at: "offer", do: flash}         # loé trắng + impact
   - {at: "sau này", do: leak}        # loé sáng màu thương hiệu
   - {at: "ACCA", do: sfx, name: ding, db: -10}
+  - {at: "start", do: timer, until: "end", label: "GIÂY"}        # đồng hồ LED đếm ngược hết video (start/end để tuỳ chỉnh)
+  - {at: "comment", do: comment_cta, keyword: ACCA, note: "để nhận lộ trình", anim: bounce}
+  - {at: "thứ nhất", do: board, title: "Lộ trình ACCA", items: [...], marks: ["thứ nhất", "thứ hai", ...], until: "end"}  # dòng đang nói tô màu
+  - {at: "học đều", do: checks, items: [...], marks: ["thứ nhất", "thứ hai"], anim: arc_r}   # mỗi mục hiện đúng lúc được nói
 captions: {style: box, keywords: [ACCA, Big4, offer], max_words: 6, y: 0.75}   # style: box | bold | none
 music: {style: upbeat, gain: -21}  # curious | lofi | upbeat | calm | corporate, hoặc {path: file.mp3}
 look: {grade: true, vignette: true, grain: true}
 avoid_face: true
 outro: {headline: "Luyện ACCA lớp nhỏ cùng UniTutor", cta: "Inbox ngay", contact: auto, dur: 3.5}
 ```
+
+**Chuyển động:** mỗi beat nhận `anim:` (vào) và `exit:` (ra) — danh sách và nguyên lý ở `docs/EDITOR.md` §8. Mặc định đã có
+nén/giãn, lấy đà, đường cong, quá đà rồi về; nhịp vào 0,36 s.
 
 **Mốc thời gian:** `at`/`until` nhận lời nói (`"inbox"`, `"Big4#2"` = lần thứ 2, `"nhé+0.3"` = lệch 0,3 s), `start`, `end`, số giây,
 hoặc `until: "+2.5"` (2,5 s sau `at`). Không tìm thấy lời → báo lỗi kèm gợi ý mở `*.transcript.txt`.

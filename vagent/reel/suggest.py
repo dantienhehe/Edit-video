@@ -114,6 +114,26 @@ def suggest(words: list[dict], total: float, title: str = "", speaker: dict | No
     if speaker and speaker.get("name"):
         i = next((k for k, w in enumerate(words) if w["t0"] > 0.8), 0)
         add(i, "lower_third", "lần đầu người nói xuất hiện", name=speaker["name"], role=speaker.get("role", ""), until="+3.2")
+    # liệt kê trải qua nhiều câu ("thứ nhất… thứ hai… thứ ba") → 1 danh sách tick, mỗi mục hiện đúng lúc được nói
+    gt = [norm(w["w"]) for w in words]
+    list_done = set()
+    for grp in LIST:
+        hits = []
+        for m in grp:
+            k = _has(gt, m)
+            if k >= 0: hits.append((k, m))
+        hits.sort()
+        if any(abs(k - d) <= 2 for k, _ in hits for d in list_done): continue
+        if len(hits) >= 2 and words[hits[-1][0]]["t0"] - words[hits[0][0]]["t0"] < 30:
+            items = []
+            for k, m in hits[:5]:
+                st = k + len(m.split())
+                if st < len(gt) and gt[st] == "la": st += 1
+                items.append(_cap([words[j]["w"] for j in range(st, min(st + 4, len(words)))]))
+            last = hits[min(len(hits), 5) - 1][0]
+            add(hits[0][0], "checks", "người nói liệt kê → danh sách tick, hiện dần theo lời (≤5 mục: Miller/Hick)", items=items,
+                marks=[anchor(words, k, 2) for k, _ in hits[:5]], until=anchor(words, min(last + 4, len(words) - 1)) + "+1.2")
+            list_done |= {k for k, _ in hits}
     qn = 0
     last_behind = -99.0
     seen_kw: set = set()
@@ -126,23 +146,31 @@ def suggest(words: list[dict], total: float, title: str = "", speaker: dict | No
         if is_q and si > 0:
             qn += 1
             q = _cap([words[i]["w"] for i in s[:11]]).rstrip(".,!?") + "?"
-            add(s[0], "question", "người nói đặt câu hỏi → thẻ câu hỏi", n=qn, text=q, until=anchor(words, max(s[0], s[-1] - 1)) + "+0.4")
+            add(s[0], "question", "người nói đặt câu hỏi → thẻ câu hỏi", anim="bounce", n=qn, text=q, until=anchor(words, max(s[0], s[-1] - 1)) + "+0.4")
         # 4. liệt kê
-        for grp in LIST:
+        for grp in ([] if any(i in list_done for i in s) else LIST):
             hits = [(_has(toks, m), m) for m in grp]
             hits = [(k, m) for k, m in hits if k >= 0]
             if len(hits) >= 2:
                 items = [_cap([words[s[k + len(m.split()) + j]]["w"] for j in range(4) if k + len(m.split()) + j < len(s)]) for k, m in hits]
-                add(s[hits[0][0]], "checks", "người nói liệt kê → danh sách tick", items=items[:4], until="+4")
+                add(s[hits[0][0]], "checks", "người nói liệt kê → danh sách tick (≤5 mục: Miller/Hick)", items=items[:5], until="+4")
                 break
         # 5. con số
         nb = _number(words, s)
         if nb:
             k, val, label = nb
-            add(s[k], "stat", "có con số → số to trên màn hình", value=val, label=_cap(label.split()[:4]) if label else "", until="+2.6")
+            add(s[k], "stat", "có con số → số to trên màn hình", anim="slam", value=val, label=_cap(label.split()[:4]) if label else "", until="+2.6")
         # 6. kêu gọi hành động
         cta = next((c for c in CTA if _has(toks, c) >= 0), None)
         cta_tok = set()
+        ci = next((j for j, t in enumerate(toks) if t in ("comment", "binh") and (t != "binh" or toks[j + 1:j + 2] == ["luan"])), -1)
+        if ci >= 0 and ci + 1 < len(toks):
+            j = ci + (2 if toks[ci] == "binh" else 1)
+            kwd = next((words[s[x]]["w"] for x in range(j, min(j + 3, len(s))) if norm(words[s[x]]["w"]) not in ("chu", "tu", "la", "nhe")), None)
+            if kwd:
+                add(s[ci], "comment_cta", "kêu gọi bình luận từ khoá → CTA Comment (kéo tương tác mạnh)", keyword=kwd.upper(),
+                    anim="bounce", until="+3")
+                cta = None
         if cta and (total < 25 or words[s[0]]["t0"] > total * 0.45):
             k = _has(toks, cta)
             phrase = " ".join(words[s[j]]["w"] for j in range(k, min(k + 2 + (cta.count(" ")), len(s)))).upper()
@@ -163,22 +191,25 @@ def suggest(words: list[dict], total: float, title: str = "", speaker: dict | No
         if tr and si > 0: add(s[0], "leak", "bước ngoặt câu chuyện → loé sáng")
     # 9. dày quá → bỏ bớt (cách ≥1,2 s, tối đa 2 lớp cùng lúc); thưa quá → thêm punch mỗi ≤5 s
     beats.sort(key=lambda b: b["_t"])
-    kept, last_vis = [], -9.0
+    PRIO = {"hook": 9, "checks": 8, "question": 7, "comment_cta": 7, "stat": 6, "lower_third": 6, "popup": 4, "behind": 3, "chips": 5}
+    kept, last = [], None
     for b in beats:
-        vis = b["do"] not in ("punch", "flash", "leak")
-        if vis and b["_t"] - last_vis < 1.2 and b["do"] != "hook": continue
-        if vis: last_vis = b["_t"]
-        kept.append(b)
+        if b["do"] in ("punch", "flash", "leak"): kept.append(b); continue
+        if last is not None and b["_t"] - last["_t"] < 1.2 and b["do"] != "hook":
+            if PRIO.get(b["do"], 1) > PRIO.get(last["do"], 1) and last["do"] != "hook":
+                kept.remove(last); kept.append(b); last = b
+            continue
+        kept.append(b); last = b
     times = [0.0] + [b["_t"] for b in kept] + [total]
     extra = []
     for a, bb in zip(times, times[1:]):
-        t = a + 4.5
-        while t < bb - 1.5:
+        t = a + 3.8
+        while t < bb - 1.2:
             i = next((k for k, w in enumerate(words) if w["t0"] >= t and len(w["w"]) >= 3), None)
             if i is None: break
-            extra.append({"at": anchor(words, i), "do": "punch", "amount": 0.05, "auto": True, "why": "giữ nhịp: 5 giây chưa có thay đổi",
+            extra.append({"at": anchor(words, i), "do": "punch", "amount": 0.05, "auto": True, "why": "giữ nhịp: ~4 giây chưa có thay đổi (Doherty)",
                           "_t": words[i]["t0"]})
-            t = words[i]["t0"] + 4.5
+            t = words[i]["t0"] + 3.8
     out = sorted(kept + extra, key=lambda b: b["_t"])
     for b in out: b["t"] = round(b.pop("_t"), 2)
     return out
@@ -187,7 +218,7 @@ def suggest(words: list[dict], total: float, title: str = "", speaker: dict | No
 def describe(beats) -> str:
     NAMES = {"hook": "Hook", "lower_third": "Tên người nói", "question": "Thẻ câu hỏi", "behind": "Chữ sau người", "popup": "Nhãn",
              "chips": "Nhãn liệt kê", "checks": "Danh sách tick", "logos": "Logo", "image": "Ảnh chèn", "video": "Video chèn", "stat": "Số liệu",
-             "punch": "Zoom giật", "flash": "Loé trắng", "leak": "Loé màu", "sfx": "Âm thanh"}
+             "timer": "Đồng hồ", "comment_cta": "CTA Comment", "board": "Bảng danh sách", "punch": "Zoom giật", "flash": "Loé trắng", "leak": "Loé màu", "sfx": "Âm thanh"}
     lines = []
     for b in beats:
         t = b.get("t", 0)

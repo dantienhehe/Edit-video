@@ -5,7 +5,9 @@
  *     content  : zoom · slide · whip · glitch
  *  theme.camera      push_in · pull_out · pan_left · pan_right · tilt_up · drift · handheld · punch · none
  *  theme.look        "film" | list/comma string of: letterbox · grain · vignette · light_leak
- *  theme.typo        pop (default) · typewriter · rise · slam · blur · stagger · scramble   (Sticker + KineticTitle)
+ *  theme.typo        pop (default) · typewriter · rise · slam · blur · stagger · scramble · bounce · arc · anticipate
+ *                    (Sticker + KineticTitle). Mọi kiểu tuân 12 nguyên lý chuyển động: lấy đà, nén/giãn, đường cong,
+ *                    quá đà rồi bật về, nhanh dần/chậm dần, nhịp dứt khoát (docs/EDITOR.md §8).
  */
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
@@ -14,6 +16,11 @@ import type { Theme } from "./theme";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const easeIn = (t: number) => t * t * t;
+const back = (t: number, k = 1.7) => { const x = Math.min(Math.max(t, 0), 1) - 1; return x * x * ((k + 1) * x + k) + 1; };
+/** lò xo tắt dần: 0 → 1 có quá đà (follow through) */
+const springy = (t: number, damp = 6, freq = 1.6) => t <= 0 ? 0 : 1 - Math.exp(-damp * t) * Math.cos(2 * Math.PI * freq * t);
+/** nén/giãn theo nhịp nảy: >0 giãn dọc, <0 nén dọc */
+const squash = (t: number, amt = 0.22, damp = 5.5, freq = 1.6) => t <= 0 ? 0 : amt * Math.exp(-damp * t) * Math.sin(2 * Math.PI * freq * t + 0.6);
 const rnd = (s: number) => { const x = Math.sin(s * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
 export const TN = 8; // frames per transition half
 
@@ -51,7 +58,10 @@ function cameraTransform(cam: string | undefined, f: number, D: number, W: numbe
       const y = (Math.cos(f * 0.11) + 0.5 * Math.sin(f * 0.057)) * H * 0.0035;
       return `scale(1.04) translate(${x}px, ${y}px) rotate(${Math.sin(f * 0.05) * 0.25}deg)`;
     }
-    case "punch": return `scale(${1 + 0.12 * (1 - ease(interpolate(f, [0, 10], [0, 1], clamp)))})`;
+    case "punch": {  // lấy đà (lùi nhẹ 3 khung) rồi giật vào, quá đà rồi về
+      const pre = f < 3 ? 1 - 0.015 * Math.sin(Math.PI * f / 3) : 1;
+      return `scale(${pre * (1 + 0.12 * (1 - back(interpolate(f - 3, [0, 12], [0, 1], clamp), 2.2)))})`;
+    }
     default: return "";
   }
 }
@@ -166,9 +176,28 @@ export const TypoText: React.FC<{ text: string; mode?: string; delay?: number; s
     let st: React.CSSProperties = { display: "inline-block" };
     if (mode === "rise") return <span key={i} style={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", paddingBottom: "0.08em" }}>
       <span style={{ display: "inline-block", transform: `translateY(${(1 - ease(p)) * 110}%)` }}>{w}</span></span>;
-    if (mode === "slam") st = { ...st, opacity: p > 0 ? 1 : 0, transform: `scale(${1 + 1.4 * (1 - easeIn(p))})` };
-    else if (mode === "blur") st = { ...st, opacity: ease(p), filter: `blur(${(1 - ease(p)) * 14}px)` };
-    else st = { ...st, opacity: ease(p), transform: `translateY(${(1 - ease(p)) * 0.4}em) scale(${0.85 + 0.15 * ease(p)})` };
+    const ts = Math.max(0, f - d) / 30;  // giây kể từ khi từ này bắt đầu
+    if (mode === "slam") {  // đập xuống rồi nén bẹp lúc chạm
+      const q = p >= 1 ? -0.2 * Math.exp(-5 * (ts - 0.2)) * Math.cos(2 * Math.PI * 1.2 * (ts - 0.2)) : 0;
+      st = { ...st, opacity: p > 0 ? 1 : 0, transformOrigin: "50% 90%", transform: `scale(${(1 + 1.4 * (1 - easeIn(p))) * (1 - q)}, ${(1 + 1.4 * (1 - easeIn(p))) * (1 + q)})` };
+    } else if (mode === "blur") st = { ...st, opacity: ease(p), filter: `blur(${(1 - ease(p)) * 14}px)` };
+    else if (mode === "bounce") {  // rơi từ trên, chạm đáy nén bẹp, nảy lại
+      const fall = Math.min(ts / 0.22, 1), u = Math.max(ts - 0.22, 0);
+      const y = fall < 1 ? -(1 - fall * fall) * 1.2 : -0.12 * Math.abs(Math.sin(Math.PI * Math.min(u * 1.6, 1))) * Math.exp(-3 * u);
+      const q = fall < 1 ? 0.15 * fall : -0.28 * Math.exp(-4 * u) * Math.cos(2 * Math.PI * 1.4 * u);
+      st = { ...st, opacity: f - d >= 0 ? 1 : 0, transformOrigin: "50% 100%", transform: `translateY(${y}em) scale(${1 - q}, ${1 + q})` };
+    } else if (mode === "arc") {  // bay vào theo đường cong từ phải, nghiêng rồi thẳng lại
+      const e = back(interpolate(f - d, [0, 12], [0, 1], clamp), 1.4), r = 1 - e;
+      st = { ...st, opacity: ease(p), transform: `translate(${r * 2.2}em, ${-Math.sin(Math.PI * e) * 0.5}em) rotate(${r * 18}deg)` };
+    } else if (mode === "anticipate") {  // lùi lại lấy đà rồi phóng lên
+      const k = (f - d) / 12, w = 0.25;
+      const y = k < 0 ? 0 : k < w ? 0.12 * Math.sin(Math.PI / 2 * k / w) : 0.12 - 0.12 * back((k - w) / (1 - w), 2.0);
+      const q = k < w ? -0.12 * (k / w) : squash((k - w) * 0.4, 0.18);
+      st = { ...st, opacity: k < 0 ? 0 : Math.min(1, 0.4 + k * 2), transformOrigin: "50% 100%", transform: `translateY(${y}em) scale(${1 - q}, ${1 + q})` };
+    } else {  // pop mặc định: bật lò xo + nén/giãn nhẹ
+      const sc = 0.6 + 0.4 * springy(ts, 7, 1.6), q = squash(ts, 0.16);
+      st = { ...st, opacity: ease(p), transformOrigin: "50% 70%", transform: `translateY(${(1 - ease(p)) * 0.3}em) scale(${sc * (1 - q)}, ${sc * (1 + q)})` };
+    }
     return <span key={i} style={st}>{w}</span>;
   })}</span>;
 };

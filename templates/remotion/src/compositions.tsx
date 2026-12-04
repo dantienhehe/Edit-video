@@ -44,10 +44,15 @@ export const KineticTitle: React.FC<KineticTitleProps> = ({ kicker, words, highl
             if (typo && typo !== "pop") return <span key={i} style={{ color: highlight.includes(i) ? c.accent2 : c.fg, fontWeight: 800, fontSize: unit * 0.09, lineHeight: 1.15, display: "inline-block" }}>
               <TypoText text={w} mode={typo} delay={6 + i * 5} /></span>;
             const s = spring({ frame: f - 6 - i * 5, fps, config: { damping: 14, mass: 0.6 } });
+            // nén/giãn theo nhịp bật (squash & stretch) — tắt dần trong ~0,6 s
+            const tt = Math.max(0, f - 6 - i * 5) / fps;
+            const q = tt > 0 ? 0.16 * Math.exp(-5.5 * tt) * Math.sin(2 * Math.PI * 1.6 * tt + 0.6) : 0;
+            const sc = 0.8 + 0.2 * s;
             return (
               <span key={i} style={{
                 color: highlight.includes(i) ? c.accent2 : c.fg, fontWeight: 800, fontSize: unit * 0.09, lineHeight: 1.15,
-                display: "inline-block", opacity: s, transform: `translateY(${(1 - s) * 40}px) scale(${0.8 + 0.2 * s})`,
+                display: "inline-block", opacity: Math.min(1, s), transformOrigin: "50% 80%",
+                transform: `translateY(${(1 - s) * 40}px) scale(${sc * (1 - q)}, ${sc * (1 + q)})`,
               }}>{w}</span>
             );
           })}

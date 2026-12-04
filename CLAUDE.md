@@ -14,7 +14,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 - **Lớp điện ảnh** (`templates/remotion/src/cinema.tsx`, mọi composition dùng Paper + KineticTitle), đặt ở đầu project.yaml hoặc từng cảnh:
   `transition:` wipe · fade · flash · iris · zoom · slide · whip · glitch (SFX tự chọn theo kiểu) ·
   `camera:` push_in · pull_out · pan_left · pan_right · tilt_up · drift · handheld · punch ·
-  `typo:` pop · typewriter · rise · slam · blur · stagger · scramble ·
+  `typo:` pop · typewriter · rise · slam · blur · stagger · scramble · bounce · arc · anticipate ·
   `look:` film | letterbox, grain, vignette, light_leak (viền/hạt/loé đều màu brand).
   Hiệu ứng ngoài danh sách → khối HyperFrames (skill `hyperframes-registry`, render riêng rồi ghép `type: video`).
 - Lưu ý: áo mascot in logo UniTutor — với video UniWrite/khác, nhắc người dùng nếu cần mascot áo riêng.
@@ -52,7 +52,8 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 ## Footage người nói → video marketing (`python3 -m vagent.reel ...`)
 `draft` (tạo reel.yaml + in lời, tự gợi ý beats) · `suggest` · `transcript` (lời sau cắt) · `sheet` (contact sheet mốc đồ hoạ) · `build` (+ timeline.json, proxy.mp4 cho Bàn dựng) · `editor` (chỉ dữ liệu Bàn dựng). Chỉnh sửa tay từ Bàn dựng: `edits.json` cạnh reel.yaml. Chi tiết: `docs/REEL.md`.
 - Đồ hoạ khai báo trong `beats:` với `at: "<lời nói>"` → không lệch khi cắt lại. Loại: hook, lower_third, question, behind (chữ sau người),
-  popup, chips, checks, logos, image/video (chia đôi khung), stat, punch, flash, leak, sfx.
+  popup, chips, checks, logos, image/video (chia đôi khung), stat, timer (đồng hồ đếm giờ), comment_cta ("Comment “X”"), board (bảng danh sách dày),
+  punch, flash, leak, sfx. Mỗi beat chọn chuyển động `anim:` pop · bounce · slam · arc_l · arc_r · slide_* · drop · zoom_in (12 nguyên lý chuyển động: `docs/EDITOR.md` §8).
 - ASR nghe nhầm tên riêng → thêm vào `vagent/reel/asr_fix.yaml` (chung) hoặc `asr_fix:` trong brand.yaml, không sửa tay từng video.
 - Footage quay camera trước bị lật gương (chữ ngược) → `mirror: true`.
 - Cần `models/` (u2net + YuNet + ASR): `bash setup/download_models.sh`.

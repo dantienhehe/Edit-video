@@ -48,3 +48,34 @@ Mục tiêu: người xem **không lướt qua** trong 3 giây đầu và **khô
 - Màu ngoài brand kit, font khác Montserrat (UniGroup).
 - Đồ hoạ nói điều người nói không nói (số liệu bịa, hứa hẹn thêm).
 - Meme/nhạc/hình có bản quyền không rõ nguồn — chỉ lấy từ Thư viện tư liệu (đã có giấy phép hoặc do team tự tải lên).
+
+## 8. Nguyên lý chuyển động (20 nguyên lý UX & Animation) — đã cài vào studio
+| # | Nguyên lý | Trong studio |
+|---|---|---|
+| 1 | Squash & stretch (nén/giãn) | Mọi đồ hoạ nén/giãn khi bật, chạm đất, bay (`vagent.reel` engine; Remotion `TypoText`, `KineticTitle`) |
+| 2 | Anticipation (lấy đà) | Trượt vào lùi nhẹ trước; zoom giật lùi máy 0,12 s trước; thoát ra phồng nhẹ rồi mới biến; chữ `anticipate` |
+| 3 | Staging (một điểm nhìn) | Đồ hoạ né mặt, tối đa 2 lớp cùng lúc, nhóm tự xếp không chồng |
+| 4 | Pose to pose | Keyframe vào/giữ/ra cho mọi lớp |
+| 5 | Follow through (quá đà rồi về) | Lò xo khi bật, `ease_out_back` khi trượt/zoom giật, rung tắt dần sau khi chạm |
+| 6 | Slow in & slow out | Mọi chuyển động dùng đường cong tăng/giảm tốc, không tuyến tính |
+| 7 | Arcs (đường cong) | `arc_l`/`arc_r` bay vòng cung; trượt ngang vồng lên giữa đường; chữ `arc` |
+| 8 | Secondary action | Chữ sau người lơ lửng, thẻ lắc nhẹ, bóng chat CTA nảy, tiếng SFX đi kèm |
+| 9 | Snappy timing | Vào mặc định 0,36 s, ra 0,28 s (CapCut/TikTok nhanh hơn After Effects mặc định) |
+| 10 | Exaggerated feedback | Punch zoom, loé sáng, slam nén bẹp, tiếng impact |
+| 11 | Solid drawing (khối) | Bóng đổ mềm cho mọi thẻ, đèn LED "88.88" chìm sau số đồng hồ |
+| 12 | Appeal | Brand kit, mascot, đa dạng kiểu chuyển động (đừng dùng 1 kiểu cả video) |
+| 13–14 | Fitts's law / hit area | Nút CTA outro to, giữa khung, có con trỏ bấm |
+| 15 | Hick's law | 1 CTA mỗi video; 1 thông điệp mỗi khung |
+| 16 | Miller's law | Danh sách tick ≤ 5 mục; bảng dài (`board`) chỉ khi cố ý để người xem dừng/lưu |
+| 17 | Doherty threshold | Thay đổi thị giác mỗi ≤ ~4 s (máy tự chèn punch giữ nhịp) |
+| 18 | Postel's law | Bàn dựng nhận chỉnh sửa lỏng (chữ trống, thời gian lệch) nhưng render ra chuẩn |
+| 19 | Jakob's law | Định dạng quen của TikTok/Reels: phụ đề từng từ, "Comment “X”", đồng hồ đếm giờ |
+| 20 | Frequency of use | Mẫu/công thức hay dùng đặt đầu danh sách, 1 bấm "Edit ngay" |
+
+**Kiểu chuyển động vào (`anim:` trong beat, hoặc chọn ở Bàn dựng):** `pop` (lò xo, mặc định) · `bounce` (rơi nảy — câu hỏi, CTA) ·
+`slam` (đập mạnh — số liệu, hook mạnh) · `arc_l`/`arc_r` (bay vòng cung — nhãn, danh sách) · `slide_up`/`slide_down` · `drop` · `zoom_in` · `blur` · `fade`.
+**Kiểu ra (`exit:`):** `shrink` · `fade` · `blur` · `slide_l`/`slide_r` · `up`.
+**Chữ động Remotion (`typo:`):** thêm `bounce`, `arc`, `anticipate`; `pop` mặc định đã có nén/giãn.
+
+**Mẹo giữ chân từ video "20 Principles in 30 seconds":** đồng hồ đếm giờ (`timer`) tạo áp lực xem hết; bảng danh sách dày (`board`)
+khiến người xem dừng, tua lại, lưu; CTA "Comment “từ khoá”" (`comment_cta`) đổi tài liệu lấy bình luận — kéo tương tác mạnh.

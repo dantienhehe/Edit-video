@@ -3,12 +3,13 @@ Toạ độ tính theo engine.W/H nên dùng được cả dọc 9:16 và ngang 
 """
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 from . import engine as E
-from .engine import Ov, VidOv, add_shadow, font, text_img
+from .engine import Ov, VidOv, add_shadow, clamp01, font, text_img, to_np
 
 
 def _rgba(c, a=255): return tuple(c) + (a,)
@@ -119,7 +120,7 @@ def chips(t0, t1, items, y=0.2, gap=0.35, **_):
     return ovs, sfx
 
 
-def checks(t0, t1, items, y=0.18, gap=0.5, **_):
+def checks(t0, t1, items, y=0.18, gap=0.5, marks=None, **_):
     """danh sách tick ✓ hiện từng dòng."""
     ovs, sfx = [], []
     for i, t in enumerate(items):
@@ -131,8 +132,8 @@ def checks(t0, t1, items, y=0.18, gap=0.5, **_):
         d.line([(16 + r * 0.55, 20 + r * 1.05), (16 + r * 0.9, 20 + r * 1.4), (16 + r * 1.5, 20 + r * 0.65)], fill=_rgba(E.C["white"]), width=max(4, r // 5))
         d.text((2 * r + 40, 20 + r - S(46) * 0.62), t, font=f, fill=_rgba(E.C["main"]))
         im = add_shadow(im, 10, 5, 0.35)
-        ti = t0 + i * gap
-        ovs.append(Ov(im, ti, t1, (E.W / 2, E.H * y + i * (im.height + 6)), anim="slide_r", out="fade", z=4))
+        ti = marks[i] if marks and i < len(marks) else t0 + i * gap
+        ovs.append(Ov(im, ti, t1, (E.W / 2, E.H * y + i * (im.height + 6)), anim="arc_r", out="fade", z=4))
         sfx.append((ti, "ding", -13))
     return ovs, sfx
 
@@ -219,5 +220,117 @@ def outro(t0, t1, logo_path, headline, cta, contact="", **_):
     return ovs, sfx
 
 
+class _DynOv(Ov):
+    """lớp đổi hình theo thời gian (đồng hồ, bảng danh sách) — render(t) → (khoá cache, PIL.Image)."""
+    dynamic = True
+
+    def __init__(self, render, t0, t1, pos, **kw):
+        self._render, self._cache = render, {}
+        _k, im0 = render(t0)
+        super().__init__(im0, t0, t1, pos, **kw)
+
+    def source(self, t):
+        key, im = self._render(t)
+        if key not in self._cache:
+            if len(self._cache) > 400: self._cache.clear()
+            self._cache[key] = to_np(im) if im.size == self.im.size else to_np(im.resize(self.im.size))
+        return self._cache[key]
+
+
+def timer(t0, t1, start=None, end=0.0, label="", y=0.33, x=0.2, color=None, **_):
+    """đồng hồ LED đếm giờ (tạo áp lực "nói hết trong X giây", giữ người xem đến cuối).
+    start: số giây hiện lúc đầu (mặc định = thời lượng t1-t0, đếm ngược về `end`). start < end → đếm lên."""
+    start = (t1 - t0) if start is None else float(start)
+    col = E.C.get(color or "accent", E.C["accent"])
+    f = font("Black", S(84))
+    d0 = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    cw = int(max(d0.textlength(ch, font=f) for ch in "0123456789")) + S(4)  # ô cố định mỗi chữ số
+    dw = int(d0.textlength(".", font=f)) + S(6)
+    sample = f"{start:05.2f}" if max(start, end) < 100 else f"{max(start, end):.0f}"
+    tw = sum(dw if ch == "." else cw for ch in sample); th = S(84)
+    lab = text_img(label, S(30), "Bold", fill=E.C["white"], shadow=False) if label else None
+    W_ = tw + 2 * S(34); H_ = int(th * 1.35) + (lab.height - 50 if lab else 0)
+
+    def render(t):
+        u = clamp01((t - t0) / max(t1 - t0 - 0.2, 0.01))
+        v = max(0.0, start + (end - start) * u)
+        txt = (f"{v:05.2f}" if max(start, end) < 100 else f"{v:.0f}").rjust(len(sample), "0")[-len(sample):]
+        im = Image.new("RGBA", (W_ + 40, H_ + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle([20, 20, 20 + W_, 20 + H_], S(18), fill=_rgba(E.C["dark"], 235), outline=_rgba(col), width=max(3, S(4)))
+        x = 20 + (W_ - tw) / 2; y0 = 20 + S(14)
+        for ch in txt:
+            w = dw if ch == "." else cw
+            if ch != ".":  # đèn LED tắt phía sau
+                ghost = tuple(int(a * 0.85 + b * 0.15) for a, b in zip(E.C["dark"], col)) + (255,)  # màu đục, không thủng nền
+                d.text((x + (w - d.textlength("8", font=f)) / 2, y0), "8", font=f, fill=ghost)
+            d.text((x + (w - d.textlength(ch, font=f)) / 2, y0), ch, font=f, fill=_rgba(col))
+            x += w
+        if lab: im.alpha_composite(lab, (int(20 + (W_ - lab.width) / 2), int(20 + th * 1.2 - 40)))
+        return txt, add_shadow(im, 12, 6, 0.4)
+    cx = min(max(E.W * x, W_ / 2 + E.W * 0.04), E.W - W_ / 2 - E.W * 0.04)
+    o = _DynOv(render, t0, t1, (cx, E.H * y), anim="pop", out="shrink", z=4)
+    return [o], [(t0, "tick", -12)]
+
+
+def comment_cta(t0, t1, keyword, note="", y=0.62, **_):
+    """CTA kiểu "Comment “ACCA”" (+ dòng phụ: để nhận tài liệu…) — kéo bình luận. Bong bóng chat nảy + lắc."""
+    kw = str(keyword).upper()
+    f = font("Black", S(70)); d0 = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    txt = f"Comment \u201c{kw}\u201d"
+    tw = int(d0.textlength(txt, font=f))
+    bub = S(78); pad = S(30)
+    W_ = bub + pad + tw + 2 * pad; H_ = int(S(70) * 1.5)
+    im = Image.new("RGBA", (W_ + 40, H_ + 60), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle([20, 20, 20 + W_, 20 + H_], H_ // 2, fill=_rgba(E.C["white"]))
+    # bong bóng chat có đuôi
+    bx, by = 20 + pad, 20 + (H_ - bub) // 2
+    d.rounded_rectangle([bx, by, bx + bub, by + bub * 0.8], bub // 4, fill=_rgba(E.C["accent"]))
+    d.polygon([(bx + bub * 0.22, by + bub * 0.75), (bx + bub * 0.18, by + bub), (bx + bub * 0.48, by + bub * 0.78)], fill=_rgba(E.C["accent"]))
+    for i in range(3):
+        cx = bx + bub * (0.28 + 0.22 * i); cy = by + bub * 0.4; rr = bub * 0.07
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=_rgba(E.C["white"]))
+    d.text((bx + bub + pad, 20 + (H_ - S(70) * 1.18) / 2), txt, font=f, fill=_rgba(E.C["main"]))
+    ovs = [Ov(add_shadow(im, 16, 8, 0.45), t0, t1, (E.W / 2, E.H * y), anim="bounce", out="shrink", dur_in=0.5, wiggle=3, z=5)]
+    sfx = [(t0, "notification", -10)]
+    if note:
+        ovs.append(Ov(box_text(note, S(40), "ExtraBold", bg=E.C["main"], pad=(30, 16)), t0 + 0.35, t1,
+                      (E.W / 2, E.H * y + H_ * 0.85), anim="slide_up", out="fade", z=5))
+    return ovs, sfx
+
+
+def board(t0, t1, items, title="", sub="", y=0.3, marks=None, **_):
+    """bảng danh sách dày (kiểu "20 nguyên lý trong 30 giây"): hiện cả bảng, dòng đang nói tô màu nhấn.
+    marks: mốc giây (tuyệt đối) bắt đầu từng mục; không có thì chia đều t0→t1. Hơn 8 mục → 2 cột."""
+    n = len(items); cols = 2 if n > 8 else 1
+    rows = math.ceil(n / cols)
+    fs = S(40 if n <= 8 else 32 if n <= 16 else 28)
+    f = font("Bold", fs); ft = font("Black", int(fs * 1.5)); fsub = font("Medium", int(fs * 0.85))
+    d0 = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    colw = int(max(d0.textlength(f"{i + 1}. {t}", font=f) for i, t in enumerate(items))) + S(30)
+    lh = int(fs * 1.38)
+    top = (int(fs * 1.9) if title else 0) + (int(fs * 1.2) if sub else 0) + S(16)
+    W_ = min(int(E.W * 0.94), cols * colw + S(50)); H_ = top + rows * lh + S(24)
+    times = marks or [t0 + (t1 - t0) * i / n for i in range(n)]
+
+    def render(t):
+        cur = max([i for i, m in enumerate(times) if m <= t + 1e-3] or [-1])
+        im = Image.new("RGBA", (W_ + 40, H_ + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle([20, 20, 20 + W_, 20 + H_], S(22), fill=_rgba(E.C["dark"], 200))
+        yy = 20 + S(14)
+        if title:
+            d.text((20 + (W_ - d.textlength(title, font=ft)) / 2, yy), title, font=ft, fill=_rgba(E.C["white"])); yy += int(fs * 1.9)
+        if sub:
+            d.text((20 + (W_ - d.textlength(sub, font=fsub)) / 2, yy - S(8)), sub, font=fsub, fill=_rgba(E.C["tint"])); yy += int(fs * 1.2)
+        for i, tx in enumerate(items):
+            c, rr = divmod(i, rows)
+            x = 20 + S(26) + c * (W_ - S(30)) / cols; yy2 = 20 + top + rr * lh
+            col = E.C["hl"] if i == cur else (E.C["white"] if i < cur or cur < 0 else (210, 210, 210))
+            d.text((x, yy2), f"{i + 1}. {tx}", font=f, fill=_rgba(col) if i <= cur or cur < 0 else _rgba(col, 170))
+        return cur, add_shadow(im, 14, 6, 0.35)
+    o = _DynOv(render, t0, t1, (E.W / 2, E.H * y), anim="fade", out="fade", dur_in=0.3, z=3)
+    return [o], [(t0, "whoosh", -14)] + [(m, "tick", -20) for m in times[1:]]
+
+
 KINDS = {"hook": hook, "lower_third": lower_third, "question": question, "behind": behind, "popup": popup, "chips": chips,
-         "checks": checks, "logos": logos, "image": image, "video": image, "stat": stat}
+         "checks": checks, "logos": logos, "image": image, "video": image, "stat": stat, "timer": timer,
+         "comment_cta": comment_cta, "board": board}

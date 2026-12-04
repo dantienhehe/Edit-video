@@ -23,7 +23,7 @@ from . import words as wordsmod
 ROOT = Path(__file__).resolve().parents[2]
 SFX_DIR = ROOT / "assets" / "sfx"
 FORMATS = {"vertical": (1080, 1920), "horizontal": (1920, 1080), "square": (1080, 1080), "portrait": (1080, 1350)}
-DEFAULT_DUR = {"hook": 2.4, "lower_third": 3.2, "question": 3.5, "behind": 3.0, "popup": 1.8, "chips": 3.0, "checks": 3.5,
+DEFAULT_DUR = {"timer": 30.0, "comment_cta": 3.0, "board": 30.0, "hook": 2.4, "lower_third": 3.2, "question": 3.5, "behind": 3.0, "popup": 1.8, "chips": 3.0, "checks": 3.5,
                "logos": 3.0, "image": 4.0, "video": 4.0, "stat": 2.6}
 AUTO_TR = ["whip", "zoom", "flash", "glitch"]
 
@@ -65,7 +65,8 @@ def load_edits(sp: "Spec") -> dict:
     return e
 
 
-TEXT_KEYS = ("text", "items", "value", "label", "name", "role", "title", "headline", "cta")
+TEXT_KEYS = ("text", "items", "value", "label", "name", "role", "title", "headline", "cta", "keyword", "note", "sub")
+MOTION_KEYS = ("anim", "exit")
 
 
 # ---------- neo thời gian theo lời nói ----------
@@ -322,13 +323,13 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     for a in ed.get("add_beats") or []:  # đồ hoạ mới thêm từ Bàn dựng (gợi ý được chấp nhận): t0/t1 theo giây sau cắt
         if not a.get("do") or a.get("do") not in gfx.KINDS and a.get("do") not in ("punch", "flash", "sfx"): continue
         t0a = float(a.get("t0", 0)); nb = {"at": t0a, "do": a["do"], "until": float(a.get("t1", t0a + 2.5)), "auto": True}
-        nb.update({k: a[k] for k in TEXT_KEYS + ("color", "name") if a.get(k) is not None})
+        nb.update({k: a[k] for k in TEXT_KEYS + MOTION_KEYS + ("color", "name") if a.get(k) is not None})
         all_beats.append(nb)
     sp.d["_beats_all"] = all_beats
     for bi, bt0 in enumerate(all_beats):
         be = ed["beats"].get(str(bi)) or {}
         if be.get("hidden"): continue
-        bt = {**bt0, **{k: be[k] for k in TEXT_KEYS if be.get(k) is not None}}
+        bt = {**bt0, **{k: be[k] for k in TEXT_KEYS if be.get(k) is not None}, **{k: be[k] for k in MOTION_KEYS if be.get(k)}}
         kind = bt["do"]
         any_removed = any((v or {}).get("removed") for v in ed["segs"].values())
         try:
@@ -346,7 +347,11 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         if kind == "leak": leaks.append((t0 - 0.3, t0 + 0.5, bt.get("side", "r"))); continue
         if kind == "sfx": sfx.append((t0, bt["name"], bt.get("db", -10))); continue
         t1 = max(t1_, t0 + 0.3)
-        args = {k: v for k, v in bt.items() if k not in ("at", "do", "until", "sfx", "auto")}
+        args = {k: v for k, v in bt.items() if k not in ("at", "do", "until", "sfx", "auto", "why", "anim", "exit")}
+        if kind in ("board", "checks") and args.get("marks"):
+            args["marks"] = [tl.at(m) for m in args["marks"]]
+        if kind == "timer" and "start" not in args:
+            args["start"] = round(t1 - t0, 2)
         if kind == "logos":
             args["files"] = [str((sp.base / f) if not Path(f).is_absolute() else f) if not str(f).startswith("brand:") else
                              str(b.dir / "logos" / (str(f)[6:] + ".png")) for f in args.get("files", [])]
@@ -379,6 +384,8 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
             ny = float(be["y"]) * E.H if be.get("y") is not None else cy
             for x in o: x.pos = (x.pos[0] + nx - cx, x.pos[1] + ny - cy)
         for x in o:
+            if bt.get("anim"): x.anim = bt["anim"]
+            if bt.get("exit"): x.out = bt["exit"]
             x.group = id(bt); x.free = moved or ("y" in bt) or kind in ("behind", "image", "video", "question", "lower_third")
         ovs += o
         beat_ovs.append((bi, kind, bt, o))
@@ -537,8 +544,9 @@ def write_timeline(path: Path, W, H, total, segs, beat_ovs, raw_cues, copt, cap_
         ov = {"beat": bi, "kind": kind, "t0": r(min(v.t0 for v in o)), "t1": r(max(v.t1 for v in o)),
               "x": r(o[0].pos[0] / W, 4), "y": r(o[0].pos[1] / H, 4), "w": int(x1 - x0), "h": int(y1 - y0),
               "cx": r((x0 + x1) / 2 / W, 4), "cy": r((y0 + y1) / 2 / H, 4), "color": bt.get("color"), "behind": bool(o[0].behind)}
-        for k in TEXT_KEYS:
+        for k in TEXT_KEYS + MOTION_KEYS + ("start", "end"):
             if bt.get(k) is not None: ov[k] = bt[k]
+        ov["anim"] = ov.get("anim") or o[0].anim
         overlays.append(ov)
     cues = [{"i": i, "t0": r(a), "t1": r(b), "words": [[w["w"], r(w["t0"]), r(w["t1"])] for w in ws]} for i, (a, b, ws) in enumerate(raw_cues)]
     data = {"name": name, "title": sp.get("title", ""), "W": W, "H": H, "fps": E.FPS, "total": r(total), "speech_end": r(speech_end),
@@ -546,7 +554,7 @@ def write_timeline(path: Path, W, H, total, segs, beat_ovs, raw_cues, copt, cap_
             "captions": {"style": copt["style"], "size": cap_size, "y": r(copt["y"])},
             "music": {"gain": (music or {}).get("gain", -21) if music else None, "style": (music or {}).get("style")},
             "outro": ({"t0": r(speech_end), "t1": r(total), "headline": oc.get("headline", ""), "cta": oc.get("cta", "Inbox ngay")} if oc else None),
-            "beats": [{k: v for k, v in b_.items() if k in ("at", "do", "until") or k in TEXT_KEYS} for b_ in (sp.get("_beats_all") or sp.get("beats") or [])]}
+            "beats": [{k: v for k, v in b_.items() if k in ("at", "do", "until") or k in TEXT_KEYS + MOTION_KEYS} for b_ in (sp.get("_beats_all") or sp.get("beats") or [])]}
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     return path
 

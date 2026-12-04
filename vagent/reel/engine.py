@@ -113,7 +113,7 @@ class Ov:
     """Lớp RGBA. pos = tâm (cx, cy). anim vào: pop, slam, slide_l/r/up/down, blur, drop, fade, zoom_in, none.
     ra: fade, shrink, blur, slide_l/r, up, none."""
 
-    def __init__(self, img, t0, t1, pos, anim="pop", out="fade", dur_in=0.45, dur_out=0.25, scale=1.0,
+    def __init__(self, img, t0, t1, pos, anim="pop", out="fade", dur_in=0.36, dur_out=0.28, scale=1.0,
                  behind=False, float_amp=0.0, rot=0.0, z=0, wiggle=0.0, alpha=1.0):
         self.im = img if isinstance(img, Image.Image) else Image.open(img).convert("RGBA")
         if scale != 1.0:
@@ -128,39 +128,74 @@ class Ov:
     def size(self): return self.im.size
 
     def state(self, t):
+        """→ (sx, sy, dx, dy, alpha, blur, rot). Áp 12 nguyên lý chuyển động (docs/EDITOR.md §8):
+        lấy đà (anticipation) · nén/giãn (squash & stretch) · đi theo đường cong (arcs) · quá đà rồi bật về (follow through)
+        · nhanh dần/chậm dần · nhịp dứt khoát (dur_in ≈ 0,36 s) · chuyển động phụ (lơ lửng, lắc)."""
         if t < self.t0 or t > self.t1: return None
         ti, to = t - self.t0, self.t1 - t
         s, dx, dy, al, bl, r = 1.0, 0.0, 0.0, 1.0, 0, self.rot
+        q = 0.0  # >0: giãn dọc/nén ngang; <0: nén dọc/giãn ngang
         k = ti / self.din if self.din > 0 else 1
-        if k < 1.6:
-            a = self.anim
-            if a == "pop":
+        a = self.anim
+        if k < 2.2:
+            if a == "pop":  # bật ra kiểu lò xo, nén/giãn theo nhịp nảy
                 s = spring(ti, 7, 1.6) if ti < 1.2 else 1; al = clamp01(k * 2.5)
-            elif a == "slam":
-                e = ease_out_cubic(k); s = 1.9 - 0.9 * e; al = clamp01(k * 3); bl = int(18 * (1 - e))
-            elif a in ("slide_l", "slide_r", "slide_up", "slide_down"):
-                e = ease_out_back(k, 1.2); d = 1 - e
-                dx = {"slide_l": -0.65 * W, "slide_r": 0.65 * W}.get(a, 0) * d
-                dy = {"slide_up": 0.22 * H, "slide_down": -0.22 * H}.get(a, 0) * d
-                al = clamp01(k * 2.5)
+                q = 0.22 * math.exp(-5.5 * ti) * math.sin(2 * math.pi * 1.6 * ti + 0.6)
+            elif a == "bounce":  # rơi xuống, đập đất nén bẹp, nảy lại
+                if k < 0.55:
+                    e = (k / 0.55) ** 2; dy = -0.28 * H * (1 - e); q = 0.18 * e; al = clamp01(k * 4)
+                else:
+                    u = (k - 0.55) / 1.1
+                    q = -0.28 * math.exp(-4 * u) * math.cos(2 * math.pi * 1.4 * u)
+                    dy = -0.03 * H * abs(math.sin(math.pi * clamp01(u * 1.4))) * math.exp(-3 * u)
+            elif a == "slam":  # đập mạnh từ to xuống, nén bẹp lúc chạm rồi bật lại
+                if k < 0.6:
+                    e = ease_out_cubic(k / 0.6); s = 1.9 - 0.9 * e; al = clamp01(k * 4); bl = int(18 * (1 - e))
+                else:
+                    u = (k - 0.6) / 0.9; q = -0.2 * math.exp(-5 * u) * math.cos(2 * math.pi * 1.2 * u)
+            elif a in ("slide_l", "slide_r", "slide_up", "slide_down", "arc_l", "arc_r"):
+                sx_ = {"slide_l": -1, "arc_l": -1, "slide_r": 1, "arc_r": 1}.get(a, 0)
+                sy_ = {"slide_up": 1, "slide_down": -1}.get(a, 0)
+                wind = 0.18  # lấy đà: lùi nhẹ ngược hướng trước khi lao vào
+                if k < wind:
+                    u = ease_in_out(k / wind); d = 1.0 + 0.04 * u
+                    q = 0.06 * u * (1 if sy_ else -1); al = clamp01(k * 6) * 0.6
+                else:
+                    u = (k - wind) / (1 - wind); e = ease_out_back(min(u, 1.0), 1.4); d = 1 - e
+                    speed = (1 - u) if u < 1 else 0.0
+                    q = (0.16 * speed if sy_ else -0.16 * speed)  # giãn theo hướng bay
+                    if u > 1: q = 0.1 * math.exp(-6 * (u - 1)) * math.sin(2 * math.pi * 2 * (u - 1)) * (1 if sy_ else -1)
+                    al = clamp01(u * 3)
+                dx = sx_ * 0.65 * W * d; dy = -sy_ * 0.22 * H * d
+                if sx_:  # đi theo đường cong: vồng lên giữa đường bay
+                    dy += -0.09 * H * math.sin(math.pi * clamp01(1 - d)) * (1 if a.startswith("arc") else 0.45)
+                    r += sx_ * 9 * d
             elif a == "blur":
                 e = ease_out_cubic(k); bl = int(28 * (1 - e)); al = e; s = 1.12 - 0.12 * e
-            elif a == "drop":
-                e = ease_out_back(k, 2.0); dy = -260 * (1 - e); al = clamp01(k * 3)
+            elif a == "drop":  # rơi theo đường cong, nén khi chạm
+                if k < 0.6:
+                    e = (k / 0.6) ** 2; dy = -260 * (1 - e); al = clamp01(k * 4); q = 0.12 * e
+                else:
+                    u = (k - 0.6) / 0.8; q = -0.22 * math.exp(-5 * u) * math.cos(2 * math.pi * 1.5 * u)
             elif a == "fade":
                 al = ease_in_out(k)
             elif a == "zoom_in":
-                e = ease_out_cubic(k); s = 0.4 + 0.6 * e; al = e
+                e = ease_out_back(min(k, 1.0), 1.6); s = 0.4 + 0.6 * e; al = clamp01(k * 2)
         if to < self.dout and self.out != "none":
             k2 = 1 - to / self.dout
+            pre = clamp01(k2 / 0.3); post = clamp01((k2 - 0.3) / 0.7)  # lấy đà trước khi ra
             if self.out == "fade": al *= 1 - k2
-            elif self.out == "shrink": s *= 1 - 0.85 * ease_in_out(k2); al *= 1 - k2
+            elif self.out == "shrink": s *= (1 + 0.08 * math.sin(math.pi * pre)) * (1 - 0.9 * ease_in_out(post)); al *= 1 - post
             elif self.out == "blur": bl = max(bl, int(24 * k2)); al *= 1 - k2; s *= 1 + 0.1 * k2
-            elif self.out in ("slide_l", "slide_r"): dx += (-1 if self.out == "slide_l" else 1) * 0.85 * W * ease_in_out(k2)
-            elif self.out == "up": dy -= 300 * ease_in_out(k2); al *= 1 - k2
+            elif self.out in ("slide_l", "slide_r"):
+                sg = -1 if self.out == "slide_l" else 1
+                dx += sg * (-0.03 * W * math.sin(math.pi * pre) + 0.9 * W * post ** 2); q -= 0.14 * post
+                dy -= 0.06 * H * math.sin(math.pi * post)
+            elif self.out == "up": dy += 0.02 * H * math.sin(math.pi * pre) - 300 * post ** 2; q += 0.12 * post; al *= 1 - post
         if self.amp: dy += self.amp * math.sin(2 * math.pi * 0.45 * t + self.t0)
         if self.wig and ti < 1.0: r += self.wig * math.exp(-4 * ti) * math.sin(2 * math.pi * 3 * ti)
-        return s, dx, dy, al * self.alpha, bl, r
+        q = max(-0.35, min(0.35, q))
+        return s * (1 - q), s * (1 + q), dx, dy, al * self.alpha, bl, r
 
     def source(self, t):
         return self.rgb, self.a
@@ -168,8 +203,8 @@ class Ov:
     def draw(self, t, canvas):
         st = self.state(t)
         if st is None: return
-        s, dx, dy, al, bl, r = st
-        if al <= 0.003 or s <= 0.02: return
+        sx, sy, dx, dy, al, bl, r = st
+        if al <= 0.003 or min(sx, sy) <= 0.02: return
         src_rgb, src_a = self.source(t)
         if bl > 1:
             key = bl // 2 * 2 + 1
@@ -178,8 +213,11 @@ class Ov:
             src_rgb, src_a = self._blur[key]
         h, w = src_a.shape[:2]
         cx, cy = self.pos[0] + dx, self.pos[1] + dy
-        M = cv2.getRotationMatrix2D((w / 2, h / 2), r, s)
-        M[0, 2] += cx - w / 2; M[1, 2] += cy - h / 2
+        th = math.radians(r); c_, s_ = math.cos(th), math.sin(th)
+        # nén/giãn quanh mép dưới khi chạm đất trông tự nhiên hơn → neo ở tâm, bù dịch theo sy
+        A = np.array([[c_ * sx, s_ * sy], [-s_ * sx, c_ * sy]])
+        off = np.array([cx, cy + (1 - sy) * h * 0.35]) - A @ np.array([w / 2, h / 2])
+        M = np.hstack([A, off[:, None]])
         corners = np.array([[0, 0, 1], [w, 0, 1], [0, h, 1], [w, h, 1]]) @ M.T
         x0, y0 = np.floor(corners.min(0)).astype(int); x1, y1 = np.ceil(corners.max(0)).astype(int)
         x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
@@ -256,8 +294,10 @@ def cam_matrix(cam, tr, dur):
     s0 = cam.get("scale0", 1.0)
     s = s0 + (cam.get("scale1", s0) - s0) * ease_in_out(tr / max(dur, 0.01))
     for (pt, amt, hold) in cam.get("punches", []):
-        if tr >= pt:
-            if tr - pt < hold: s *= 1 + amt * ease_out_cubic((tr - pt) / 0.12)
+        if pt - 0.12 <= tr < pt:  # lấy đà: lùi máy rất nhẹ trước cú giật
+            s *= 1 - amt * 0.22 * math.sin(math.pi * (tr - pt + 0.12) / 0.12)
+        elif tr >= pt:
+            if tr - pt < hold: s *= 1 + amt * ease_out_back(min((tr - pt) / 0.14, 1.0), 2.2)  # quá đà rồi về
             else: s *= 1 + amt * (1 - ease_in_out((tr - pt - hold) / 0.35))
     my = 0.0
     for (m0, m1, mdy, mds) in cam.get("moves", []):
