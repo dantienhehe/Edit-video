@@ -16,3 +16,5 @@ projects/*/dist/
 projects/reel-test-inbox/input/
 projects/*/input/
 projects/*/output/
+projects/*/broll/
+brands/*/raw/brief_*

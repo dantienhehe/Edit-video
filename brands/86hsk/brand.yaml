@@ -1,0 +1,87 @@
+# 86HSK (Tiếng Trung 86 HSK) — brand kit tạm, lấy từ ảnh cover fanpage (raw/cover.png) + brief KB (raw/brief_kb.csv.txt), 04/12/2026.
+# Chưa có brand guideline chính thức: màu đo từ cover, logo cắt từ cover (nét vừa đủ cho watermark ~10% khung).
+# QUY TẮC: chỉ dùng các mã màu dưới đây (cộng #FFFFFF). Tên khoá palette giữ như UniGroup để engine dùng chung:
+#   fire_brick = màu chính, neon_pink = nhấn, yellow = highlight, blue = thông tin.
+name: 86HSK
+fonts:
+  family: Montserrat            # cover dùng font đậm hẹp chưa rõ tên → tạm Montserrat (đủ dấu tiếng Việt)
+  heading_weight: 900
+  body_weight: 600
+
+palette:
+  fire_brick: "#B5110C"         # đỏ nền cover — màu chủ đạo
+  neon_pink:  "#D7261E"         # đỏ sáng — nút CTA, nhấn
+  yellow:     "#ECB05D"         # vàng đồng (viền cuộn giấy, mây) — từ đang đọc, số liệu
+  blue:       "#7A0B08"         # đỏ đô — chữ phụ (thương hiệu không dùng xanh)
+  white:      "#FFFFFF"
+  tints:
+    fire_brick: ["#F6C9C2", "#FDE3DC"]
+    neon_pink:  ["#F8C5C1", "#FDE6E4"]
+    yellow:     ["#FDE3CC", "#FFF3E6"]   # kem của chữ tiêu đề cover
+    blue:       ["#E9B3B0", "#F7E1E0"]
+
+theme:
+  bg: "#FFFFFF"
+  bg_alt: "#FDE3DC"
+  bgStyle: grid
+  grid_line: "#FDE3DC"
+  bg_warm: "#FFF3E6"
+  bg_warm_alt: "#FDE3DC"
+  decor: true
+  paper: "#FFFFFF"
+  fg: "#B5110C"
+  muted: "#7A0B08"
+  accent: "#D7261E"
+  accent2: "#ECB05D"
+  accent3: "#7A0B08"
+  good: "#B5110C"
+  bad: "#7A0B08"
+  highlight: "#FDE3CC"
+  series: ["#B5110C", "#D7261E", "#ECB05D", "#7A0B08", "#F6C9C2", "#FDE3CC"]
+  font: "Montserrat"
+
+captions:                       # brief: phụ đề chữ trắng, viền/đổ bóng đen
+  font: Montserrat
+  primary: "#FFFFFF"
+  outline: "#000000"
+  box: "#B5110C"
+  highlight: "#ECB05D"
+
+sub_brands:
+  86hsk:
+    display: 86HSK
+    logo: logos/86hsk.png               # chữ đỏ, viền trắng, đổ bóng — dùng trên footage
+    logo_white: logos/86hsk_white.png   # chữ trắng nền trong — dùng trên nền đỏ
+    accent: "#B5110C"
+    aliases: [86HSK, 86 HSK, Tiếng Trung 86 HSK]
+    about: "Trung tâm tiếng Trung, luyện thi HSK 3.0 (online + offline)"
+    contact: "Hotline: 038 738 6910"
+
+# brief: logo xuyên suốt, phía trên chính giữa, ~10% khung, có đổ bóng; mọi chữ nằm dưới logo
+watermark:
+  enabled: true
+  position: tc
+  width_ratio: 0.10
+  pill: false
+
+pronunciations:
+  86HSK: "tám sáu ếch ét ca"
+  HSK: "ếch ét ca"
+  UEH: "u e hát"
+
+asr_fix:
+  tám xã s: 86HSK
+  tám ax: 86HSK
+  tám sáu hs: 86HSK
+  oe: UEH
+  oh: UEH
+  cb: CV
+  hs: HSK
+  theo sách: theo sát
+  thuyết chính: thuyết trình
+  từ vực: từ vựng
+  nhập cb: đẹp CV
+  ring: rinh
+  vàl: deal
+  nham trắng: comment
+  cơm men: comment

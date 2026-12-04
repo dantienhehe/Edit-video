@@ -318,7 +318,8 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     # 3) đồ hoạ theo nhịp lời nói
     ovs, sfx, hide, leaks, flashes = [], [], [], [], []
     if logo and sp.get("watermark", True):
-        o, _ = gfx.watermark(0.2, speech_end - 0.05, logo); ovs += o
+        wm = {k: v for k, v in ((b.data.get("watermark") or {}) if b else {}).items() if k in ("position", "pill", "width_ratio")}
+        o, _ = gfx.watermark(0.2, speech_end - 0.05, logo, **wm); ovs += o
     beat_ovs = []  # (chỉ số beat, kind, beat, [Ov]) — cho timeline.json
     all_beats = list(sp.get("beats") or [])
     for a in ed.get("add_beats") or []:  # đồ hoạ mới thêm từ Bàn dựng (gợi ý được chấp nhận): t0/t1 theo giây sau cắt
@@ -502,6 +503,9 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     for k in sp["sources"]:
         st_ = sp.src(k).stat(); hsh.update(f"{k}{st_.st_size}{int(st_.st_mtime)}".encode())
     hsh.update(json.dumps(sp.get("music"), sort_keys=True, default=str).encode() * 0)
+    # lời/mốc cắt đổi (cache ASR sửa tay, asr_fix, brand) → EDL đổi → phải render lại hình
+    edl_f = out_dir / f"{name}.edl.json"
+    if edl_f.exists(): hsh.update(json.dumps(json.loads(edl_f.read_text()).get("edl"), sort_keys=True).encode())
     key = hsh.hexdigest()[:12]
     vid = cache / f"video_{key}.mp4"
     if vid.exists():

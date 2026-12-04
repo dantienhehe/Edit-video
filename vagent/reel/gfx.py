@@ -171,13 +171,19 @@ def stat(t0, t1, value, label="", y=0.22, **_):
     return ovs, [(t0, "taiko", -8)]
 
 
-def watermark(t0, t1, logo_path, ratio=0.16, **_):
-    lg = Image.open(logo_path).convert("RGBA"); w = int(min(E.W, E.H) * ratio)
+def watermark(t0, t1, logo_path, ratio=0.16, position="tr", pill=True, width_ratio=None, **_):
+    """logo xuyên suốt. position: tr (phải trên, mặc định) | tc (giữa trên) | tl; pill=False → logo trần (logo tự có viền/bóng)."""
+    lg = Image.open(logo_path).convert("RGBA"); w = int(min(E.W, E.H) * (width_ratio or ratio))
     lg = lg.resize((w, int(lg.height * w / lg.width)), Image.LANCZOS)
-    pill = Image.new("RGBA", (lg.width + 36, lg.height + 24), (0, 0, 0, 0))
-    ImageDraw.Draw(pill).rounded_rectangle([0, 0, pill.width - 1, pill.height - 1], pill.height // 2, fill=_rgba(E.C["white"], 225))
-    pill.alpha_composite(lg, (18, 12))
-    return [Ov(pill, t0, t1, (E.W - pill.width / 2 - E.W * 0.04, E.H * 0.04 + pill.height / 2), anim="fade", dur_in=0.6, z=1)], []
+    if pill:
+        im = Image.new("RGBA", (lg.width + 36, lg.height + 24), (0, 0, 0, 0))
+        ImageDraw.Draw(im).rounded_rectangle([0, 0, im.width - 1, im.height - 1], im.height // 2, fill=_rgba(E.C["white"], 225))
+        im.alpha_composite(lg, (18, 12))
+    else:
+        im = lg
+    y = E.H * 0.04 + im.height / 2
+    x = {"tc": E.W / 2, "tl": E.W * 0.04 + im.width / 2}.get(position, E.W - im.width / 2 - E.W * 0.04)
+    return [Ov(im, t0, t1, (x, y), anim="fade", dur_in=0.6, z=1)], []
 
 
 def outro_plate(path: Path, logo_path, headline, cta, contact=""):

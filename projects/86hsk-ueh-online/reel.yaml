@@ -1,0 +1,171 @@
+name: 86hsk-ueh-online
+title: Học tiếng Trung online cho sinh viên UEH
+brand: 86hsk
+sub_brand: 86hsk
+format: vertical
+sources:
+  c1: input/filled_x130.mp4
+clips:
+- src: c1
+  from: 0.0
+  to: nổi bật
+- src: c1
+  from: săn cơ hội#2
+  to: từng từ
+  transition: whip
+- src: c1
+  from: cuối cùng
+  to: rõ ràng
+  transition: zoom
+- src: c1
+  from: nhờ vậy
+  to: mơ ước
+  transition: flash
+- src: c1
+  from: bạn sinh viên UEH ơi
+  transition: whip
+cut:
+  silence: 0.35
+  fillers: true
+  retakes: true
+camera:
+  auto: true
+  shake: 0.6
+beats:
+- at: start+0.1
+  do: hook
+  text: SINH VIÊN UEH MUỐN CÓ CV NỔI BẬT?
+  until: bật+0.5
+- at: đa quốc gia
+  do: popup
+  text: ĐA QUỐC GIA
+  anim: slam
+  until: '+1.6'
+- at: chứng chỉ tiếng trung
+  do: popup
+  text: CHỨNG CHỈ HSK
+  color: accent
+  anim: bounce
+  until: '+2'
+- at: bài tập nhóm
+  do: popup
+  text: DEADLINE DỒN DẬP!
+  y: 0.14
+  anim: slam
+  until: '+2.4'
+- at: vậy làm sao
+  do: question
+  text: Học thêm ngoại ngữ mà vẫn cân bằng?
+  until: '+3'
+- at: online tiếng trung
+  do: popup
+  text: HỌC ONLINE TẠI 86HSK
+  anim: bounce
+  until: '+2.2'
+- at: thứ nhất
+  do: question
+  n: 1
+  text: Chủ động thời gian
+  until: '+2'
+- at: hai buổi
+  do: stat
+  value: 2 BUỔI
+  label: mỗi tuần · học ngay tại nhà
+  until: '+3.2'
+- at: thứ hai
+  do: question
+  n: 2
+  text: Tương tác trực tiếp như học offline
+  until: '+2.2'
+- at: hai chiều
+  do: chips
+  items:
+  - Tương tác 2 chiều
+  - Sửa phát âm ngay trên lớp
+  until: '+2.6'
+- at: tiến độ
+  do: question
+  n: 3
+  text: Bài học & tiến độ được theo sát
+  until: '+2.2'
+- at: tài liệu
+  do: checks
+  items:
+  - Tài liệu, bài tập lưu trên hệ thống
+  - Trợ giảng giải đáp, chữa bài
+  until: '+4'
+  anim: arc_r
+- at: domino
+  do: question
+  n: 4
+  text: Nhớ chữ Hán có phương pháp
+  until: '+1.8'
+- at: chữ hán
+  do: popup
+  text: PHƯƠNG PHÁP DOMINO
+  color: accent
+  anim: slam
+  until: '+2'
+- at: cuối cùng
+  do: question
+  n: 5
+  text: Lộ trình & cam kết đầu ra rõ ràng
+  until: '+2.6'
+- at: nhờ vậy
+  do: leak
+- at: 250+
+  do: stat
+  value: 250+
+  label: HSK 3 · HSK 4
+  until: '+2.4'
+- at: năm cuối
+  do: popup
+  text: ĐỪNG ĐỢI NĂM CUỐI!
+  anim: slam
+  until: '+1.8'
+- at: comment
+  do: comment_cta
+  keyword: HSK
+  note: để 86HSK tư vấn lộ trình + ưu đãi
+  anim: bounce
+  until: end
+captions:
+  style: bold
+  keywords:
+  - UEH
+  - CV
+  - HSK
+  - 86HSK
+  - online
+  - comment
+  max_words: 6
+  y: 0.74
+music:
+  style: upbeat
+  gain: -21
+look:
+  grade: true
+  vignette: true
+  grain: true
+avoid_face: true
+outro:
+  headline: Học tiếng Trung online cùng 86HSK
+  cta: Comment ngay
+  contact: auto
+  dur: 3.5
+fix:
+  tám xã sk: 86HSK
+  de like: deadline
+  chẳng khác gì học online: chẳng khác gì học offline
+  thắp chữ bài: và chữa bài
+  từng lệ: từng từ
+  rings: rinh job xịn
+  đưa mức lương: deal mức lương
+  nhạ thế: lợi thế
+  còn chấm: comment
+  học motion: học. Thứ tư
+  có sinh viên nổi: có CV nổi
+  hai mươi điểm khác hs h bốn: 250+ HSK 3, HSK 4
+  hai mươi điểm khác hs bốn: 250+ HSK 3, HSK 4
+  hai mươi điểm khác hsk bốn: 250+ HSK 3, HSK 4
+  hai mươi điểm khác hsk h bốn: 250+ HSK 3, HSK 4

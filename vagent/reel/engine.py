@@ -37,6 +37,9 @@ def setup(w: int, h: int, brand=None) -> None:
              tint=hex2rgb((pal.get("tints", {}) or {}).get("yellow", ["#FFD398", "#FFEFDA"])[1]))
     # nền hộp phụ đề: màu chính rất tối (cùng sắc độ thương hiệu, không phải màu mới) → tính từ main
     m = np.array(C["main"], float); C["dark"] = tuple(int(x) for x in m * 0.16)
+    # viền chữ phụ đề kiểu bold: captions.outline của brand (vd. đen theo brief), mặc định màu chính
+    _ol = ((brand.data.get("captions") or {}).get("outline") if brand else None)
+    C["cap_stroke"] = hex2rgb(_ol) if _ol else C["main"]
     FONT_DIR = (brand.fonts_dir if brand else None)
     _fc.clear()
 
@@ -434,7 +437,7 @@ class Captions:
                 w = words[j]
                 on = (self.karaoke and j == active) or w.lower().strip(",.?!") in kw
                 col = C["hl"] if on else C["white"]
-                d.text((x, y), w, font=f, fill=col, stroke_width=stroke, stroke_fill=C["main"])
+                d.text((x, y), w, font=f, fill=col, stroke_width=stroke, stroke_fill=C.get("cap_stroke", C["main"]))
                 x += d0.textlength(w + " ", font=f)
             y += lh
         if bold: im = add_shadow(im, 10, 6, 0.5)
