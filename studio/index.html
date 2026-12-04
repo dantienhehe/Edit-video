@@ -192,7 +192,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <div id="wordBox"><div class="hint" id="wordTxt"></div><div class="meter" id="meter"><i></i></div></div>
       <pre id="cmd"></pre>
       <button class="btn" id="send" type="button">Gửi vào hàng chờ</button>
-      <button class="btn alt" id="copy" type="button">Sao chép yêu cầu cho Claude</button>
+      <a class="btn alt" id="now" href="https://claude.ai/project/01a23d05-5657-7694-9513-dbd174906b44" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Edit ngay</a>
+      <p class="hint" style="margin:6px 0 0;text-align:center">Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm.</p>
       <p class="msg" id="msg"></p>
     </aside>
   </div>
@@ -268,7 +269,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
   <h2 style="margin-top:30px">Bàn dựng</h2>
   <p class="lead">Chọn một đồ hoạ trong danh sách hoặc bấm vào nó trên khung rồi kéo để đổi chỗ. Sửa chữ, cỡ, thời gian, ẩn. Phụ đề: sửa chữ từng dòng, cỡ và độ cao. Đoạn cắt: zoom, lật gương, bỏ đoạn. Xong bấm “Xuất video”, phiếu chuyển “Chờ xuất” và Claude dựng lại trong ca đêm (hoặc bấm Edit ngay).</p>
   <div class="links"><a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">Drive video đã dựng</a><a href="https://claude.ai/artifact/UKV5gkmtogrQ6AUFjQqXQy" target="_blank" rel="noopener" style="background:var(--bl)">Sổ dự án</a></div>
-  <p class="hint" style="margin-top:12px">Không gửi được phiếu? Bấm “Sao chép yêu cầu cho Claude” ở tab Tạo video và dán vào một chat mới trong Project “Edit video”.</p>
+  <p class="hint" style="margin-top:12px">Không gửi được phiếu? Bấm “Edit ngay” ở tab Tạo video: trang mở chat trong Project “Edit video” và chép sẵn yêu cầu để dán.</p>
 </section>
 </main>
 <footer>Marketing ngủ sớm · UniGroup · màu và font theo brand kit · Montserrat</footer>
@@ -405,17 +406,29 @@ $("hfQ").addEventListener("input",hfRender);$("hfG").addEventListener("change",h
 $("hfList").onchange=e=>{const n=e.target.dataset.hf;if(!n)return;S.adv.hf=e.target.checked?[...S.adv.hf,n]:S.adv.hf.filter(x=>x!==n);hfRender();render()};
 function say(t,ok){$("msg").textContent=t;$("msg").style.color=ok?"#316DD3":"#B7192F"}
 async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch{return false}}
-$("copy").onclick=async()=>say(await copyTxt(prompt())?"Đã sao chép. Dán vào chat mới trong Project “Edit video”.":"Trình duyệt chặn sao chép — bôi đen khung phiếu để copy.",1);
-$("send").onclick=async()=>{
-  if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){say("Thêm link Drive, nội dung hoặc file trước khi gửi.");$("link").focus();return}
-  if(!db){say("Hàng chờ chưa kết nối ở chế độ xem này. Dùng nút “Sao chép yêu cầu cho Claude”.");return}
-  $("send").disabled=true;say("Đang gửi…",1);const A=S.adv,foot=S.mode==="footage";
-  const job={createdAt:Date.now(),by:me||"",mode:S.mode,brand:brandKey(),recipe:foot?"footage-edit":S.recipe,style:foot?"":S.style,format:S.format,dur:foot?"":S.dur,voice:foot?"":S.voice,
+function makeJob(){const A=S.adv,foot=S.mode==="footage";
+  return {createdAt:Date.now(),by:me||"",mode:S.mode,brand:brandKey(),recipe:foot?"footage-edit":S.recipe,style:foot?"":S.style,format:S.format,dur:foot?"":S.dur,voice:foot?"":S.voice,
     foot:foot?FOOT.filter(x=>S.foot[x[0]]).map(x=>x[0]):[],title:$("title").value.trim().slice(0,200),content:$("content").value.trim().slice(0,60000),link:$("link").value.trim().slice(0,1000),
     note:$("note").value.trim().slice(0,4000),files:S.files,adv:{transition:A.t,camera:A.c,typo:A.y,look:A.l,hf:A.hf},ref:$("ref").value.trim().slice(0,1000),learn:$("learn").checked,
-    learnName:$("learnName").value.trim().slice(0,80),status:"moi",output:"",reply:"",prompt:prompt().slice(0,70000)};
-  try{await db.collection("jobs").add(job);say("Đã vào hàng chờ.",1);for(const id of ["title","content","link","note"])$(id).value="";S.files=[];$("upList").textContent="";render();setTimeout(()=>showTab("hang-cho",1),600)}
-  catch(e){say(e&&e.code==="permission_denied"?"Bạn chỉ có quyền xem. Nhờ chủ trang cấp quyền, hoặc dùng nút Sao chép.":"Chưa gửi được ("+(e&&e.code||"lỗi")+"). Thử lại hoặc dùng nút Sao chép.")}
+    learnName:$("learnName").value.trim().slice(0,80),status:"moi",output:"",reply:"",prompt:prompt().slice(0,70000)}}
+function clearForm(){for(const id of ["title","content","link","note"])$(id).value="";S.files=[];$("upList").textContent="";render()}
+/* Edit ngay: tạo phiếu ưu tiên với id định sẵn, mở chat trong Project (đồng bộ trong cú bấm để không bị chặn tab mới), chép sẵn lệnh */
+$("now").onclick=e=>{
+  if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){e.preventDefault();say("Thêm link Drive, nội dung hoặc file trước.");$("link").focus();return}
+  const id="now"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const cmd=db?EDIT_CMD(id):prompt();
+  $("now").href=PROJECT_URL+"?q="+encodeURIComponent(cmd);
+  try{navigator.clipboard.writeText(cmd).then(()=>{},()=>{})}catch{}
+  if(!db){say("Đã mở Project “Edit video” và chép sẵn yêu cầu. Dán (Ctrl+V) vào ô chat rồi gửi.",1);return}
+  const job={...makeJob(),priority:true,now:true};
+  db.collection("jobs").doc(id).set(job).then(()=>{say("Đã tạo phiếu và mở chat trong Project “Edit video”. Lệnh đã chép sẵn: ô chat trống thì dán (Ctrl+V) rồi gửi.",1);clearForm();setTimeout(()=>showTab("hang-cho",1),600)},
+    err=>say("Chưa tạo được phiếu ("+(err&&err.code||"lỗi")+"). Trong chat vừa mở, dán yêu cầu từ khung phiếu bên phải."))};
+$("send").onclick=async()=>{
+  if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){say("Thêm link Drive, nội dung hoặc file trước khi gửi.");$("link").focus();return}
+  if(!db){say("Hàng chờ chưa kết nối ở chế độ xem này. Dùng nút “Edit ngay”.");return}
+  $("send").disabled=true;say("Đang gửi…",1);const job=makeJob();
+  try{await db.collection("jobs").add(job);say("Đã vào hàng chờ.",1);clearForm();setTimeout(()=>showTab("hang-cho",1),600)}
+  catch(e){say(e&&e.code==="permission_denied"?"Bạn chỉ có quyền xem. Nhờ chủ trang cấp quyền, hoặc dùng nút Edit ngay.":"Chưa gửi được ("+(e&&e.code||"lỗi")+"). Thử lại hoặc dùng nút Edit ngay.")}
   $("send").disabled=false};
 $("up").onchange=async()=>{if(!assets){$("upList").textContent="Chế độ xem này chưa cho tải file. Dán link Drive.";return}
   for(const f of $("up").files){if(f.size>20*1024*1024){$("upList").textContent=f.name+" lớn hơn 20 MB — dán link Drive.";continue}
@@ -675,7 +688,7 @@ render();showTab(location.hash.slice(1)||"tao");
 (async()=>{const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
   [db,user,assets,downloads,sample]=await Promise.all(["db","user","assets","downloads","sample"].map(use));
   if(user){try{me=await user.id()}catch{}try{isEd=!!(await user.canEdit())}catch{}}
-  if(!db){$("queue").innerHTML=`<div class="empty">Hàng chờ chỉ chạy khi mở trên claude.ai đã đăng nhập. Bạn vẫn dùng được nút “Sao chép yêu cầu cho Claude”.</div>`;$("lib").innerHTML="";bdList();return}
+  if(!db){$("queue").innerHTML=`<div class="empty">Hàng chờ chỉ chạy khi mở trên claude.ai đã đăng nhập. Bạn vẫn dùng được nút “Edit ngay”.</div>`;$("lib").innerHTML="";bdList();return}
   const timer=setTimeout(()=>{if(!jobs.length)$("queue").innerHTML=`<div class="empty">Chưa kết nối được hàng chờ — mạng chậm, trang sẽ tự cập nhật.</div>`},10000);
   db.collection("styles").onSnapshot(s=>{for(const d of s.docs.map(x=>x.data()||{}).filter(d=>d.key&&d.name)){if(STYLES.some(x=>x.k===String(d.key)))continue;
     STYLES.push({k:String(d.key).slice(0,60),n:String(d.name).slice(0,60)+" ★",d:String(d.desc||"Phong cách học từ video tham khảo").slice(0,200)})}
