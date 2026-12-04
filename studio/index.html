@@ -37,6 +37,12 @@ h3{color:var(--fb);margin:0 0 8px;font-size:17px}
 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pk);color:#fff;font-size:14px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;overflow:hidden}
 .chip{font:600 14px Montserrat,sans-serif;border:2px solid var(--pk1);background:#fff;color:var(--fb);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.brandgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.brandgrid .chip{flex-direction:column;justify-content:center;gap:6px;border-radius:16px;padding:12px 6px 10px;min-height:96px;font-size:13px;font-weight:700;position:relative}
+.brandgrid .chip img{height:40px;width:40px;object-fit:contain;margin:0;filter:none!important}
+.brandgrid .chip[aria-pressed=true]{background:var(--pk2);color:var(--fb);border-color:var(--fb);box-shadow:inset 0 0 0 1px var(--fb)}
+.brandgrid .chip[aria-pressed=true]::after{content:"✓";position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--fb);color:#fff;font-size:12px;line-height:20px;text-align:center}
+@media(max-width:600px){.brandgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .chip img{height:30px}.chip img[src*="logo_uni"]:not([src*="unigroup"]){height:40px;margin:-6px -4px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .chip[aria-pressed=true]{background:var(--fb);border-color:var(--fb);color:#fff}.chip[aria-pressed=true] img{filter:brightness(0) invert(1)}
@@ -145,7 +151,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
   <p class="lead">Chọn thương hiệu, dán link Drive hoặc nội dung rồi gửi. Muốn chọn công thức, phong cách, giọng thì mở “Tuỳ chọn thêm”.</p>
   <div class="two">
     <form class="card" id="f" novalidate>
-      <div class="step"><div class="lb"><span class="num">1</span>Thương hiệu</div><div class="chips" id="brands"></div></div>
+      <div class="step"><div class="lb"><span class="num">1</span>Thương hiệu</div><div class="brandgrid" id="brands"></div></div>
       <div class="step"><div class="lb"><span class="num">2</span>Loại video</div><div class="mode" id="mode"></div></div>
       <div class="step"><div class="lb"><span class="num">3</span>Link, nội dung, ghi chú</div>
         <input type="text" id="title" placeholder="Tiêu đề, ví dụ: 3 lỗi khiến bạn mất điểm ACCA" aria-label="Tiêu đề video">
@@ -158,6 +164,10 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
           <div id="upList" class="hint"></div>
         </div>
       </div>
+      <div class="step"><div class="lb"><span class="num">4</span>Video mẫu muốn làm giống <span class="hint" style="font-weight:500">(không bắt buộc)</span></div>
+        <input type="url" id="ref" placeholder="Link video mẫu: TikTok, YouTube, Reels, Drive…" aria-label="Link video tham khảo">
+        <div class="opts" style="margin-top:6px"><label><input type="checkbox" id="learn"> Học phong cách này và lưu vào thư viện để dùng lại</label></div>
+        <input type="text" id="learnName" class="hide" style="margin-top:6px" placeholder="Tên phong cách mới" aria-label="Tên phong cách mới"></div>
       <details class="fold" id="more"><summary>Tuỳ chọn thêm <span class="tag" id="moreCount"></span></summary>
         <div class="in">
           <div id="gRecipe"><h4>Công thức</h4><div class="recipes clamp" id="recipes"></div></div>
@@ -173,10 +183,6 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
           <div><h4>Hiệu ứng HyperFrames (448)</h4>
             <div class="row2"><input type="text" id="hfQ" placeholder="Tìm: glitch, chart, caption, 3d…" aria-label="Tìm hiệu ứng"><select id="hfG" aria-label="Nhóm hiệu ứng"><option value="">Mọi nhóm</option></select></div>
             <div class="rows" id="hfList" style="max-height:220px"><div class="hint">Mở để tải thư viện…</div></div><div class="tags" id="hfPicked" style="margin-top:6px"></div></div>
-          <div><h4>Video tham khảo phong cách</h4>
-            <input type="url" id="ref" placeholder="Link video mẫu (Drive, TikTok, YouTube…)" aria-label="Link video tham khảo">
-            <div class="opts" style="margin-top:6px"><label><input type="checkbox" id="learn"> Học style này và lưu vào thư viện</label></div>
-            <input type="text" id="learnName" class="hide" style="margin-top:6px" placeholder="Tên phong cách mới" aria-label="Tên phong cách mới"></div>
         </div>
       </details>
     </form>
@@ -333,10 +339,10 @@ $("more").addEventListener("toggle",()=>{requestAnimationFrame(clampAll);if($("m
 
 /* ---------- form ---------- */
 function chips(el,items,key,get,set){el.innerHTML=items.map(it=>{const k=it.k??it[0],label=it.n||it[1];
-  return `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="false">${it.img?`<img src="${it.img}" alt=""><span class="vh">${esc(label)}</span>`:esc(label)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`}).join("");
+  return `<button type="button" class="chip" data-k="${esc(k)}" aria-pressed="false">${it.img?`<img src="${it.img}" alt="">${it.show?`<span>${esc(label)}</span>`:`<span class="vh">${esc(label)}</span>`}`:esc(label)}${it.sub?`<small>${esc(it.sub)}</small>`:""}</button>`}).join("");
   el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;set(b.dataset.k);render()};el._get=get}
 const single=k=>[()=>S[k],v=>S[k]=v];
-chips($("brands"),BRANDS.map(b=>({...b,img:"media/logo_"+b.k+".png"})),"brand",...single("brand"));
+chips($("brands"),BRANDS.map(b=>({...b,img:"media/mark_"+b.k+".png",show:true})),"brand",...single("brand"));
 chips($("mode"),[{k:"footage",n:"Edit video quay sẵn",sub:"Footage người nói, bài giảng → video hoàn chỉnh"},{k:"new",n:"Video mới từ nội dung",sub:"Bài viết, dàn ý, tài liệu → video"}],"mode",...single("mode"));
 chips($("styles"),STYLES,"style",...single("style"));chips($("formats"),FORMATS,"format",...single("format"));
 chips($("durs"),DURS,"dur",...single("dur"));chips($("voices"),VOICES,"voice",...single("voice"));
@@ -349,7 +355,7 @@ $("footOpts").onchange=e=>{const k=e.target.dataset.k;if(k){S.foot[k]=e.target.c
 for(const id of ["title","content","link","note","ref","learnName"])$(id).addEventListener("input",render);$("learn").addEventListener("change",render);
 function brandKey(){return S.brand==="unigroup"?"unigroup":"unigroup/"+S.brand}
 function render(){
-  for(const el of document.querySelectorAll("#f .chips,#f .mode")){const g=el._get&&el._get();for(const b of el.children)b.setAttribute("aria-pressed",Array.isArray(g)?g.includes(b.dataset.k):g===b.dataset.k)}
+  for(const el of document.querySelectorAll("#f .chips,#f .mode,#f .brandgrid")){const g=el._get&&el._get();for(const b of el.children)b.setAttribute("aria-pressed",Array.isArray(g)?g.includes(b.dataset.k):g===b.dataset.k)}
   for(const b of $("recipes").children)b.setAttribute("aria-pressed",S.recipe===b.dataset.k);
   const foot=S.mode==="footage";
   for(const id of ["gRecipe","gStyle","gDur","gVoice"])$(id).classList.toggle("hide",foot);$("gFoot").classList.toggle("hide",!foot);
@@ -359,7 +365,7 @@ function render(){
   const r=RECIPES.find(x=>x.k===S.recipe),A=S.adv;
   const rows=foot?[["Loại","Edit video quay sẵn"],["Thương hiệu",nm(BRANDS,S.brand)],["Khung",S.format],["Xử lý",FOOT.filter(x=>S.foot[x[0]]).map(x=>x[1]).join(", ")||"—"]]
    :[["Loại","Video mới"],["Thương hiệu",nm(BRANDS,S.brand)],["Công thức",r?r.n:"—"],["Phong cách",st?st.n:"Claude chọn"],["Khung",S.format],["Độ dài",nm(DURS,S.dur)],["Giọng",nm(VOICES,S.voice)]];
-  const adv=[A.t&&nm(ADV_T,A.t),A.c&&nm(ADV_C,A.c),A.y&&nm(ADV_Y,A.y),...A.l.map(x=>nm(ADV_L,x)),A.hf.length&&A.hf.length+" hiệu ứng HF",$("ref").value.trim()&&"có video mẫu"].filter(Boolean);
+  const adv=[A.t&&nm(ADV_T,A.t),A.c&&nm(ADV_C,A.c),A.y&&nm(ADV_Y,A.y),...A.l.map(x=>nm(ADV_L,x)),A.hf.length&&A.hf.length+" hiệu ứng HF",].filter(Boolean);
   if(adv.length)rows.push(["Nâng cao",adv.join(", ")]);
   $("sum").innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   $("moreCount").textContent=adv.length?adv.length+" hiệu ứng":"";
