@@ -176,9 +176,9 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
           <div><h4>Khung hình</h4><div class="chips clamp" id="formats"></div></div>
           <div id="gDur"><h4>Độ dài</h4><div class="chips clamp" id="durs"></div></div>
           <div id="gVoice"><h4>Giọng đọc</h4><div class="chips clamp" id="voices"></div><p class="hint" id="voiceHint"></p></div>
-          <div><h4>Chuyển cảnh</h4><div class="chips clamp" id="advT"></div></div>
-          <div><h4>Chuyển động máy quay</h4><div class="chips clamp" id="advC"></div></div>
-          <div><h4>Chữ động</h4><div class="chips clamp" id="advY"></div></div>
+          <div><h4>Chuyển cảnh <span class="hint" style="font-weight:500">(chọn nhiều)</span></h4><div class="chips clamp" id="advT"></div></div>
+          <div><h4>Chuyển động máy quay <span class="hint" style="font-weight:500">(chọn nhiều)</span></h4><div class="chips clamp" id="advC"></div></div>
+          <div><h4>Chữ động <span class="hint" style="font-weight:500">(chọn nhiều)</span></h4><div class="chips clamp" id="advY"></div></div>
           <div><h4>Look điện ảnh (chọn nhiều)</h4><div class="chips clamp" id="advL"></div></div>
           <div><h4>Hiệu ứng HyperFrames (448)</h4>
             <div class="row2"><input type="text" id="hfQ" placeholder="Tìm: glitch, chart, caption, 3d…" aria-label="Tìm hiệu ứng"><select id="hfG" aria-label="Nhóm hiệu ứng"><option value="">Mọi nhóm</option></select></div>
@@ -262,7 +262,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
   <h1>Hoạt động thế nào</h1>
   <div class="steps3">
     <div class="card"><b>1 · Gửi phiếu</b><p>Chọn thương hiệu, dán link Drive (để “Bất kỳ ai có đường liên kết”) hoặc nội dung. Không cần biết dựng phim.</p></div>
-    <div class="card"><b>2 · Claude dựng</b><p>Tự động 1h–7h sáng. Gấp thì bấm <b>Edit ngay</b> ở phiếu: mở chat mới đã điền sẵn lệnh, chỉ cần gửi.</p></div>
+    <div class="card"><b>2 · Claude dựng</b><p>Tự động 1h–7h sáng. Gấp thì bấm <b>Edit ngay</b> ở phiếu: mở chat mới trong Project “Edit video”, lệnh đã chép sẵn, dán và gửi.</p></div>
     <div class="card"><b>3 · Nhận và sửa</b><p><b>Tải video</b> ngay trong trang. Sửa nhỏ: <b>Mở Bàn dựng</b> rồi “Xuất video”. Sửa lớn: <b>Yêu cầu sửa</b> bằng lời.</p></div>
   </div>
   <h2 style="margin-top:30px">Bàn dựng</h2>
@@ -311,7 +311,7 @@ const GAL=[
  {id:"foot",n:"Edit footage người nói",t:"KOC, phỏng vấn, tư vấn viên → video marketing",tags:[["cắt theo lời",""],["đồ hoạ né mặt","y"]],foot:1}];
 const LIBK=[["","Tất cả"],["music","Nhạc nền"],["meme","Meme"],["sticker","Sticker"],["image","Ảnh"],["sfx","Tiếng động"]];
 const STATUS={moi:"Mới",dang:"Đang dựng",render:"Chờ xuất",sua:"Cần sửa",xong:"Xong",can:"Cần bổ sung"};
-const S={mode:"footage",brand:"unigroup",recipe:"free",style:"",format:"9:16",dur:"60s",voice:"nam-saigon",foot:Object.fromEntries(FOOT.map(x=>[x[0],!!x[2]])),files:[],adv:{t:"",c:"",y:"",l:[],hf:[]}};
+const S={mode:"footage",brand:"unigroup",recipe:"free",style:"",format:"9:16",dur:"60s",voice:"nam-saigon",foot:Object.fromEntries(FOOT.map(x=>[x[0],!!x[2]])),files:[],adv:{t:[],c:[],y:[],l:[],hf:[]}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nm=(arr,k)=>{const x=arr.find(x=>(x.k??x[0])===k);return x?(x.n||x[1]):k};
@@ -349,7 +349,8 @@ chips($("brands"),BRANDS.map(b=>({...b,img:"media/mark_"+b.k+".png",show:true}))
 chips($("mode"),[{k:"footage",n:"Edit video quay sẵn",sub:"Footage người nói, bài giảng → video hoàn chỉnh"},{k:"new",n:"Video mới từ nội dung",sub:"Bài viết, dàn ý, tài liệu → video"}],"mode",...single("mode"));
 chips($("styles"),STYLES,"style",...single("style"));chips($("formats"),FORMATS,"format",...single("format"));
 chips($("durs"),DURS,"dur",...single("dur"));chips($("voices"),VOICES,"voice",...single("voice"));
-chips($("advT"),ADV_T,"",()=>S.adv.t,v=>S.adv.t=v);chips($("advC"),ADV_C,"",()=>S.adv.c,v=>S.adv.c=v);chips($("advY"),ADV_Y,"",()=>S.adv.y,v=>S.adv.y=v);
+const multi=k=>[()=>S.adv[k].length?S.adv[k]:[""],v=>S.adv[k]=v===""?[]:S.adv[k].includes(v)?S.adv[k].filter(x=>x!==v):[...S.adv[k],v]];
+chips($("advT"),ADV_T,"",...multi("t"));chips($("advC"),ADV_C,"",...multi("c"));chips($("advY"),ADV_Y,"",...multi("y"));
 chips($("advL"),ADV_L,"",()=>S.adv.l,v=>S.adv.l=S.adv.l.includes(v)?S.adv.l.filter(x=>x!==v):[...S.adv.l,v]);
 $("recipes").innerHTML=RECIPES.map(r=>`<button type="button" class="rc" data-k="${r.k}" aria-pressed="false"><b>${esc(r.n)}</b><span>${esc(r.d)}</span>${r.s?`<i>${esc(nm(STYLES,r.s))} · ${r.f}</i>`:""}</button>`).join("");
 $("recipes").onclick=e=>{const b=e.target.closest(".rc");if(!b)return;const r=RECIPES.find(x=>x.k===b.dataset.k);S.recipe=r.k;if(r.b)S.brand=r.b;if(r.s)S.style=r.s;if(r.f)S.format=r.f;if(r.dur)S.dur=r.dur;render()};
@@ -368,7 +369,7 @@ function render(){
   const r=RECIPES.find(x=>x.k===S.recipe),A=S.adv;
   const rows=foot?[["Loại","Edit video quay sẵn"],["Thương hiệu",nm(BRANDS,S.brand)],["Khung",S.format],["Xử lý",FOOT.filter(x=>S.foot[x[0]]).map(x=>x[1]).join(", ")||"—"]]
    :[["Loại","Video mới"],["Thương hiệu",nm(BRANDS,S.brand)],["Công thức",r?r.n:"—"],["Phong cách",st?st.n:"Claude chọn"],["Khung",S.format],["Độ dài",nm(DURS,S.dur)],["Giọng",nm(VOICES,S.voice)]];
-  const adv=[A.t&&nm(ADV_T,A.t),A.c&&nm(ADV_C,A.c),A.y&&nm(ADV_Y,A.y),...A.l.map(x=>nm(ADV_L,x)),A.hf.length&&A.hf.length+" hiệu ứng HF",].filter(Boolean);
+  const adv=[...A.t.map(x=>nm(ADV_T,x)),...A.c.map(x=>nm(ADV_C,x)),...A.y.map(x=>nm(ADV_Y,x)),...A.l.map(x=>nm(ADV_L,x)),A.hf.length&&A.hf.length+" hiệu ứng HF",].filter(Boolean);
   if(adv.length)rows.push(["Nâng cao",adv.join(", ")]);
   $("sum").innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   $("moreCount").textContent=adv.length?adv.length+" hiệu ứng":"";
@@ -384,8 +385,8 @@ function prompt(){
   if(S.mode==="footage"){L.push("Edit video quay sẵn: "+t,"Thương hiệu: "+brandKey()+" · Khung: "+S.format,"Xử lý: "+FOOT.filter(x=>S.foot[x[0]]).map(x=>x[1]).join("; "),
     "Footage người nói → python3 -m vagent.fetch <link> → python3 -m vagent.reel draft/suggest/sheet/build (docs/REEL.md); bài giảng dài → vagent.footage auto")}
   else{const r=RECIPES.find(x=>x.k===S.recipe);L.push("/studio-intake","Video: "+t,"Thương hiệu: "+brandKey(),"Công thức: "+(r&&r.k!=="free"?r.k:"tự chọn")+" · Phong cách: "+(S.style||"tự chọn"),"Khung: "+S.format+" · Độ dài: "+nm(DURS,S.dur)+" · Giọng: "+S.voice)}
-  const av=[A.t&&"transition: "+A.t,A.c&&"camera: "+A.c,A.y&&"typo: "+A.y,A.l.length&&"look: "+A.l.join(",")].filter(Boolean);
-  if(av.length)L.push("Nâng cao: "+av.join(" · "));if(A.hf.length)L.push("Hiệu ứng HyperFrames: "+A.hf.join(", "));
+  const av=[A.t.length&&"transition: "+A.t.join(","),A.c.length&&"camera: "+A.c.join(","),A.y.length&&"typo: "+A.y.join(","),A.l.length&&"look: "+A.l.join(",")].filter(Boolean);
+  if(av.length)L.push("Nâng cao: "+av.join(" · ")+" (nhiều kiểu → dùng xen kẽ giữa các cảnh, không lặp một kiểu cả video)");if(A.hf.length)L.push("Hiệu ứng HyperFrames: "+A.hf.join(", "));
   const ref=$("ref").value.trim();if(ref)L.push("Video tham khảo style: "+ref+($("learn").checked?" → học & lưu phong cách "+$("learnName").value.trim():""));
   const link=$("link").value.trim();if(link)L.push("Link Drive/nguồn: "+link);
   if(S.files.length)L.push("File đã tải lên studio: "+S.files.map(f=>f.name+" (asset "+f.id+")").join(", "));
@@ -430,7 +431,9 @@ function fillNames(){for(const s of document.querySelectorAll("[data-uid]"))s.te
 const who=id=>id?`<span data-uid="${esc(id)}">…</span>`:"";
 
 /* ---------- hàng chờ ---------- */
-const EDIT_NOW=id=>"https://claude.ai/new?q="+encodeURIComponent(`Gắn repo GitHub dantienhehe/Edit-video vào phiên (clone vào /home/claude/edit-video), cài theo setup/cloud.sh, đọc CLAUDE.md và docs/CONTEXT.md rồi xử lý phiếu ${id} trên trang studio (artifact slug ${SLUG}). Làm xong cập nhật phiếu và giao video theo CLAUDE.md.`);
+const PROJECT_URL="https://claude.ai/project/01a23d05-5657-7694-9513-dbd174906b44";
+const EDIT_CMD=id=>(`Gắn repo GitHub dantienhehe/Edit-video vào phiên (clone vào /home/claude/edit-video), cài theo setup/cloud.sh, đọc CLAUDE.md và docs/CONTEXT.md rồi xử lý phiếu ${id} trên trang studio (artifact slug ${SLUG}). Làm xong cập nhật phiếu và giao video theo CLAUDE.md.`);
+const EDIT_NOW=id=>PROJECT_URL+"?q="+encodeURIComponent(EDIT_CMD(id));
 function qRender(){
   const list=jobs.filter(j=>qFilter==="all"||(qFilter==="mine"?j.d.by===me:j.d.status===qFilter));
   if(!list.length){$("queue").innerHTML=`<div class="empty">${jobs.length?"Không có phiếu nào ở mục này.":"Chưa có phiếu nào. Gửi phiếu đầu tiên ở tab Tạo video."}</div>`;return}
@@ -456,7 +459,9 @@ function qRender(){
 }
 $("queue").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b||!db)return;const id=b.dataset.id,ref=db.collection("jobs").doc(id),job=jobs.find(x=>x.id===id);
   const act=b.dataset.act;
-  if(act==="now"){try{await ref.update({priority:true})}catch{}return}
+  if(act==="now"){let ok=false;try{navigator.clipboard.writeText(EDIT_CMD(id)).then(()=>{},()=>{});ok=true}catch{}
+    const m=document.querySelector(`[data-dl="${id}"]`);if(m)m.textContent=ok?"Đã mở Project “Edit video” và chép sẵn lệnh. Ô chat chưa có lệnh thì dán (Ctrl+V) rồi gửi.":"Đã mở Project “Edit video”. Dán lệnh trong “Xem chi tiết” vào ô chat.";
+    try{await ref.update({priority:true})}catch{}return}
   if(act==="dl")return download(job,b);
   if(act==="bd"){bdSel=id;showTab("ban-dung",1);return}
   if(act==="edit"){openEdit=id;qRender();const t=$("ed_"+id);t&&t.focus();return}
