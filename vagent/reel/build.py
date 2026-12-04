@@ -404,7 +404,8 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     place([o for o in ovs if not getattr(o, "free", False)], zones=(zones if sp.get("avoid_face", True) else []) + fixed, hide=hide)
     # punch tự động vào từ khoá (giãn cách ≥ punch_every giây) — che bớt cảm giác tĩnh
     kw = {k.lower() for k in ((sp.get("captions") or {}).get("keywords") or [])}
-    kw |= {w["w"].lower() for w in all_words if w.get("fix")}
+    if (sp.get("captions") or {}).get("fix_keywords", True):  # từ đã sửa ASR (thường là tên riêng) cũng tô; tắt khi `fix` dùng để sửa lời thường
+        kw |= {w["w"].lower() for w in all_words if w.get("fix")}
     if cam_opt["auto"] and cam_opt["punch_every"]:
         last = -99.0
         for w in all_words:
@@ -413,7 +414,8 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
                 if w["t0"] - sg.out0 < sg.dur - 0.6:
                     sg.cam["punches"].append((w["t0"] - sg.out0, 0.06, 1.2)); last = w["t0"]
     # chuyển cảnh giữa các clip: loé sáng + tiếng
-    TRS = {"whip": "swoosh_fast", "zoom": "whoosh", "flash": "impact", "glitch": "error"}
+    TRS = {"whip": "swoosh_fast", "zoom": "whoosh", "flash": "impact", "glitch": "error", "spin": "whoosh",
+           "lens": "whoosh_low", "dip": "whoosh_low", "push": "swoosh_fast", "burn": "riser"}
     for sg in segs[1:]:
         if sg.tr in TRS:
             sfx.append((sg.out0 - 0.08, TRS[sg.tr], -12)); leaks.append((sg.out0 - 0.35, sg.out0 + 0.45, "r" if len(leaks) % 2 else "l"))

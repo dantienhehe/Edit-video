@@ -383,6 +383,32 @@ def zoom_blur(f, amt):
     return acc / n
 
 
+def spin_blur(f, amt, ang):
+    """xoay + phóng có nhoè chuyển động (chuyển cảnh spin kiểu điện ảnh)."""
+    if amt < 0.01 and abs(ang) < 0.3: return f
+    acc = np.zeros_like(f); n = 6
+    for i in range(n):
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), ang * i / (n - 1), 1 + amt * i / (n - 1))
+        acc += cv2.warpAffine(f, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    return acc / n
+
+
+def lens_blur(f, k):
+    """mất nét rồi lấy lại nét (rack focus) + quang sai màu nhẹ."""
+    if k < 0.02: return f
+    r = int(2 + 46 * k) | 1
+    b = cv2.GaussianBlur(f, (r, r), 0)
+    sh = int(10 * k)
+    if sh: b = b.copy(); b[..., 0] = np.roll(b[..., 0], sh, 1); b[..., 2] = np.roll(b[..., 2], -sh, 1)
+    M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, 1 + 0.06 * k)
+    return cv2.warpAffine(b, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+
+
+def motion_blur_y(f, n):
+    if n < 2: return f
+    return cv2.filter2D(f, -1, np.ones((n, 1), np.float32) / n)
+
+
 def glitch(f, k, seed=0):
     rng = np.random.default_rng(seed)
     o = f.copy(); sh = int(28 * k)
@@ -426,6 +452,7 @@ class Captions:
         lh = int(self.size * (1.22 if bold else 1.32))
         widths = [d0.textlength(" ".join(words[j] for j in l), font=f) for l in lines]
         stroke = max(3, self.size // 9) if bold else 0
+        if bold: widths = [wd + 24 * sum(1 for j in l if words[j].lower().strip(",.?!") in kw) for wd, l in zip(widths, lines)]
         bw = int(max(widths)) + 64 + 2 * stroke; bh = lh * len(lines) + 34
         im = Image.new("RGBA", (bw + 40, bh + 40), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
@@ -435,10 +462,18 @@ class Captions:
             x = 20 + (bw - lw) / 2
             for j in l:
                 w = words[j]
-                on = (self.karaoke and j == active) or w.lower().strip(",.?!") in kw
+                is_kw = w.lower().strip(",.?!") in kw
+                on = (self.karaoke and j == active) or is_kw
                 col = C["hl"] if on else C["white"]
-                d.text((x, y), w, font=f, fill=col, stroke_width=stroke, stroke_fill=C.get("cap_stroke", C["main"]))
-                x += d0.textlength(w + " ", font=f)
+                sw, sf = stroke, C.get("cap_stroke", C["main"])
+                if bold and is_kw:  # từ khoá: hộp màu chính sau chữ (kiểu highlighter), chữ trắng viền mảnh đỏ đậm
+                    tw = d0.textlength(w, font=f); x += 12
+                    d.rounded_rectangle([x - 16, y - 2, x + tw + 16, y + self.size * 1.2], 16, fill=C["main"] + (255,),
+                                        outline=C["white"] + (255,), width=4)
+                    col = C["white"] if j != active else C["hl"]
+                    sw, sf = max(2, stroke // 3), tuple(int(v * 0.45) for v in C["main"])
+                d.text((x, y), w, font=f, fill=col, stroke_width=sw, stroke_fill=sf)
+                x += d0.textlength(w + " ", font=f) + (12 if bold and is_kw else 0)
             y += lh
         if bold: im = add_shadow(im, 10, 6, 0.5)
         r = (to_np(im), im.size)
@@ -463,6 +498,9 @@ class Captions:
 
 # ---------------- render ----------------
 _MC: dict = {}
+
+
+TR_LEN = {"lens": 0.45, "dip": 0.4, "spin": 0.36, "burn": 0.5, "push": 0.3}  # chuyển cảnh điện ảnh dài hơn chút
 
 
 def render(segs, overlays, out_path, captions=None, tr_len=0.3, look=None, leaks=(), flashes=(), frames=None, log=print):
@@ -521,14 +559,23 @@ def render(segs, overlays, out_path, captions=None, tr_len=0.3, look=None, leaks
                 k = math.sin(math.pi * (tt - lt0) / (lt1 - lt0)); f = light_leak(f, 0.75 * k, side)
         for j in range(1, len(segs)):
             b = starts[j]; kind = segs[j].tr; d = tt - b
-            if kind in ("cut", None) or abs(d) > tr_len: continue
-            k = 1 - abs(d) / tr_len
+            L = TR_LEN.get(kind, tr_len)
+            if kind in ("cut", None) or abs(d) > L: continue
+            k = 1 - abs(d) / L
             if kind == "whip":
                 shift = int((1 if d < 0 else -1) * -1 * ease_in_out(k) ** 2 * 0.24 * W)
                 f = np.roll(f, shift, 1); f = motion_blur_x(f, int(1 + 90 * k ** 1.5))
             elif kind == "zoom": f = zoom_blur(f, 0.12 * k ** 1.5)
             elif kind == "flash": f = f + (1 - f) * (k ** 2) * 0.9
             elif kind == "glitch" and k > 0.3: f = glitch(f, k, fi)
+            elif kind == "spin": f = spin_blur(f, 0.18 * k ** 1.5, (1 if d < 0 else -1) * 9 * k ** 2)
+            elif kind == "lens": f = lens_blur(f, k ** 1.3)
+            elif kind == "dip": f = f * (1 - 0.92 * k ** 1.6)
+            elif kind == "push":
+                shift = int((1 if d < 0 else -1) * -1 * ease_in_out(k) ** 2 * 0.22 * H)
+                f = np.roll(f, shift, 0); f = motion_blur_y(f, int(1 + 110 * k ** 1.5))
+            elif kind == "burn":  # loé sáng màu thương hiệu + phóng nhẹ (film burn)
+                f = zoom_blur(f, 0.06 * k); f = light_leak(f, 0.9 * k ** 1.4, "r" if d < 0 else "l"); f = f + (1 - f) * (k ** 4) * 0.22
         for (ft, fd) in flashes:
             if 0 <= tt - ft <= fd: f = f + (1 - f) * (1 - (tt - ft) / fd) * 0.8
         out = (np.clip(f, 0, 1) * 255).astype(np.uint8)

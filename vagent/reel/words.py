@@ -45,11 +45,50 @@ def _envelope(a: np.ndarray, sr: int = 16000, hop: float = 0.01) -> tuple[np.nda
     return db > thr, hop
 
 
+def asr_chunked(a: np.ndarray, sr: int = 16000, max_len: float = 8.0) -> list[tuple[str, float]]:
+    """ASR theo cụm ngắn (cắt ở chỗ lặng/trũng năng lượng). sherpa chạy trên cả file dài bị trôi mốc ~1 s sau vài chục giây
+    → điểm cắt lệch, dính cả tiếng thừa đứng trước câu (đo 04/12/2026, MNS-003). Cụm ≤ 8 s thì mốc đúng ±40 ms."""
+    import soundfile as sf  # type: ignore
+    from .. import captions
+    hop = int(sr * 0.01); k = len(a) // hop
+    if k == 0: return []
+    db = 20 * np.log10(np.sqrt((a[: k * hop].reshape(k, hop) ** 2).mean(1) + 1e-12) + 1e-9)
+    lo, hi = np.percentile(db, 10), np.percentile(db, 95)
+    v = db > lo + 0.45 * (hi - lo)
+    isl, i = [], 0
+    while i < k:
+        if v[i]:
+            j = i
+            while j < k and v[j]: j += 1
+            if isl and i - isl[-1][1] < 15: isl[-1][1] = j
+            else: isl.append([i, j])
+            i = j
+        else: i += 1
+    isl = [x for x in isl if x[1] - x[0] >= 8]
+    lim = int(max_len * 100); chunks = []
+    for s, e in isl:
+        while e - s > lim:
+            w = db[s + lim // 2: s + lim]
+            c = s + lim // 2 + int(np.argmin(np.convolve(w, np.ones(9) / 9, "same")))
+            chunks.append((s, c)); s = c
+        chunks.append((s, e))
+    out, pad = [], 0.4
+    for s, e in chunks:
+        t0 = max(0.0, s / 100 - 0.1); t1 = e / 100 + 0.12
+        seg = np.concatenate([np.zeros(int(pad * sr), np.float32), a[int(t0 * sr):int(t1 * sr)].astype(np.float32),
+                              np.zeros(int(pad * sr), np.float32)])
+        with tempfile.NamedTemporaryFile(suffix=".wav") as t:
+            sf.write(t.name, seg, sr)
+            for w, ts in captions.asr_word_times(Path(t.name)):
+                tt = max(t0, t0 + ts - pad)
+                if not out or tt > out[-1][1] + 0.02: out.append((w, tt))
+    return out
+
+
 def transcribe(path: Path) -> list[dict]:
     """-> [{w, t0, t1}] theo giây của file nguồn."""
-    from .. import captions
     a = load_audio(path)
-    raw = captions.asr_word_times(path)
+    raw = asr_chunked(a)
     voiced, hop = _envelope(a)
     dur = len(a) / 16000
     out = []
