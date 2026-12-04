@@ -1,0 +1,68 @@
+name: MNS-002
+title: Research Gap là gì?
+mode: wrap
+brand: unigroup
+sub_brand: uniwrite
+format: vertical
+sources:
+  v: input/MNS-002 Research Gap la gi v2.mp4
+clips:
+- src: v
+  from: 0.0
+  to: 7.165
+  raw: true
+  transition: cut
+- src: v
+  from: 7.165
+  to: 14.86
+  raw: true
+  transition: cut
+- src: v
+  from: 14.86
+  to: 20.995
+  raw: true
+  transition: cut
+- src: v
+  from: 20.995
+  to: 26.9
+  raw: true
+  transition: cut
+- src: v
+  from: 26.9
+  to: 30.42
+  raw: true
+  transition: cut
+- src: v
+  from: 30.42
+  to: 36.34
+  raw: true
+  transition: cut
+- src: v
+  from: 36.34
+  to: 42.22
+  raw: true
+  transition: cut
+- src: v
+  from: 42.22
+  to: 47.567
+  raw: true
+  transition: cut
+- src: v
+  from: 47.567
+  to: 53.482
+  raw: true
+  transition: cut
+camera:
+  auto: false
+  shake: 0
+captions:
+  style: none
+music: null
+audio:
+  passthrough: true
+look:
+  grade: false
+  vignette: false
+  grain: false
+watermark: false
+beats: []

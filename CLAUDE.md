@@ -57,6 +57,10 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 - ASR nghe nhầm tên riêng → thêm vào `vagent/reel/asr_fix.yaml` (chung) hoặc `asr_fix:` trong brand.yaml, không sửa tay từng video.
 - Footage quay camera trước bị lật gương (chữ ngược) → `mirror: true`.
 - Cần `models/` (u2net + YuNet + ASR): `bash setup/download_models.sh`.
+- **Mọi video giao xong đều phải mở được Bàn dựng** (kể cả video giải thích, hoạt hình, video dựng tay): video không dựng bằng `vagent.reel` →
+  `python3 -m vagent.reel wrap <video.mp4> -o projects/wrap-<mã>/reel.yaml --sub <brand con> --title "<tên>"` (chia cảnh + chia theo câu, giữ tiếng gốc,
+  không thêm phụ đề/logo/nhạc) → `python3 -m vagent.reel editor <reel.yaml>` → upload `proxy.mp4` + `timeline.json` (asset) → ghi
+  `jobs/<id>.editor = {kind: "wrap"|"reel", proxy, timeline, spec: "<đường dẫn reel.yaml trong repo>", src: {drive: <id file Drive>, name}}` và commit reel.yaml.
 - Footage từ link Drive: `python3 -m vagent.fetch <link file/thư mục> -o projects/<slug>/input` (link phải để "Bất kỳ ai có đường liên kết").
 
 ## Chỉnh sửa footage có sẵn (`python -m vagent.footage ...`)

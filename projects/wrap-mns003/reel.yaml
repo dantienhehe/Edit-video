@@ -1,0 +1,128 @@
+name: MNS-003
+title: Bí kíp đạt 4/4 Offer Big4 từ năm 2 đại học
+mode: wrap
+brand: unigroup
+sub_brand: unitutor
+format: vertical
+sources:
+  v: input/Bi kip 4-4 Offer Big4 - anh Kien 9x16.mp4
+clips:
+- src: v
+  from: 0.0
+  to: 8.0
+  raw: true
+  transition: cut
+- src: v
+  from: 8.0
+  to: 15.985
+  raw: true
+  transition: cut
+- src: v
+  from: 15.985
+  to: 21.285
+  raw: true
+  transition: cut
+- src: v
+  from: 21.285
+  to: 27.967
+  raw: true
+  transition: cut
+- src: v
+  from: 27.967
+  to: 32.105
+  raw: true
+  transition: cut
+- src: v
+  from: 32.105
+  to: 38.14
+  raw: true
+  transition: cut
+- src: v
+  from: 38.14
+  to: 44.525
+  raw: true
+  transition: cut
+- src: v
+  from: 44.525
+  to: 49.12
+  raw: true
+  transition: cut
+- src: v
+  from: 49.12
+  to: 55.14
+  raw: true
+  transition: cut
+- src: v
+  from: 55.14
+  to: 61.14
+  raw: true
+  transition: cut
+- src: v
+  from: 61.14
+  to: 68.495
+  raw: true
+  transition: cut
+- src: v
+  from: 68.495
+  to: 73.0
+  raw: true
+  transition: cut
+- src: v
+  from: 73.0
+  to: 79.755
+  raw: true
+  transition: cut
+- src: v
+  from: 79.755
+  to: 85.86
+  raw: true
+  transition: cut
+- src: v
+  from: 85.86
+  to: 91.6
+  raw: true
+  transition: cut
+- src: v
+  from: 91.6
+  to: 99.467
+  raw: true
+  transition: cut
+- src: v
+  from: 99.467
+  to: 105.58
+  raw: true
+  transition: cut
+- src: v
+  from: 105.58
+  to: 111.58
+  raw: true
+  transition: cut
+- src: v
+  from: 111.58
+  to: 117.5
+  raw: true
+  transition: cut
+- src: v
+  from: 117.5
+  to: 123.54
+  raw: true
+  transition: cut
+- src: v
+  from: 123.54
+  to: 131.7
+  raw: true
+  transition: cut
+camera:
+  auto: false
+  shake: 0
+captions:
+  style: none
+music: null
+audio:
+  passthrough: true
+look:
+  grade: false
+  vignette: false
+  grain: false
+watermark: false
+beats: []

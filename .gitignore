@@ -14,3 +14,5 @@ templates/remotion/public/brands/
 projects/*/dist/
 .reel-cache/
 projects/reel-test-inbox/input/
+projects/*/input/
+projects/*/output/

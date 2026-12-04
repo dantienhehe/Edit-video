@@ -211,11 +211,14 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <p class="hint" style="margin:0">Bản xem trước nhẹ: hình gần đúng, bản xuất dùng đúng đồ hoạ thương hiệu.</p>
     </div>
     <div class="panel">
-      <details open><summary>Đồ hoạ <span class="tag" id="nOv"></span></summary><div class="rows" id="ovList"></div><div id="ovEd"></div></details>
+      <details open><summary>Đồ hoạ <span class="tag" id="nOv"></span></summary>
+        <div class="inl" style="margin:6px 0 8px"><select id="addKind" aria-label="Loại đồ hoạ thêm mới" style="flex:1"></select><button class="sm go" type="button" id="addGo">+ Thêm tại đây</button></div>
+        <div class="rows" id="ovList"></div><div id="ovEd"></div></details>
       <details><summary>Phụ đề</summary>
         <div class="fld">Cỡ chữ <input type="range" id="capSize" min="30" max="96"></div>
         <div class="fld">Độ cao <input type="range" id="capY" min="50" max="92"></div>
         <div class="inl" style="margin-top:8px">Kiểu <select id="capStyle" style="width:auto"><option value="box">Hộp tối</option><option value="bold">Chữ to viền</option><option value="none">Tắt phụ đề</option></select></div>
+        <p class="hint hide" id="capNote">Video này đã có phụ đề in sẵn trong hình. Chỉ bật kiểu phụ đề mới nếu video gốc chưa có phụ đề, nếu không sẽ bị 2 lớp chữ.</p>
         <div class="rows" id="cueList"></div></details>
       <details><summary>Đoạn cắt</summary><div class="rows" id="segList"></div></details>
       <details><summary>Âm thanh và kết</summary>
@@ -495,7 +498,9 @@ function sizeCv(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.
 new ResizeObserver(sizeCv).observe($("stage"));
 function allOvs(){const base=TL.overlays.map(o=>({...o,...(E.beats[o.beat]||{}),_o:o}));
   const n0=TL.beats.length;E.add_beats.forEach((a,i)=>{const b=n0+i;if(TL.overlays.some(o=>o.beat===b))return;
-    base.push({beat:b,kind:a.do,t0:a.t0,t1:a.t1,x:.5,y:.2,cx:.5,cy:.2,w:TL.W*.62,h:TL.H*(TL.H>TL.W?.08:.13),text:a.text,items:a.items,value:a.value,label:a.label,added:1,...(E.beats[b]||{}),_o:{x:.5,y:.2,cx:.5,cy:.2}})});
+    const sz={timer:[.3,.09],board:[.8,.3],checks:[.7,.2],chips:[.6,.14],comment_cta:[.8,.1],lower_third:[.55,.09],behind:[.9,.14],hook:[.8,.1]}[a.do]||[.62,.08];
+    const y0={lower_third:.63,question:.68,comment_cta:.62,board:.3,timer:.42}[a.do]??.22;const {do:_d,...rest}=a;
+    base.push({beat:b,kind:a.do,...rest,x:.5,y:y0,cx:.5,cy:y0,w:TL.W*sz[0],h:TL.H*(TL.H>TL.W?sz[1]:sz[1]*1.6),added:1,...(E.beats[b]||{}),_o:{x:.5,y:y0,cx:.5,cy:y0,anim:a.anim}})});
   return base}
 const ovText=o=>(o.kind==="comment_cta"&&o.keyword?`Comment “${String(o.keyword).toUpperCase()}”`:"")||o.text||(Array.isArray(o.items)?o.items.join(" · "):"")||[o.value,o.label].filter(Boolean).join(" ")||o.title||o.name||o.kind;
 function ovBox(o){const k=cv.width/TL.W,sc=+o.scale||1,dx=(o.x-o._o.x),dy=(o.y-o._o.y);
@@ -569,7 +574,7 @@ function bdPanels(){if(!TL)return;const list=allOvs();$("nOv").textContent=list.
   $("segList").innerHTML=TL.segs.map(s=>{const e=E.segs[s.i]||{};return `<div class="rw" style="grid-template-columns:auto 1fr"><span class="t" data-seek="${s.out0}">${fmtT(s.out0)}</span><span>Đoạn ${s.i+1} · ${s.dur.toFixed(1)} s</span>
     <span></span><div class="fld" style="margin:0">Zoom ${(e.zoom??s.zoom).toFixed(2)}×<input type="range" min="100" max="160" data-seg="${s.i}" data-k="zoom" value="${Math.round((e.zoom??s.zoom)*100)}"></div>
     <span></span><div class="inl"><label class="inl"><input type="checkbox" class="ck" data-seg="${s.i}" data-k="mirror" ${(e.mirror??s.mirror)?"checked":""}> Lật gương</label><label class="inl"><input type="checkbox" class="ck" data-seg="${s.i}" data-k="removed" ${e.removed?"checked":""}> Bỏ đoạn</label></div></div>`}).join("");
-  const g=E.music.gain??(TL.music&&TL.music.gain);$("gain").disabled=g==null;$("gain").value=g??-21;$("gainV").textContent=g==null?"(không có nhạc)":g+" dB";
+  capVis();const g=E.music.gain??(TL.music&&TL.music.gain);$("gain").disabled=g==null;$("gain").value=g??-21;$("gainV").textContent=g==null?"(không có nhạc)":g+" dB";
   $("oHead").value=E.outro.headline??(TL.outro?TL.outro.headline:"");$("oCta").value=E.outro.cta??(TL.outro?TL.outro.cta:"");$("oHead").disabled=$("oCta").disabled=!TL.outro;
 }
 document.addEventListener("click",e=>{const s=e.target.closest("[data-seek]");if(s&&TL){vid.currentTime=+s.dataset.seek+.05;}
@@ -582,7 +587,9 @@ function bdListOnly(){const keep=$("ovEd").innerHTML;const a=document.activeElem
 $("ovEd").addEventListener("click",e=>{const d=e.target.dataset.do;if(!d||selOv==null)return;const t=+vid.currentTime.toFixed(2);
   if(d==="in")setB(selOv,"t0",t);if(d==="out")setB(selOv,"t1",t);if(d==="reset")delete E.beats[selOv];
   if(d==="del"){const i=selOv-TL.beats.length;E.add_beats.splice(i,1);delete E.beats[selOv];selOv=null}bdPanels();draw()});
-$("capSize").oninput=()=>{E.captions.size=+$("capSize").value;draw()};$("capY").oninput=()=>{E.captions.y=$("capY").value/100;draw()};$("capStyle").onchange=()=>{E.captions.style=$("capStyle").value;draw()};
+$("capSize").oninput=()=>{E.captions.size=+$("capSize").value;draw()};$("capY").oninput=()=>{E.captions.y=$("capY").value/100;draw()};$("capStyle").onchange=()=>{E.captions.style=$("capStyle").value;capVis();draw()};
+function capVis(){if(!TL)return;const off=(E.captions.style??TL.captions.style)==="none",wrap=TL.mode==="wrap"||TL.captions.style==="none";
+  $("capNote").classList.toggle("hide",!wrap);$("cueList").classList.toggle("hide",off);for(const id of ["capSize","capY"])$(id).closest(".fld")?.classList.toggle("hide",off)}
 $("cueList").addEventListener("input",e=>{const i=e.target.dataset.cue;if(i==null)return;const c=TL.cues[+i];const orig=c.words.map(w=>w[0]).join(" ");
   if(e.target.value.trim()===orig)delete E.captions.cues[i];else E.captions.cues[i]=e.target.value;draw()});
 $("segList").addEventListener("input",e=>{const i=e.target.dataset.seg,k=e.target.dataset.k;if(i==null)return;const s=E.segs[i]=E.segs[i]||{};
@@ -621,6 +628,16 @@ $("sugList").onclick=e=>{const a=e.target.dataset.sg,x=e.target.dataset.sx;
     for(const k of ["text","value","label","keyword","note","title","anim"])if(typeof s[k]==="string")nb[k]=s[k].slice(0,80);if(Array.isArray(s.items))nb.items=s.items.map(String).slice(0,5);
     E.add_beats.push(nb);s.done=1;bdPanels();draw();sugRender()}
   if(x!=null){suggestions.splice(+x,1);sugRender()}};
+
+const ADD_KINDS=[["popup","Nhãn",{text:"Nhãn mới",anim:"pop"},2.2],["hook","Hook",{text:"TIÊU ĐỀ MỚI",anim:"bounce"},2.6],["question","Thẻ câu hỏi",{text:"Câu hỏi?",n:1,anim:"bounce"},3.2],
+  ["stat","Số liệu",{value:"90%",label:"Nhãn số liệu",anim:"slam"},2.6],["checks","Danh sách tick",{items:["Ý thứ nhất","Ý thứ hai","Ý thứ ba"],anim:"arc_r"},4],
+  ["comment_cta","CTA Comment",{keyword:"ACCA",note:"để nhận tài liệu",anim:"bounce"},3],["timer","Đồng hồ",{label:"GIÂY"},15],
+  ["board","Bảng danh sách",{title:"Danh sách",items:["Ý 1","Ý 2","Ý 3","Ý 4","Ý 5"]},10],["lower_third","Tên người nói",{name:"Tên",role:"Chức danh",anim:"arc_l"},3.2],
+  ["behind","Chữ sau người",{text:"TỪ KHOÁ"},3],["chips","Nhãn liệt kê",{items:["Nhãn 1","Nhãn 2"],anim:"arc_l"},3],["punch","Zoom giật",{},0.5],["flash","Loé trắng",{},0.3]];
+$("addKind").innerHTML=ADD_KINDS.map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
+$("addGo").onclick=()=>{if(!TL)return;const a=ADD_KINDS.find(x=>x[0]===$("addKind").value);const t0=+Math.min(vid.currentTime,Math.max(0,TL.total-0.5)).toFixed(2);
+  const nb={do:a[0],t0,t1:+Math.min(TL.total,t0+a[3]).toFixed(2),...JSON.parse(JSON.stringify(a[2]))};E.add_beats.push(nb);
+  selOv=TL.beats.length+E.add_beats.length-1;bdPanels();draw()};
 
 /* ---------- thư viện ---------- */
 $("gal").innerHTML=GAL.map(g=>`<article class="vc"><div class="media">${g.foot?`<div class="foot-ill"><div>Footage thô<br>ờ, ừm, nói lại</div><svg viewBox="0 0 24 24" fill="none" stroke="#F60354" stroke-width="2.5"><path d="M4 12h14M13 6l6 6-6 6"/></svg><div>Cắt gọn · đồ hoạ<br>phụ đề từng từ</div></div>`:`<video src="media/${g.id}.mp4" poster="media/${g.id}.jpg" controls preload="none" playsinline></video>`}</div>

@@ -224,6 +224,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     name = sp.get("name") or spec_path.stem
     fmt = sp.get("format", "vertical")
     W, H = FORMATS.get(fmt, FORMATS["vertical"])
+    if re.fullmatch(r"\d+x\d+", str(fmt)): W, H = (int(v) for v in str(fmt).split("x"))
     b = brandmod.load(sp.get("brand"), sp.get("sub_brand"), sp.get("title", ""))
     E.setup(W, H, b)
 
@@ -469,7 +470,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
                              speech_end, sp, name)
     log(f"timeline → {tl_path}")
     if editor_only:
-        mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [])
+        mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")))
         px = make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
         log(f"PROXY → {px}")
         return px
@@ -511,7 +512,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         for old in cache.glob("video_*.mp4"): old.unlink()
         tmpv.replace(vid)
     # 8) tiếng
-    mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [])
+    mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")))
     try:
         make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
     except Exception as e:  # noqa: BLE001 — proxy chỉ để xem trước, không chặn bản chính
@@ -549,7 +550,7 @@ def write_timeline(path: Path, W, H, total, segs, beat_ovs, raw_cues, copt, cap_
         ov["anim"] = ov.get("anim") or o[0].anim
         overlays.append(ov)
     cues = [{"i": i, "t0": r(a), "t1": r(b), "words": [[w["w"], r(w["t0"]), r(w["t1"])] for w in ws]} for i, (a, b, ws) in enumerate(raw_cues)]
-    data = {"name": name, "title": sp.get("title", ""), "W": W, "H": H, "fps": E.FPS, "total": r(total), "speech_end": r(speech_end),
+    data = {"name": name, "title": sp.get("title", ""), "mode": sp.get("mode", "reel"), "W": W, "H": H, "fps": E.FPS, "total": r(total), "speech_end": r(speech_end),
             "segs": out_segs, "overlays": overlays, "cues": cues,
             "captions": {"style": copt["style"], "size": cap_size, "y": r(copt["y"])},
             "music": {"gain": (music or {}).get("gain", -21) if music else None, "style": (music or {}).get("style")},
@@ -586,7 +587,9 @@ def make_proxy(segs, mix: Path, total: float, out: Path, W, H, cache: Path, log=
     return out
 
 
-def audio(segs, total, sfx, music, cache: Path, voice_gain) -> Path:
+def audio(segs, total, sfx, music, cache: Path, voice_gain, passthrough: bool = False) -> Path:
+    """passthrough: video đã dựng xong (chế độ wrap) — giữ nguyên tiếng gốc (đã có nhạc), không lọc giọng,
+    không fade ở chỗ nối liền mạch giữa 2 cảnh."""
     parts = []
     for i, sg in enumerate(segs):
         p = cache / f"a{i:03d}.wav"
@@ -596,15 +599,24 @@ def audio(segs, total, sfx, music, cache: Path, voice_gain) -> Path:
         else:
             vols = [f"volume=enable='between(t,{max(a - sg.tin, 0):.3f},{bb - sg.tin:.3f})':volume={g}dB"
                     for (src, a, bb, g) in voice_gain if Path(str(src)).stem == Path(str(sg.src)).stem and bb > sg.tin and a < sg.tout]
-            af = ",".join(vols + [f"afade=t=in:d=0.015,afade=t=out:st={max(d - 0.025, 0):.3f}:d=0.025"])
+            prev_ok = i > 0 and segs[i - 1].src == sg.src and abs(segs[i - 1].tout - sg.tin) < 0.02
+            next_ok = i + 1 < len(segs) and segs[i + 1].src == sg.src and abs(segs[i + 1].tin - sg.tout) < 0.02
+            fades = [] if not passthrough else None
+            if passthrough:
+                fades = ([] if prev_ok else ["afade=t=in:d=0.015"]) + ([] if next_ok else [f"afade=t=out:st={max(d - 0.025, 0):.3f}:d=0.025"])
+            else:
+                fades = [f"afade=t=in:d=0.015,afade=t=out:st={max(d - 0.025, 0):.3f}:d=0.025"]
+            af = ",".join(vols + fades) or "anull"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{sg.tin:.3f}", "-t", f"{d:.3f}", "-i", str(sg.src), "-vn", "-af", af,
                             "-ar", "48000", "-ac", "2", str(p)], check=True)
         parts.append(p)
     lst = cache / "alist.txt"; lst.write_text("".join(f"file '{p}'\n" for p in parts))
     voice = cache / "voice.wav"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-af",
-                    "highpass=f=80,afftdn=nf=-28,equalizer=f=3000:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=5:release=90:makeup=2,"
-                    "loudnorm=I=-16:TP=-1.5:LRA=9", "-ar", "48000", str(voice)], check=True)
+    chain = ("anull" if passthrough else
+             "highpass=f=80,afftdn=nf=-28,equalizer=f=3000:t=q:w=1.2:g=2,acompressor=threshold=-22dB:ratio=3:attack=5:release=90:makeup=2,"
+             "loudnorm=I=-16:TP=-1.5:LRA=9")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-af", chain,
+                    "-ar", "48000", str(voice)], check=True)
     ins = ["-i", str(voice)]
     flt, mixin = [], ["[v]"]
     flt.append("[0:a]asplit=2[v][vsc]")

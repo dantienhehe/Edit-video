@@ -15,6 +15,70 @@ from pathlib import Path
 import yaml
 
 
+def scenes(video: Path, thr: float = 0.3, min_len: float = 1.5) -> tuple[list[float], float, int, int]:
+    """điểm cắt cảnh (giây) bằng ffmpeg scene detection; gộp cảnh ngắn hơn min_len."""
+    import re
+    import subprocess
+    pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                         "-of", "default=nw=1", str(video)], capture_output=True, text=True).stdout
+    w = int(re.search(r"width=(\d+)", pr).group(1)); h = int(re.search(r"height=(\d+)", pr).group(1))
+    dur = float(re.search(r"duration=([\d.]+)", pr).group(1))
+    rot = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream_side_data=rotation",
+                          "-of", "csv=p=0", str(video)], capture_output=True, text=True).stdout.strip()
+    if rot and abs(int(float(rot.splitlines()[0] or 0))) in (90, 270): w, h = h, w
+    log = subprocess.run(["ffmpeg", "-i", str(video), "-an", "-vf", f"scale=320:-2,select='gt(scene,{thr})',showinfo", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    cuts = [float(x) for x in re.findall(r"pts_time:([\d.]+)", log)]
+    pts = [0.0]
+    for c in cuts:
+        if c - pts[-1] >= min_len and dur - c >= min_len: pts.append(round(c, 3))
+    return pts + [round(dur, 3)], dur, w, h
+
+
+def wrap_cmd(a):
+    from . import words as W
+    """video đã dựng → reel.yaml chế độ wrap: mỗi cảnh 1 clip giữ nguyên (raw), không cắt, không phụ đề mới (đã có trong hình),
+    không look/logo/nhạc mới, tiếng gốc giữ nguyên. Bàn dựng sửa được: zoom/crop/lật/bỏ từng cảnh + thêm đồ hoạ lên trên."""
+    from .. import brand as brandmod
+    v = Path(a.video).resolve(); out = Path(a.out)
+    pts, dur, w, h = scenes(v, min_len=a.min_scene)
+    # đoạn dài > 9 s → chia thêm ở chỗ ngắt hơi giữa 2 câu (mỗi đoạn ~4–8 s) để bỏ/zoom từng câu được
+    try:
+        from .. import brand as _b
+        ws = W.get(v, out.resolve().parent / ".reel-cache", _b.load(a.brand, a.sub, a.title))
+        gaps = [(ws[i]["t1"], ws[i + 1]["t0"]) for i in range(len(ws) - 1) if ws[i + 1]["t0"] - ws[i]["t1"] >= 0.1]
+        extra = []
+        for x, y in zip(pts, pts[1:]):
+            t = x
+            while y - t > 9:
+                cand = [(g0 + g1) / 2 for g0, g1 in gaps if t + 3 <= (g0 + g1) / 2 <= min(t + 9, y - 2.5)]
+                if cand:
+                    c = max(cand, key=lambda m: next(g1 - g0 for g0, g1 in gaps if (g0 + g1) / 2 == m))  # ngắt hơi dài nhất
+                else:  # có nhạc nền nên không thấy khoảng lặng → cắt giữa 2 từ gần mốc +6 s nhất
+                    wb = [w_["t0"] - 0.02 for w_ in ws if t + 3 <= w_["t0"] <= min(t + 9, y - 2.5)]
+                    if not wb: break
+                    c = min(wb, key=lambda m: abs(m - (t + 6)))
+                extra.append(round(c, 3)); t = c
+        pts = sorted(set(pts + extra))
+    except Exception as e:  # noqa: BLE001
+        print(f"(không chia theo lời được: {e})")
+    # khung xuất theo video gốc (giữ tỉ lệ, cạnh dài tối đa 1920)
+    k = 1920 / max(w, h) if max(w, h) > 1920 else 1.0
+    W, H = int(w * k) // 2 * 2, int(h * k) // 2 * 2
+    fmt = {(1080, 1920): "vertical", (1920, 1080): "horizontal", (1080, 1080): "square", (1080, 1350): "portrait"}.get((W, H), f"{W}x{H}")
+    b = brandmod.load(a.brand, a.sub, a.title)
+    try: src = str(v.relative_to(out.resolve().parent))
+    except ValueError: src = str(v)
+    d = {"name": out.stem, "title": a.title or v.stem, "mode": "wrap", "brand": a.brand, "sub_brand": (b.sub if b else a.sub), "format": fmt,
+         "sources": {"v": src},
+         "clips": [{"src": "v", "from": round(x, 3), "to": round(y, 3), "raw": True, "transition": "cut"} for x, y in zip(pts, pts[1:])],
+         "camera": {"auto": False, "shake": 0}, "captions": {"style": "none"}, "music": None, "audio": {"passthrough": True},
+         "look": {"grade": False, "vignette": False, "grain": False}, "watermark": False, "beats": []}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(yaml.safe_dump(d, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
+    print(f"→ {out}: {len(pts) - 1} cảnh, {dur:.1f}s, {W}x{H}")
+
+
 def suggest_cmd(spec: Path, write: bool):
     import json
     from .build import build
@@ -49,6 +113,9 @@ def main(argv=None):
     s = sp.add_parser("build"); s.add_argument("spec"); s.add_argument("--out")
     s = sp.add_parser("editor"); s.add_argument("spec"); s.add_argument("--out")
     s = sp.add_parser("transcript"); s.add_argument("spec")
+    s = sp.add_parser("wrap", help="biến 1 video đã dựng xong thành dự án Bàn dựng (chia cảnh, giữ tiếng gốc)")
+    s.add_argument("video"); s.add_argument("-o", "--out", required=True); s.add_argument("--brand", default="unigroup")
+    s.add_argument("--sub"); s.add_argument("--title", default=""); s.add_argument("--min-scene", type=float, default=1.5)
     s = sp.add_parser("suggest", help="đề xuất beats theo sổ tay editor (docs/EDITOR.md)"); s.add_argument("spec")
     s.add_argument("--write", action="store_true", help="ghi vào reel.yaml (thay các beat auto cũ, giữ beat tay)")
     a = ap.parse_args(argv)
@@ -59,6 +126,8 @@ def main(argv=None):
         ws = W.get(Path(a.video), Path(a.video).parent / ".reel-cache", b)
         print(W.pretty(ws))
         return
+    if a.cmd == "wrap":
+        wrap_cmd(a); return
     if a.cmd == "draft":
         from .. import brand as brandmod
         out = Path(a.out)
