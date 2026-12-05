@@ -318,6 +318,8 @@ const GAL=[
  {id:"paper",n:"Giá trị thời gian của tiền — UniTutor",t:"Nền giấy · biểu đồ động",tags:[["16:9",""],["46 giây","y"]],r:"free",s:"paper-explainer",b:"unitutor"},
  {id:"stickman",n:"Deadline khoá luận — stickman",t:"Hoạt hình que",tags:[["16:9",""],["19 giây","y"]],r:"story-stickman",b:"uniwrite"},
  {id:"acca",n:"3 lỗi mất điểm ACCA — dọc",t:"Chữ động · mascot CTA",tags:[["9:16",""],["16 giây","y"]],r:"acca-tip-30s"},
+ {id:"kien",n:"Bí kíp 4/4 Offer Big4 — Tutor Trung Kiên",t:"Footage người nói · UniTutor ACCA",tags:[["9:16",""],["57 giây","y"],["footage",""]],foot:1,b:"unitutor",ref:"https://drive.google.com/file/d/1PHV4I6_wGnTZOfpD5JRPanrgVz-C0ddj/view",note:"Dựng theo mẫu “Bí kíp 4/4 Offer Big4 — Tutor Trung Kiên”: tiêu đề hook đầu video, lower third tên + vai trò, cắt gọn theo lời, phụ đề từng từ."},
+ {id:"hsk86",n:"Học tiếng Trung online cho SV UEH — 86HSK",t:"KOC nói chuyện · chữ sau người · đánh số 01–05",tags:[["9:16",""],["2 phút 12","y"],["footage",""]],foot:1,ref:"https://drive.google.com/file/d/1am0lwtkUx5vBOHOXar2yIVJ3oyKudEsF/view",note:"Dựng theo mẫu 86HSK (MNS-003, brand 86hsk): hook chữ sau người, thẻ số 01–05, ảnh minh hoạ chia khung, thống kê 250+, comment CTA cuối."},
  {id:"foot",n:"Edit footage người nói",t:"KOC, phỏng vấn, tư vấn viên → video marketing",tags:[["cắt theo lời",""],["đồ hoạ né mặt","y"]],foot:1}];
 const LIBK=[["","Tất cả"],["music","Nhạc nền"],["meme","Meme"],["sticker","Sticker"],["image","Ảnh"],["sfx","Tiếng động"]];
 const STATUS={moi:"Mới",dang:"Đang dựng",render:"Chờ xuất",sua:"Cần sửa",xong:"Xong",can:"Cần bổ sung"};
@@ -683,10 +685,10 @@ $("addGo").onclick=()=>{if(!TL)return;const a=ADD_KINDS.find(x=>x[0]===$("addKin
   selOv=TL.beats.length+E.add_beats.length-1;bdPanels();draw()};
 
 /* ---------- thư viện ---------- */
-$("gal").innerHTML=GAL.map(g=>`<article class="vc"><div class="media">${g.foot?`<div class="foot-ill"><div>Footage thô<br>ờ, ừm, nói lại</div><svg viewBox="0 0 24 24" fill="none" stroke="#F60354" stroke-width="2.5"><path d="M4 12h14M13 6l6 6-6 6"/></svg><div>Cắt gọn · đồ hoạ<br>phụ đề từng từ</div></div>`:`<video src="media/${g.id}.mp4" poster="media/${g.id}.jpg" controls preload="none" playsinline></video>`}</div>
+$("gal").innerHTML=GAL.map(g=>`<article class="vc"><div class="media">${g.foot&&!g.ref?`<div class="foot-ill"><div>Footage thô<br>ờ, ừm, nói lại</div><svg viewBox="0 0 24 24" fill="none" stroke="#F60354" stroke-width="2.5"><path d="M4 12h14M13 6l6 6-6 6"/></svg><div>Cắt gọn · đồ hoạ<br>phụ đề từng từ</div></div>`:`<video src="media/${g.id}.mp4" poster="media/${g.id}.jpg" controls preload="none" playsinline></video>`}</div>
  <div class="body"><b>${esc(g.n)}</b><span style="font-size:14px">${esc(g.t)}</span><div class="tags">${g.tags.map(([a,c])=>`<span class="tag ${c}">${esc(a)}</span>`).join("")}</div><button class="btn" type="button" data-g="${g.id}">Dùng mẫu này</button></div></article>`).join("");
 $("gal").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=GAL.find(x=>x.id===b.dataset.g);
-  if(g.foot)S.mode="footage";else{S.mode="new";const r=RECIPES.find(x=>x.k===g.r);S.recipe=g.r;if(r.b)S.brand=r.b;if(r.s)S.style=r.s;if(r.f)S.format=r.f;if(r.dur)S.dur=r.dur;if(g.s)S.style=g.s;if(g.b)S.brand=g.b}
+  if(g.foot){S.mode="footage";if(g.b)S.brand=g.b;if(g.ref)$("ref").value=g.ref;if(g.note)$("note").value=g.note}else{S.mode="new";const r=RECIPES.find(x=>x.k===g.r);S.recipe=g.r;if(r.b)S.brand=r.b;if(r.s)S.style=r.s;if(r.f)S.format=r.f;if(r.dur)S.dur=r.dur;if(g.s)S.style=g.s;if(g.b)S.brand=g.b}
   render();showTab("tao",1);$("title").focus()};
 let lib=[],libK="";
 $("libKinds").innerHTML=LIBK.map(([k,n])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${k===""}">${n}</button>`).join("");
