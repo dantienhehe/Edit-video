@@ -33,7 +33,20 @@ def _detector():
             base_options=BaseOptions(model_asset_path=str(MODEL)), running_mode=vision.RunningMode.IMAGE,
             num_hands=2, min_hand_detection_confidence=0.35, min_hand_presence_confidence=0.35))
         _det._mp = mp
+        import atexit
+        atexit.register(_close)
     return _det
+
+
+def _close():
+    """đóng detector trước khi Python dọn dẹp (tránh lỗi rác 'NoneType' từ __del__ của MediaPipe lúc thoát)."""
+    global _det
+    if _det is not None:
+        try: _det.close()
+        except Exception: pass
+        try: type(_det).__del__ = lambda self: None  # đã đóng; bỏ lần đóng thứ hai lúc dọn dẹp
+        except Exception: pass
+        _det = None
 
 
 def _palm(lms) -> tuple[float, float]:
