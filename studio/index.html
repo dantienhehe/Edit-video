@@ -136,6 +136,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
 @media(max-width:900px){.two{grid-template-columns:1fr}.ticket{position:static}.steps3{grid-template-columns:1fr}}
 @media(max-width:600px){.mode,.row2{grid-template-columns:1fr}.tabs{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto}.tabs button{flex:none;padding:7px 10px}.job{grid-template-columns:1fr}}
 .pv-parts{width:100%;height:100%;border:0;cursor:pointer;background:linear-gradient(160deg,#B7192F,#F60354);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.pv-parts b{font-size:18px}.pv-parts span{font-size:12.5px;opacity:.9}
+#appGuide{max-width:560px;width:calc(100% - 32px);border:2px solid var(--fb);border-radius:18px;padding:22px 24px;font-family:Montserrat,sans-serif}
+#appGuide::backdrop{background:#0006}#appGuide h3{margin:0 0 6px;color:var(--fb)}#appGuide ol{padding-left:20px;line-height:1.6}#appGuide code{background:#FFEFDA;padding:1px 6px;border-radius:6px;word-break:break-all}
 .hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:430px;overflow:auto;padding:2px}
 .hfc{position:relative;border:1.5px solid #eee;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;font:inherit}
 .hfc .pv{position:relative;aspect-ratio:9/16;background:#f6f6f6}.hfc img,.hfc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -162,7 +164,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <div class="step"><div class="lb"><span class="num">3</span>Link, nội dung, ghi chú</div>
         <input type="text" id="title" placeholder="Tiêu đề, ví dụ: 3 lỗi khiến bạn mất điểm ACCA" aria-label="Tiêu đề video">
         <input type="text" id="link" style="margin-top:10px" placeholder="Link Drive, hoặc đường dẫn thư mục trên máy (vd. D:\Video\KOC, /Users/ten/Video/KOC)" aria-label="Link Drive hoặc thư mục trên máy" autocomplete="off" spellcheck="false">
-        <p class="hint" id="localHint" hidden style="margin:6px 0 0">Thư mục trên máy: bấm “Edit ngay” để mở <b>app Claude trên máy này</b> (Claude Code) với thư mục đó; Claude đọc footage tại chỗ, không cần tải lên Drive. Phiếu này không vào ca đêm.</p>
+        <p class="hint" id="localHint" hidden style="margin:6px 0 0">Thư mục trên máy: bấm “Edit ngay” → phiếu được lưu và lệnh được chép; mở <b>app Claude → Code</b>, chọn thư mục này rồi dán lệnh. Claude đọc footage tại chỗ, không cần tải lên Drive. Phiếu này không vào ca đêm.</p>
         <textarea id="content" style="margin-top:10px" aria-label="Nội dung"></textarea>
         <textarea id="note" style="margin-top:10px;min-height:64px" aria-label="Ghi chú" placeholder="Ghi chú: người xem, CTA, đoạn cần bỏ, tên + chức danh người nói…"></textarea>
         <div id="upWrap" style="margin-top:10px">
@@ -464,31 +466,29 @@ Footage nằm trên máy: ${path || "(xem thư mục làm việc)"} — đọc t
 Phiếu ${id} trên trang studio (artifact slug ${SLUG}): có công cụ artifact database thì cập nhật status/progress/pct/reply như CLAUDE.md; không có thì làm theo yêu cầu dưới đây.
 
 ${body}`).slice(0,13500);
-/* trang studio không được mở thẳng claude:// ("This link can't be opened here") → mở trang trung gian open.html (repo, qua raw.githack.com)
-   trong tab mới; trang đó chuyển sang claude://. Link app nằm sau dấu # nên không gửi lên máy chủ. */
-const OPENER="https://raw.githack.com/dantienhehe/Edit-video/main/open.html";
-const APP_URL=(id,path,body)=>{const repo=LS.get("repoPath").trim(),folder=repo||(isLocal(path)?path.trim():"");
-  const deep="claude://code/new?q="+encodeURIComponent(LOCAL_CMD(id,isLocal(path)?path.trim():"",body))+(folder?"&folder="+encodeURIComponent(folder):"");
-  return OPENER+"#"+encodeURIComponent(deep)};
+/* Thư mục trên máy: trang không mở được app Claude trực tiếp → lưu phiếu, chép lệnh, hiện hướng dẫn mở app Claude (Claude Code) với thư mục đó rồi dán lệnh */
+function appGuide(id,path,cmd){const folder=LS.get("repoPath").trim()||path||"";
+  $("agFolder").textContent=folder||"(thư mục footage)";$("agFoot").textContent=path||"—";$("agCmd").value=cmd;$("agId").textContent=id;
+  $("agRepo").hidden=!!LS.get("repoPath").trim();copyCmd(cmd);$("appGuide").showModal()}
+function copyCmd(cmd){try{navigator.clipboard.writeText(cmd).then(()=>{$("agCopied").textContent="Đã chép lệnh ✓"},()=>{$("agCopied").textContent="Chưa chép được: bấm “Chép lệnh”"})}catch{$("agCopied").textContent="Bấm “Chép lệnh”"}}
 const useApp=path=>isLocal(path)||LS.get("preferApp")==="1";
 $("repoPath").value=LS.get("repoPath");$("preferApp").checked=LS.get("preferApp")==="1";
 $("repoPath").addEventListener("change",()=>LS.set("repoPath",$("repoPath").value.trim()));
 $("preferApp").addEventListener("change",()=>{LS.set("preferApp",$("preferApp").checked?"1":"");nowHint()});
 function nowHint(){const app=useApp($("link").value);$("localHint").hidden=!isLocal($("link").value);
-  $("nowHint").textContent=app?"Mở app Claude trên máy này (Claude Code) để dựng ngay từ thư mục footage, không qua Drive.":"Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm."}
+  $("nowHint").textContent=app?"Lưu phiếu + chép lệnh, rồi dán vào app Claude (Code) trên máy này để dựng ngay từ thư mục footage, không qua Drive.":"Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm."}
 $("link").addEventListener("input",nowHint);
 $("now").onclick=e=>{
   if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){e.preventDefault();say("Thêm link Drive, nội dung hoặc file trước.");$("link").focus();return}
   const id="now"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   const lk=$("link").value.trim(),app=useApp(lk);
   const cmd=app?LOCAL_CMD(id,lk,prompt()):(db?EDIT_CMD(id):prompt());
-  $("now").href=app?APP_URL(id,lk,prompt()):PROJECT_URL+"?q="+encodeURIComponent(cmd);
-  $("now").target="_blank";
+  if(app){e.preventDefault();appGuide(id,isLocal(lk)?lk:"",cmd)}else{$("now").href=PROJECT_URL+"?q="+encodeURIComponent(cmd);$("now").target="_blank"}
   try{navigator.clipboard.writeText(cmd).then(()=>{},()=>{})}catch{}
   if(!db){say("Đã mở Project “Edit video” và chép sẵn yêu cầu. Dán (Ctrl+V) vào ô chat rồi gửi.",1);return}
-  if(app&&!db){say("Đang mở app Claude trên máy. Không mở được: cài app Claude (claude.ai/download) rồi bấm lại, hoặc dán lệnh đã chép vào Claude Code.",1);return}
+  if(app&&!db){say("Chưa lưu được phiếu ở chế độ xem này; lệnh đã chép, làm theo hướng dẫn để chạy trên máy.",1);return}
   const job={...makeJob(),priority:true,now:true,...(app?{local:true,status:"dang",progress:"Đang dựng trên máy (app Claude)"}:{})};
-  db.collection("jobs").doc(id).set(job).then(()=>{say(app?"Đã tạo phiếu và mở app Claude trên máy với thư mục footage. Không thấy app mở: cài app Claude (claude.ai/download), hoặc dán lệnh đã chép vào Claude Code.":"Đã tạo phiếu và mở chat trong Project “Edit video”. Lệnh đã chép sẵn: ô chat trống thì dán (Ctrl+V) rồi gửi.",1);clearForm();setTimeout(()=>showTab("hang-cho",1),600)},
+  db.collection("jobs").doc(id).set(job).then(()=>{say(app?"Đã lưu phiếu và chép lệnh. Làm theo hướng dẫn: mở app Claude → Claude Code → chọn thư mục → dán lệnh.":"Đã tạo phiếu và mở chat trong Project “Edit video”. Lệnh đã chép sẵn: ô chat trống thì dán (Ctrl+V) rồi gửi.",1);clearForm();setTimeout(()=>showTab("hang-cho",1),600)},
     err=>say("Chưa tạo được phiếu ("+(err&&err.code||"lỗi")+"). Trong chat vừa mở, dán yêu cầu từ khung phiếu bên phải."))};
 $("send").onclick=async()=>{
   if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){say("Thêm link Drive, nội dung hoặc file trước khi gửi.");$("link").focus();return}
@@ -528,7 +528,7 @@ function qRender(){
     const acts=[dl?(d.deliver.expired?`<span class="meta">Bản trong trang đã hết hạn — xem Drive</span>`:`<button type="button" class="sm go" data-act="dl" data-id="${id}">Tải video</button>`):"",
       /^https:\/\//.test(d.output||"")?`<a class="sm" href="${esc(d.output)}" target="_blank" rel="noopener">Mở trên Drive</a>`:"",
       d.editor&&d.editor.proxy?`<button type="button" class="sm" data-act="bd" data-id="${id}">Mở Bàn dựng</button>`:"",
-      st!=="xong"?(useApp(d.link)?`<a class="sm blue" href="${esc(APP_URL(j.id,d.link||"",d.prompt||""))}" target="_blank" rel="noopener" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</a>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
+      st!=="xong"?(useApp(d.link)?`<button type="button" class="sm blue" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</button>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
       st==="xong"||st==="sua"||st==="render"?`<button type="button" class="sm" data-act="edit" data-id="${id}">Yêu cầu sửa</button>`:"",
       st==="xong"||st==="can"?`<button type="button" class="sm" data-act="rebuild" data-id="${id}">Dựng lại từ đầu</button>`:""].join("");
     const editBox=openEdit===j.id?`<div class="edit"><textarea id="ed_${id}" placeholder="Ví dụ: bỏ đoạn giới thiệu đầu; chữ INBOX to hơn; nhạc nhỏ lại"></textarea><div class="acts"><button type="button" class="sm go" data-act="saveEdit" data-id="${id}">Gửi yêu cầu sửa</button><button type="button" class="sm" data-act="cancelEdit" data-id="${id}">Huỷ</button></div></div>`:"";
@@ -540,8 +540,7 @@ function qRender(){
 }
 $("queue").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b||!db)return;const id=b.dataset.id,ref=db.collection("jobs").doc(id),job=jobs.find(x=>x.id===id);
   const act=b.dataset.act;
-  if(act==="now"&&b.dataset.app){try{navigator.clipboard.writeText(LOCAL_CMD(id,job&&job.d&&job.d.link||"",job&&job.d&&job.d.prompt||"")).then(()=>{},()=>{})}catch{}
-    const m=document.querySelector(`[data-dl="${id}"]`);if(m)m.textContent="Đang mở app Claude trên máy. Không mở được: cài app Claude hoặc dán lệnh đã chép vào Claude Code.";try{await ref.update({priority:true})}catch{}return}
+  if(act==="now"&&b.dataset.app){const d=job&&job.d||{};appGuide(id,isLocal(d.link)?d.link:"",LOCAL_CMD(id,d.link||"",d.prompt||""));try{await ref.update({priority:true})}catch{}return}
   if(act==="now"){let ok=false;try{navigator.clipboard.writeText(EDIT_CMD(id)).then(()=>{},()=>{});ok=true}catch{}
     const m=document.querySelector(`[data-dl="${id}"]`);if(m)m.textContent=ok?"Đã mở Project “Edit video” và chép sẵn lệnh. Ô chat chưa có lệnh thì dán (Ctrl+V) rồi gửi.":"Đã mở Project “Edit video”. Dán lệnh trong “Xem chi tiết” vào ô chat.";
     try{await ref.update({priority:true})}catch{}return}
@@ -772,6 +771,22 @@ render();showTab(location.hash.slice(1)||"tao");
   db.collection("library").orderBy("createdAt","desc").limit(300).onSnapshot(s=>{lib=s.docs.map(x=>({id:x.id,d:x.data()||{}}));libRender()},()=>{$("lib").innerHTML='<div class="empty">Không đọc được thư viện.</div>'});
 })();
 }
+</script>
+<dialog id="appGuide" aria-labelledby="agT">
+  <h3 id="agT">Chạy phiếu trên máy này</h3>
+  <p class="hint" style="margin-top:0">Phiếu <b id="agId"></b> đã lưu vào hàng chờ (không vào ca đêm). <span id="agCopied"></span></p>
+  <ol>
+    <li>Mở <b>app Claude</b> trên máy → chọn <b>Code</b> (Claude Code).</li>
+    <li>Chọn thư mục làm việc: <code id="agFolder"></code></li>
+    <li>Dán lệnh (<b>Ctrl+V</b> / <b>⌘V</b>) vào ô chat rồi gửi. Claude đọc footage tại <code id="agFoot"></code> và xuất video vào thư mục con <code>da-dung</code>.</li>
+  </ol>
+  <p class="hint" id="agRepo">Mẹo: điền thư mục repo Edit-video trên máy ở mục “Máy này có app Claude?” dưới nút Edit ngay, lần sau chọn thư mục đó để Claude có sẵn công cụ dựng.</p>
+  <textarea id="agCmd" readonly rows="6" style="width:100%;font-size:12.5px"></textarea>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn alt" type="button" id="agCopy" style="width:auto">Chép lệnh</button><button class="btn" type="button" id="agClose" style="width:auto">Xong</button></div>
+</dialog>
+<script>
+document.getElementById("agCopy").onclick=()=>copyCmd(document.getElementById("agCmd").value);
+document.getElementById("agClose").onclick=()=>document.getElementById("appGuide").close();
 </script>
 </body>
 </html>
