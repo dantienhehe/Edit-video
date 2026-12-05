@@ -21,7 +21,7 @@ if [ -n "$MISSING" ]; then
 fi
 
 say "Python packages"
-if ! python3 -c "import manim, edge_tts, piper, sherpa_onnx, midiutil, yaml, soundfile" 2>/dev/null; then
+if ! python3 -c "import manim, edge_tts, piper, sherpa_onnx, midiutil, yaml, soundfile, cv2, onnxruntime, mediapipe" 2>/dev/null; then
   [ "$CHECK" = "--check" ] && echo "python deps missing" || pip install -q --break-system-packages -r requirements.txt 2>&1 | grep -v -E "WARNING|dependency resolver|which is incompatible|requires" || true
 fi
 
@@ -41,7 +41,7 @@ if [ -z "${REMOTION_BROWSER:-}" ]; then
 fi
 
 say "Offline models (Piper voice, Vietnamese ASR)"
-[ -d models/piper-vi-vais1000 ] && [ -d models/asr-vi-zipformer ] && [ -f models/u2net_human_seg.onnx ] && [ -f models/face_yunet.onnx ] || { [ "$CHECK" = "--check" ] && echo "models missing" || bash setup/download_models.sh >/dev/null; }
+[ -d models/piper-vi-vais1000 ] && [ -d models/asr-vi-zipformer ] && [ -f models/u2net_human_seg.onnx ] && [ -f models/face_yunet.onnx ] && [ -f models/hand_landmarker.task ] || { [ "$CHECK" = "--check" ] && echo "models missing" || bash setup/download_models.sh >/dev/null; }
 
 say "Network (premium voices / AI visuals need these domains allowed in claude.ai Settings > Capabilities)"
 for h in generativelanguage.googleapis.com api.elevenlabs.io api.higgsfield.ai speech.platform.bing.com; do

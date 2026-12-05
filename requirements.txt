@@ -28,3 +28,4 @@ midiutil
 rembg[cpu]
 onnxruntime
 gdown>=5
+mediapipe>=0.10.14  # bám tay cho follow: hand (vagent.reel)
