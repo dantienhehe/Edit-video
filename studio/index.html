@@ -464,8 +464,12 @@ Footage nằm trên máy: ${path || "(xem thư mục làm việc)"} — đọc t
 Phiếu ${id} trên trang studio (artifact slug ${SLUG}): có công cụ artifact database thì cập nhật status/progress/pct/reply như CLAUDE.md; không có thì làm theo yêu cầu dưới đây.
 
 ${body}`).slice(0,13500);
+/* trang studio không được mở thẳng claude:// ("This link can't be opened here") → mở trang trung gian open.html (repo, qua raw.githack.com)
+   trong tab mới; trang đó chuyển sang claude://. Link app nằm sau dấu # nên không gửi lên máy chủ. */
+const OPENER="https://raw.githack.com/dantienhehe/Edit-video/main/open.html";
 const APP_URL=(id,path,body)=>{const repo=LS.get("repoPath").trim(),folder=repo||(isLocal(path)?path.trim():"");
-  return "claude://code/new?q="+encodeURIComponent(LOCAL_CMD(id,isLocal(path)?path.trim():"",body))+(folder?"&folder="+encodeURIComponent(folder):"")};
+  const deep="claude://code/new?q="+encodeURIComponent(LOCAL_CMD(id,isLocal(path)?path.trim():"",body))+(folder?"&folder="+encodeURIComponent(folder):"");
+  return OPENER+"#"+encodeURIComponent(deep)};
 const useApp=path=>isLocal(path)||LS.get("preferApp")==="1";
 $("repoPath").value=LS.get("repoPath");$("preferApp").checked=LS.get("preferApp")==="1";
 $("repoPath").addEventListener("change",()=>LS.set("repoPath",$("repoPath").value.trim()));
@@ -479,7 +483,7 @@ $("now").onclick=e=>{
   const lk=$("link").value.trim(),app=useApp(lk);
   const cmd=app?LOCAL_CMD(id,lk,prompt()):(db?EDIT_CMD(id):prompt());
   $("now").href=app?APP_URL(id,lk,prompt()):PROJECT_URL+"?q="+encodeURIComponent(cmd);
-  if(app){$("now").removeAttribute("target")}else $("now").target="_blank";
+  $("now").target="_blank";
   try{navigator.clipboard.writeText(cmd).then(()=>{},()=>{})}catch{}
   if(!db){say("Đã mở Project “Edit video” và chép sẵn yêu cầu. Dán (Ctrl+V) vào ô chat rồi gửi.",1);return}
   if(app&&!db){say("Đang mở app Claude trên máy. Không mở được: cài app Claude (claude.ai/download) rồi bấm lại, hoặc dán lệnh đã chép vào Claude Code.",1);return}
@@ -524,7 +528,7 @@ function qRender(){
     const acts=[dl?(d.deliver.expired?`<span class="meta">Bản trong trang đã hết hạn — xem Drive</span>`:`<button type="button" class="sm go" data-act="dl" data-id="${id}">Tải video</button>`):"",
       /^https:\/\//.test(d.output||"")?`<a class="sm" href="${esc(d.output)}" target="_blank" rel="noopener">Mở trên Drive</a>`:"",
       d.editor&&d.editor.proxy?`<button type="button" class="sm" data-act="bd" data-id="${id}">Mở Bàn dựng</button>`:"",
-      st!=="xong"?(useApp(d.link)?`<a class="sm blue" href="${esc(APP_URL(j.id,d.link||"",d.prompt||""))}" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</a>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
+      st!=="xong"?(useApp(d.link)?`<a class="sm blue" href="${esc(APP_URL(j.id,d.link||"",d.prompt||""))}" target="_blank" rel="noopener" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</a>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
       st==="xong"||st==="sua"||st==="render"?`<button type="button" class="sm" data-act="edit" data-id="${id}">Yêu cầu sửa</button>`:"",
       st==="xong"||st==="can"?`<button type="button" class="sm" data-act="rebuild" data-id="${id}">Dựng lại từ đầu</button>`:""].join("");
     const editBox=openEdit===j.id?`<div class="edit"><textarea id="ed_${id}" placeholder="Ví dụ: bỏ đoạn giới thiệu đầu; chữ INBOX to hơn; nhạc nhỏ lại"></textarea><div class="acts"><button type="button" class="sm go" data-act="saveEdit" data-id="${id}">Gửi yêu cầu sửa</button><button type="button" class="sm" data-act="cancelEdit" data-id="${id}">Huỷ</button></div></div>`:"";
