@@ -164,7 +164,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <div class="step"><div class="lb"><span class="num">3</span>Link, nội dung, ghi chú</div>
         <input type="text" id="title" placeholder="Tiêu đề, ví dụ: 3 lỗi khiến bạn mất điểm ACCA" aria-label="Tiêu đề video">
         <input type="text" id="link" style="margin-top:10px" placeholder="Link Drive, hoặc đường dẫn thư mục trên máy (vd. D:\Video\KOC, /Users/ten/Video/KOC)" aria-label="Link Drive hoặc thư mục trên máy" autocomplete="off" spellcheck="false">
-        <p class="hint" id="localHint" hidden style="margin:6px 0 0">Thư mục trên máy: bấm “Edit ngay” → phiếu được lưu và lệnh được chép; mở <b>app Claude → Code</b>, chọn thư mục này rồi dán lệnh. Claude đọc footage tại chỗ, không cần tải lên Drive. Phiếu này không vào ca đêm.</p>
+        <p class="hint" id="localHint" hidden style="margin:6px 0 0">Thư mục trên máy: bấm “Edit ngay” → phiếu được lưu, lệnh được chép; mở <b>app Claude → Project “Edit video”</b>, chat mới, <b>+ → Thêm thư mục</b> này rồi dán lệnh. Claude đọc footage tại chỗ, không cần tải lên Drive. Phiếu này không vào ca đêm.</p>
         <textarea id="content" style="margin-top:10px" aria-label="Nội dung"></textarea>
         <textarea id="note" style="margin-top:10px;min-height:64px" aria-label="Ghi chú" placeholder="Ghi chú: người xem, CTA, đoạn cần bỏ, tên + chức danh người nói…"></textarea>
         <div id="upWrap" style="margin-top:10px">
@@ -207,10 +207,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <button class="btn" id="send" type="button">Gửi vào hàng chờ</button>
       <a class="btn alt" id="now" href="https://claude.ai/project/01a23d05-5657-7694-9513-dbd174906b44" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Edit ngay</a>
       <p class="hint" style="margin:6px 0 0;text-align:center" id="nowHint">Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm.</p>
-      <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Máy này có app Claude (Claude Code)?</summary>
-        <label class="hint" for="repoPath" style="display:block;margin-top:6px">Thư mục repo Edit-video trên máy này (để trống: Claude mở thẳng thư mục footage)</label>
-        <input type="text" id="repoPath" placeholder="vd. C:\Users\ten\Edit-video hoặc /Users/ten/Edit-video" autocomplete="off" spellcheck="false">
-        <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="preferApp"> Luôn mở bằng app Claude (kể cả link Drive)</label></details>
+      <label class="hint" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:6px"><input type="checkbox" id="preferApp"> Footage nằm trên máy tôi (dựng qua app Claude)</label>
       <p class="msg" id="msg"></p>
     </aside>
   </div>
@@ -461,22 +458,19 @@ function clearForm(){for(const id of ["title","content","link","note"])$(id).val
 /* Mở app Claude trên máy (deep link claude://code/new, Claude Code trong app desktop): footage đọc tại chỗ */
 const isLocal=v=>/^(\/|~\/|[A-Za-z]:[\\/]|\\\\)/.test(String(v||"").trim());
 const LS={get:k=>{try{return localStorage.getItem(k)||""}catch{return ""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-const LOCAL_CMD=(id,path,body)=>(`Phiên Claude Code trên máy người dùng. ${LS.get("repoPath")?"Thư mục làm việc là repo Edit-video: git pull, đọc CLAUDE.md, docs/CONTEXT.md; máy mới thì chạy bash setup/install.sh (Windows: setup/install.ps1) và bash setup/download_models.sh.":"Thư mục làm việc là thư mục footage; repo Edit-video chưa có trên máy thì git clone https://github.com/dantienhehe/Edit-video rồi cài theo setup/install.sh."}
-Footage nằm trên máy: ${path || "(xem thư mục làm việc)"} — đọc trực tiếp, KHÔNG tải lên Drive để dựng. Dựng tại máy bằng python3 -m vagent.reel (docs/REEL.md) hoặc vagent.footage; xuất video vào thư mục con "da-dung" cạnh footage.
-Phiếu ${id} trên trang studio (artifact slug ${SLUG}): có công cụ artifact database thì cập nhật status/progress/pct/reply như CLAUDE.md; không có thì làm theo yêu cầu dưới đây.
+const LOCAL_CMD=(id,path,body)=>(`Gắn repo GitHub dantienhehe/Edit-video vào phiên (clone vào /home/claude/edit-video), cài theo setup/cloud.sh, đọc CLAUDE.md và docs/CONTEXT.md rồi xử lý phiếu ${id} trên trang studio (artifact slug ${SLUG}).
+Footage nằm trên MÁY TÍNH của tôi, thư mục: ${path||"(thư mục tôi vừa thêm vào chat)"} — chat này đã được nối với thư mục đó qua app Claude (Thêm thư mục). Dùng công cụ mcp__remote-devices__ để đọc footage (stage file vào workspace, không bắt tôi tải lên Drive), dựng trên cloud như bình thường, rồi ghi video xong vào thư mục con "da-dung" trong thư mục đó trên máy tôi; vẫn giao trong trang studio (Tải video) và cập nhật phiếu như CLAUDE.md. Chưa thấy công cụ máy tính thì nhắc tôi mở chat này trong app Claude và thêm thư mục.
 
 ${body}`).slice(0,13500);
 /* Thư mục trên máy: trang không mở được app Claude trực tiếp → lưu phiếu, chép lệnh, hiện hướng dẫn mở app Claude (Claude Code) với thư mục đó rồi dán lệnh */
-function appGuide(id,path,cmd){const folder=LS.get("repoPath").trim()||path||"";
-  $("agFolder").textContent=folder||"(thư mục footage)";$("agFoot").textContent=path||"—";$("agCmd").value=cmd;$("agId").textContent=id;
-  $("agRepo").hidden=!!LS.get("repoPath").trim();copyCmd(cmd);$("appGuide").showModal()}
+function appGuide(id,path,cmd){
+  $("agFolder").textContent=path||"(thư mục footage)";$("agCmd").value=cmd;$("agId").textContent=id;copyCmd(cmd);$("appGuide").showModal()}
 function copyCmd(cmd){try{navigator.clipboard.writeText(cmd).then(()=>{$("agCopied").textContent="Đã chép lệnh ✓"},()=>{$("agCopied").textContent="Chưa chép được: bấm “Chép lệnh”"})}catch{$("agCopied").textContent="Bấm “Chép lệnh”"}}
 const useApp=path=>isLocal(path)||LS.get("preferApp")==="1";
-$("repoPath").value=LS.get("repoPath");$("preferApp").checked=LS.get("preferApp")==="1";
-$("repoPath").addEventListener("change",()=>LS.set("repoPath",$("repoPath").value.trim()));
+$("preferApp").checked=LS.get("preferApp")==="1";
 $("preferApp").addEventListener("change",()=>{LS.set("preferApp",$("preferApp").checked?"1":"");nowHint()});
 function nowHint(){const app=useApp($("link").value);$("localHint").hidden=!isLocal($("link").value);
-  $("nowHint").textContent=app?"Lưu phiếu + chép lệnh, rồi dán vào app Claude (Code) trên máy này để dựng ngay từ thư mục footage, không qua Drive.":"Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm."}
+  $("nowHint").textContent=app?"Lưu phiếu + chép lệnh, rồi dán vào chat Project “Edit video” trong app Claude (thêm thư mục footage) để dựng ngay, không qua Drive.":"Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm."}
 $("link").addEventListener("input",nowHint);
 $("now").onclick=e=>{
   if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){e.preventDefault();say("Thêm link Drive, nội dung hoặc file trước.");$("link").focus();return}
@@ -773,14 +767,14 @@ render();showTab(location.hash.slice(1)||"tao");
 }
 </script>
 <dialog id="appGuide" aria-labelledby="agT">
-  <h3 id="agT">Chạy phiếu trên máy này</h3>
+  <h3 id="agT">Dựng từ thư mục trên máy</h3>
   <p class="hint" style="margin-top:0">Phiếu <b id="agId"></b> đã lưu vào hàng chờ (không vào ca đêm). <span id="agCopied"></span></p>
   <ol>
-    <li>Mở <b>app Claude</b> trên máy → chọn <b>Code</b> (Claude Code).</li>
-    <li>Chọn thư mục làm việc: <code id="agFolder"></code></li>
-    <li>Dán lệnh (<b>Ctrl+V</b> / <b>⌘V</b>) vào ô chat rồi gửi. Claude đọc footage tại <code id="agFoot"></code> và xuất video vào thư mục con <code>da-dung</code>.</li>
+    <li>Mở <b>app Claude trên máy tính</b> → Project <b>“Edit video”</b> → chat mới. <a href="https://claude.ai/project/01a23d05-5657-7694-9513-dbd174906b44" target="_blank" rel="noopener">(mở Project trên web)</a></li>
+    <li>Trong ô chat bấm <b>+</b> → <b>Thêm thư mục</b> (Add folder) → chọn <code id="agFolder"></code></li>
+    <li>Dán lệnh (<b>Ctrl+V</b> / <b>⌘V</b>) rồi gửi. Claude đọc footage từ thư mục đó, dựng xong ghi video vào thư mục con <code>da-dung</code> và giao trong Hàng chờ.</li>
   </ol>
-  <p class="hint" id="agRepo">Mẹo: điền thư mục repo Edit-video trên máy ở mục “Máy này có app Claude?” dưới nút Edit ngay, lần sau chọn thư mục đó để Claude có sẵn công cụ dựng.</p>
+  <p class="hint">Chat mở trên web cũng được, nhưng phải mở lại chat đó trong app Claude để thêm thư mục (web không đọc được ổ đĩa).</p>
   <textarea id="agCmd" readonly rows="6" style="width:100%;font-size:12.5px"></textarea>
   <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn alt" type="button" id="agCopy" style="width:auto">Chép lệnh</button><button class="btn" type="button" id="agClose" style="width:auto">Xong</button></div>
 </dialog>
