@@ -135,6 +135,11 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
 @media(max-width:980px){.bench{grid-template-columns:1fr}.stagewrap{position:static}}
 @media(max-width:900px){.two{grid-template-columns:1fr}.ticket{position:static}.steps3{grid-template-columns:1fr}}
 @media(max-width:600px){.mode,.row2{grid-template-columns:1fr}.tabs{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto}.tabs button{flex:none;padding:7px 10px}.job{grid-template-columns:1fr}}
+.hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:430px;overflow:auto;padding:2px}
+.hfc{position:relative;border:1.5px solid #eee;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;font:inherit}
+.hfc .pv{position:relative;aspect-ratio:9/16;background:#f6f6f6}.hfc img,.hfc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hfc .cap{padding:5px 6px 6px;font-size:11.5px;line-height:1.25}.hfc .cap b{display:block;font-size:12px}
+.hfc[aria-pressed="true"]{border-color:#F60354;box-shadow:0 0 0 2px #F6035433}.hfc[aria-pressed="true"]::after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#F60354;color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -180,9 +185,13 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
           <div><h4>Chuyển động máy quay <span class="hint" style="font-weight:500">(chọn nhiều)</span></h4><div class="chips clamp" id="advC"></div></div>
           <div><h4>Chữ động <span class="hint" style="font-weight:500">(chọn nhiều)</span></h4><div class="chips clamp" id="advY"></div></div>
           <div><h4>Look điện ảnh (chọn nhiều)</h4><div class="chips clamp" id="advL"></div></div>
-          <div><h4>Hiệu ứng HyperFrames (448)</h4>
-            <div class="row2"><input type="text" id="hfQ" placeholder="Tìm: glitch, chart, caption, 3d…" aria-label="Tìm hiệu ứng"><select id="hfG" aria-label="Nhóm hiệu ứng"><option value="">Mọi nhóm</option></select></div>
-            <div class="rows" id="hfList" style="max-height:220px"><div class="hint">Mở để tải thư viện…</div></div><div class="tags" id="hfPicked" style="margin-top:6px"></div></div>
+          <div><h4>Hiệu ứng đặc biệt <span class="hint" style="font-weight:500">(chọn nhiều · rê chuột / chạm để xem thử)</span></h4>
+            <div class="chips" id="hfcG" style="margin-bottom:6px"></div>
+            <div class="hfgrid" id="hfCur"><div class="hint">Đang tải…</div></div>
+            <div class="tags" id="hfPicked" style="margin-top:6px"></div>
+            <details id="hfMore" style="margin-top:8px"><summary class="hint" style="cursor:pointer">Xem thêm: toàn bộ 448 hiệu ứng HyperFrames (tên tiếng Anh, chưa có bản xem thử)</summary>
+            <div class="row2" style="margin-top:6px"><input type="text" id="hfQ" placeholder="Tìm: glitch, chart, caption, 3d…" aria-label="Tìm hiệu ứng"><select id="hfG" aria-label="Nhóm hiệu ứng"><option value="">Mọi nhóm</option></select></div>
+            <div class="rows" id="hfList" style="max-height:220px"><div class="hint">Mở để tải thư viện…</div></div></details></div>
         </div>
       </details>
     </form>
@@ -395,13 +404,29 @@ function prompt(){
   const c=$("content").value.trim();if(c||S.mode!=="footage")L.push("","Nội dung:",c||"(dán nội dung ở đây)");
   return L.join("\n");
 }
-let HF=[];
+let HF=[],HFC=[],hfcG="";
+function hfSync(){document.querySelectorAll("#hfCur .hfc").forEach(c=>c.setAttribute("aria-pressed",S.adv.hf.includes(c.dataset.hf)));$("hfPicked").innerHTML=S.adv.hf.map(n=>`<span class="tag p">${esc(hfName(n))}</span>`).join("")}
+function hfName(n){const c=HFC.find(x=>x.n===n);return c?c.t:n}
+function loadHFC(){fetch("media/hf/curated.json").then(r=>r.json()).then(d=>{HFC=Array.isArray(d)?d:[];hfcRender()}).catch(()=>{$("hfCur").innerHTML='<div class="hint">Không tải được hiệu ứng.</div>'})}
+function hfcRender(){const gs=[...new Set(HFC.map(x=>x.g))];
+  $("hfcG").innerHTML=['',...gs].map(g=>`<button type="button" class="chip" data-k="${esc(g)}" aria-pressed="${g===hfcG}">${g?esc(g):"Tất cả"}</button>`).join("");
+  $("hfCur").innerHTML=HFC.filter(x=>!hfcG||x.g===hfcG).map(x=>`<button type="button" class="hfc" data-hf="${esc(x.n)}" aria-pressed="${S.adv.hf.includes(x.n)}" title="${esc(x.d)}"><div class="pv"><img loading="lazy" src="media/hf/${esc(x.n)}.jpg" alt=""></div><div class="cap"><b>${esc(x.t)}</b><span class="meta">${esc(x.d)}</span></div></button>`).join("");
+  $("hfPicked").innerHTML=S.adv.hf.map(n=>`<span class="tag p">${esc(hfName(n))}</span>`).join("")}
+$("hfcG")._get=()=>hfcG;$("hfcG").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;hfcG=b.dataset.k;hfcRender()};
+function hfPlay(card,on){const pv=card.querySelector(".pv");let v=pv.querySelector("video");
+  if(on){if(!v){v=document.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.src="media/hf/"+card.dataset.hf+".mp4";pv.appendChild(v)}v.play().catch(()=>{})}else if(v){v.remove()}}
+$("hfCur").addEventListener("mouseover",e=>{const c=e.target.closest(".hfc");if(c&&!c.contains(e.relatedTarget))hfPlay(c,true)});
+$("hfCur").addEventListener("mouseout",e=>{const c=e.target.closest(".hfc");if(c&&!c.contains(e.relatedTarget))hfPlay(c,false)});
+$("hfCur").onclick=e=>{const c=e.target.closest(".hfc");if(!c)return;const n=c.dataset.hf;S.adv.hf=S.adv.hf.includes(n)?S.adv.hf.filter(x=>x!==n):[...S.adv.hf,n];
+  hfPlay(c,true);if(HF.length)hfRender();else hfSync();render()};
+$("hfMore").addEventListener("toggle",()=>{if($("hfMore").open)loadHF()});
+loadHFC();
 function loadHF(){if(HF.length)return;fetch("media/hf-registry.json").then(r=>r.json()).then(d=>{HF=Array.isArray(d)?d:[];
   $("hfG").innerHTML='<option value="">Mọi nhóm</option>'+[...new Set(HF.map(x=>x.g))].map(g=>`<option>${esc(g)}</option>`).join("");hfRender()}).catch(()=>{$("hfList").innerHTML='<div class="hint">Không tải được thư viện hiệu ứng.</div>'})}
 function hfRender(){const q=$("hfQ").value.trim().toLowerCase(),g=$("hfG").value;
   const list=HF.filter(x=>(!g||x.g===g)&&(!q||(x.n+" "+x.t+" "+x.d).toLowerCase().includes(q))).slice(0,40);
   $("hfList").innerHTML=list.map(x=>`<label class="rw" style="grid-template-columns:22px 1fr;cursor:pointer"><input type="checkbox" class="ck" data-hf="${esc(x.n)}" ${S.adv.hf.includes(x.n)?"checked":""}><span><b>${esc(x.t)}</b> <span class="tag">${esc(x.g)}</span><br><span class="meta">${esc(x.d)}</span></span></label>`).join("")||'<div class="hint">Không có hiệu ứng phù hợp.</div>';
-  $("hfPicked").innerHTML=S.adv.hf.map(n=>`<span class="tag p">${esc(n)}</span>`).join("")}
+  hfSync()}
 $("hfQ").addEventListener("input",hfRender);$("hfG").addEventListener("change",hfRender);
 $("hfList").onchange=e=>{const n=e.target.dataset.hf;if(!n)return;S.adv.hf=e.target.checked?[...S.adv.hf,n]:S.adv.hf.filter(x=>x!==n);hfRender();render()};
 function say(t,ok){$("msg").textContent=t;$("msg").style.color=ok?"#316DD3":"#B7192F"}

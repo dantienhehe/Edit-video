@@ -1,0 +1,219 @@
+[
+{
+"n": "torn-paper-rip",
+"t": "Xé giấy",
+"g": "Chuyển cảnh",
+"d": "Một đường xé giấy chạy ngang, lật sang cảnh mới.",
+"dur": 2.6
+},
+{
+"n": "ink-bleed-reveal",
+"t": "Mực loang",
+"g": "Chuyển cảnh",
+"d": "Vệt mực loang ra rồi hiện nội dung.",
+"dur": 3.5
+},
+{
+"n": "paper-collage-reveal",
+"t": "Ghép giấy",
+"g": "Chuyển cảnh",
+"d": "Các mảnh giấy bay ra để lộ cảnh mới.",
+"dur": 2.8
+},
+{
+"n": "hw-scribble-transition",
+"t": "Nét vẽ tay quét",
+"g": "Chuyển cảnh",
+"d": "Nét bút vẽ tay quét kín khung rồi mở cảnh sau.",
+"dur": 2.2
+},
+{
+"n": "curtain-reveal",
+"t": "Kéo rèm",
+"g": "Chuyển cảnh",
+"d": "Rèm sân khấu kéo ra, đèn rọi vào nội dung.",
+"dur": 2.6
+},
+{
+"n": "split-flap-board",
+"t": "Bảng lật sân bay",
+"g": "Chuyển cảnh",
+"d": "Chữ lật từng ô như bảng giờ bay.",
+"dur": 3.5
+},
+{
+"n": "whiteboard-ink",
+"t": "Vẽ bảng trắng",
+"g": "Chuyển cảnh",
+"d": "Bút vẽ hình ý tưởng trên bảng trắng.",
+"dur": 5
+},
+{
+"n": "marker-highlight",
+"t": "Bút dạ quang",
+"g": "Chữ & phụ đề",
+"d": "Tô dạ quang vào từ khoá trong câu.",
+"dur": 3.5
+},
+{
+"n": "vox-annotate",
+"t": "Ghi chú kiểu Vox",
+"g": "Chữ & phụ đề",
+"d": "Khoanh từ khoá + ghi chú tay bên cạnh.",
+"dur": 4
+},
+{
+"n": "headline-slam",
+"t": "Tiêu đề đập mạnh",
+"g": "Chữ & phụ đề",
+"d": "Tiêu đề đập vào khung, một từ đổi màu.",
+"dur": 3.5
+},
+{
+"n": "char-slam-explode",
+"t": "Chữ nổ tung",
+"g": "Chữ & phụ đề",
+"d": "Từng chữ cái đập vào rồi văng ra.",
+"dur": 3.5
+},
+{
+"n": "count-up",
+"t": "Số đếm lên",
+"g": "Biểu đồ & số liệu",
+"d": "Con số chạy lên rồi dừng đúng giá trị.",
+"dur": 3
+},
+{
+"n": "conic-progress-ring",
+"t": "Vòng tiến độ",
+"g": "Biểu đồ & số liệu",
+"d": "Vòng tròn chạy đến phần trăm.",
+"dur": 3.5
+},
+{
+"n": "star-rating-fill",
+"t": "Sao đánh giá",
+"g": "Biểu đồ & số liệu",
+"d": "Sao lấp đầy đến điểm đánh giá.",
+"dur": 3.5
+},
+{
+"n": "chat-thread",
+"t": "Đoạn chat",
+"g": "Giao diện & con trỏ",
+"d": "Tin nhắn hiện lần lượt như đang chat.",
+"dur": 6
+},
+{
+"n": "typed-prompt",
+"t": "Gõ câu lệnh",
+"g": "Giao diện & con trỏ",
+"d": "Ô nhập gõ từng chữ như đang chat với AI.",
+"dur": 4
+},
+{
+"n": "press-ripple",
+"t": "Bấm nút",
+"g": "Giao diện & con trỏ",
+"d": "Con trỏ bấm nút, gợn sóng, đổi trạng thái.",
+"dur": 2.6
+},
+{
+"n": "cursor-annotate",
+"t": "Con trỏ khoanh vùng",
+"g": "Giao diện & con trỏ",
+"d": "Con trỏ khoanh tròn vùng cần chú ý.",
+"dur": 3
+},
+{
+"n": "native-notification-pop",
+"t": "Thông báo điện thoại",
+"g": "Giao diện & con trỏ",
+"d": "Thông báo bật xuống như iPhone.",
+"dur": 3
+},
+{
+"n": "browser-device-stage",
+"t": "Khung trình duyệt",
+"g": "Giao diện & con trỏ",
+"d": "Màn hình web/điện thoại nổi lên giới thiệu trang.",
+"dur": 4
+},
+{
+"n": "marker-checklist-card",
+"t": "Thẻ checklist bút dạ",
+"g": "Khác",
+"d": "Thẻ tiêu đề + 3 dòng checklist viết bút dạ.",
+"dur": 4.5
+},
+{
+"n": "testimonial-card",
+"t": "Thẻ cảm nhận học viên",
+"g": "Khác",
+"d": "Thẻ trích lời học viên + sao đánh giá.",
+"dur": 4
+},
+{
+"n": "cta-lockup",
+"t": "Khối kêu gọi hành động",
+"g": "Khác",
+"d": "Câu kêu gọi + nút bấm + dòng nhỏ.",
+"dur": 4
+},
+{
+"n": "whip-pan-cut",
+"t": "Lia máy nhanh",
+"g": "Chuyển cảnh",
+"d": "Lia máy thật nhanh, nhoè chuyển động sang cảnh sau.",
+"dur": 1.6
+},
+{
+"n": "per-word-rise",
+"t": "Chữ trồi từng từ",
+"g": "Chữ & phụ đề",
+"d": "Từng từ trồi lên lần lượt.",
+"dur": 3.5
+},
+{
+"n": "shutter-slam",
+"t": "Chữ chớp màn trập",
+"g": "Chữ & phụ đề",
+"d": "Chữ đập vào kèm nhoè màn trập máy ảnh.",
+"dur": 3
+},
+{
+"n": "scramble-reveal",
+"t": "Chữ giải mã",
+"g": "Chữ & phụ đề",
+"d": "Ký tự nhảy loạn rồi ra đúng chữ.",
+"dur": 3
+},
+{
+"n": "kinetic-type-swap",
+"t": "Đổi từ liên tục",
+"g": "Chữ & phụ đề",
+"d": "Một từ trong câu đổi liên tục.",
+"dur": 4
+},
+{
+"n": "spring-pop",
+"t": "Nhãn bật lò xo",
+"g": "Chữ & phụ đề",
+"d": "Nhãn bật lên có quá đà kiểu lò xo.",
+"dur": 2
+},
+{
+"n": "social-proof-card",
+"t": "Thẻ uy tín",
+"g": "Khác",
+"d": "Thẻ thương hiệu + con số người dùng + 3 điểm mạnh.",
+"dur": 4
+},
+{
+"n": "lt-soft-pill",
+"t": "Tên người nói bo tròn",
+"g": "Chữ & phụ đề",
+"d": "Lower third dạng viên thuốc mềm.",
+"dur": 4.5
+}
+]
