@@ -74,11 +74,11 @@ def lower_third(t0, t1, name, role="", **_):
     return [Ov(im, t0, t1, (x, E.H * 0.63), anim="slide_l", out="slide_l", z=3)], [(t0, "swoosh_fast", -12)]
 
 
-def question(t0, t1, text, n=None, **_):
+def question(t0, t1, text, n=None, label=None, **_):
     """thẻ câu hỏi (#n) — phụ đề tự ẩn trong lúc thẻ hiện."""
     card = box_text(text, S(52), "ExtraBold", bg=E.C["white"], fg=E.C["main"], maxw=int(E.W * 0.74), border=E.C["main"])
     if n is not None:
-        b = box_text(f"#{n}", S(46), "Black", bg=E.C["accent"], pad=(26, 12), radius=40)
+        b = box_text(f"CÂU HỎI #{n}" if label is None else f"{label} #{n}", S(38), "Black", bg=E.C["main"], pad=(26, 12), radius=14)
         im = Image.new("RGBA", (card.width, card.height + b.height // 2), (0, 0, 0, 0))
         im.alpha_composite(card, (0, b.height // 2)); im.alpha_composite(b, (40, 0)); card = im
     y = E.H * (0.68 if E.H > E.W else 0.72)
@@ -138,8 +138,9 @@ def checks(t0, t1, items, y=0.18, gap=0.5, marks=None, **_):
     return ovs, sfx
 
 
-def logos(t0, t1, files, y=0.3, gap=0.22, title=None, **_):
-    """hàng logo nảy lần lượt (trên thẻ trắng)."""
+def logos(t0, t1, files, y=0.3, gap=0.22, title=None, style="drop", origin=None, **_):
+    """hàng logo hiện lần lượt (trên thẻ trắng). style: drop (rơi từ trên, chạm nảy) · burst (bung ra từ một điểm
+    — mặc định giữa khung phía dưới, vd. từ tay người nói — bay vòng cung rồi nảy vào chỗ)."""
     ovs, sfx = [], []
     n = len(files); cell = min(int(E.W * 0.86 / max(n, 1)), S(300))
     if title:
@@ -151,7 +152,12 @@ def logos(t0, t1, files, y=0.3, gap=0.22, title=None, **_):
         ImageDraw.Draw(card).rounded_rectangle([0, 0, card.width - 1, card.height - 1], 26, fill=_rgba(E.C["white"]))
         card.alpha_composite(lg, ((card.width - lg.width) // 2, (card.height - lg.height) // 2))
         x = E.W / 2 + (i - (n - 1) / 2) * cell
-        ovs.append(Ov(add_shadow(card, 12, 6, 0.35), t0 + i * gap, t1, (x, E.H * y), anim="drop", out="shrink", z=4))
+        o = Ov(add_shadow(card, 12, 6, 0.35), t0 + i * gap, t1, (x, E.H * y), anim="burst" if style == "burst" else "drop",
+               out="shrink", z=4, dur_in=0.55 if style == "burst" else 0.36)
+        if style == "burst":
+            ox, oy = origin or (0.5, 0.62)
+            o.origin = (E.W * ox - x, E.H * oy - E.H * y)
+        ovs.append(o)
         sfx.append((t0 + i * gap, "pop_high", -14))
     return ovs, sfx
 

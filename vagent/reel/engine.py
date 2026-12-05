@@ -177,6 +177,12 @@ class Ov:
                     e = (k / 0.6) ** 2; dy = -260 * (1 - e); al = clamp01(k * 4); q = 0.12 * e
                 else:
                     u = (k - 0.6) / 0.8; q = -0.22 * math.exp(-5 * u) * math.cos(2 * math.pi * 1.5 * u)
+            elif a == "burst":  # bung ra từ một điểm (origin): bay vòng cung, xoay, phóng to rồi nảy vào chỗ
+                ox, oy = getattr(self, "origin", (0.0, 0.3 * H))
+                u = min(k, 1.0); e = ease_out_back(u, 1.7)
+                dx = ox * (1 - e); dy = oy * (1 - e) - 0.16 * H * math.sin(math.pi * u) * (1 - 0.3 * u)
+                s = 0.25 + 0.75 * ease_out_cubic(u); al = clamp01(k * 5); r += (1 - e) * (-28 if ox > 0 else 28)
+                if k > 1: q = -0.18 * math.exp(-5 * (k - 1)) * math.cos(2 * math.pi * 1.6 * (k - 1))
             elif a == "fade":
                 al = ease_in_out(k)
             elif a == "zoom_in":
@@ -288,6 +294,7 @@ class Seg:
         self.src, self.tin, self.tout, self.cam, self.tr, self.name, self.mirror = src, tin, tout, cam or {}, tr, name, mirror
         self.dur = tout - tin
         self.masks: list = []  # [(npy, src_a, src_b)]
+        self.hands: list = []  # [(npy, src_a, src_b, follow)] — điểm tay cho `follow: hand`
 
 
 def cam_matrix(cam, tr, dur):
@@ -462,6 +469,43 @@ class Captions:
 _MC: dict = {}
 
 
+_HC: dict = {}
+
+
+def _follow(overlays, seg, tt, M):
+    """Dời các lớp `follow: hand` theo điểm tay (đã qua camera M). Cả nhóm giữ nguyên bố cục, neo phía trên bàn tay."""
+    st_src = seg.tin + (tt - seg.out0)
+    groups: dict = {}
+    for o in overlays:
+        fl = getattr(o, "follow", None)
+        if not fl or not (o.t0 - 0.05 <= tt <= o.t1 + 0.05): continue
+        groups.setdefault(getattr(o, "group", id(o)), []).append(o)
+    for g, os_ in groups.items():
+        pt = None
+        for (hf, ha, hb, fl) in seg.hands:
+            if fl == os_[0].follow and ha - 0.02 <= st_src <= hb + 0.02:
+                if hf not in _HC: _HC[hf] = np.load(hf)
+                arr = _HC[hf]; r = arr[min(max(int(round((st_src - ha) * FPS)), 0), len(arr) - 1)]
+                if r[2] > 0.2: pt = (float(r[0]), float(r[1]))
+        for o in os_:
+            if not hasattr(o, "home"): o.home = o.pos
+        a0 = os_[0]
+        if pt is None:
+            continue  # mất dấu tay → giữ nguyên chỗ hiện tại
+        x, y = M @ np.array([pt[0], pt[1], 1.0])
+        # chữ nằm trên lòng bàn tay một chút, như đang "cầm" chữ; giữ trong khung
+        bw = max(o.pos[0] + o.size[0] / 2 for o in os_) - min(o.pos[0] - o.size[0] / 2 for o in os_)
+        bh = max(o.pos[1] + o.size[1] / 2 for o in os_) - min(o.pos[1] - o.size[1] / 2 for o in os_)
+        tx = min(max(x, bw / 2 + 20), W - bw / 2 - 20)
+        ty = min(max(y - bh / 2 - 0.035 * H, bh / 2 + 20), H - bh / 2 - 20)
+        prev = getattr(a0, "fpos", None)
+        if prev is not None:  # quán tính nhẹ: chữ đi theo tay hơi trễ (follow through), không giật
+            tx = prev[0] + (tx - prev[0]) * 0.55; ty = prev[1] + (ty - prev[1]) * 0.55
+        a0.fpos = (tx, ty)
+        dx, dy = tx - a0.home[0], ty - a0.home[1]
+        for o in os_: o.pos = (o.home[0] + dx, o.home[1] + dy)
+
+
 def render(segs, overlays, out_path, captions=None, tr_len=0.3, look=None, leaks=(), flashes=(), frames=None, log=print):
     """frames=None → mp4; frames=[chỉ số] → ghi JPG từng frame (xem nhanh)."""
     look = {"grade": True, "vignette": True, "grain": True} if look is None else look
@@ -493,6 +537,7 @@ def render(segs, overlays, out_path, captions=None, tr_len=0.3, look=None, leaks
         f = fr.astype(np.float32) / 255.0
         M = cam_matrix(seg.cam, tr, seg.dur)
         f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        if seg.hands: _follow(overlays, seg, tt, M)
         act = [o for o in behind if o.t0 <= tt <= o.t1]
         if act:
             st_src = seg.tin + tr; mframe = None

@@ -1,0 +1,86 @@
+[
+{
+"n": "behind",
+"g": "Chữ & tiêu đề",
+"t": "Chữ sau người",
+"d": "Chữ khổng lồ nằm sau người nói, người che một phần chữ.",
+"yaml": "{at: \"<lời>\", do: behind, text: \"ACCA?\"}"
+},
+{
+"n": "follow",
+"g": "Chữ & tiêu đề",
+"t": "Chữ theo tay",
+"d": "Chữ bám theo bàn tay người nói, đi theo cử chỉ.",
+"yaml": "{at: \"<lời>\", do: popup, text: \"Inbox ngay!\", follow: hand}"
+},
+{
+"n": "question",
+"g": "Thẻ & khung",
+"t": "Khung câu hỏi",
+"d": "Thẻ “CÂU HỎI #1” như video anh Kiên; phụ đề tự ẩn khi thẻ hiện.",
+"yaml": "{at: \"<lời>\", do: question, n: 1, text: \"Câu hỏi?\"}"
+},
+{
+"n": "logos_drop",
+"g": "Logo & phần tử nhảy",
+"t": "Logo rơi nảy",
+"d": "Từng logo rơi xuống, chạm thì nén bẹp rồi nảy lại (như 4 logo Big4).",
+"yaml": "{at: \"Big4\", do: logos, files: [assets/logos/pwc.png, …], title: \"4/4 OFFER BIG4\"}"
+},
+{
+"n": "logos_burst",
+"g": "Logo & phần tử nhảy",
+"t": "Logo bung ra",
+"d": "Logo bung ra từ tay người nói, bay vòng cung rồi nảy vào chỗ.",
+"yaml": "{at: \"Big4\", do: logos, files: […], style: burst}"
+},
+{
+"n": "chips",
+"g": "Logo & phần tử nhảy",
+"t": "Nhãn bật lần lượt",
+"d": "Các nhãn màu bật ra từng cái, xếp so le.",
+"yaml": "{at: \"<lời>\", do: chips, items: [\"Tài chính\", \"Kế toán\"]}"
+},
+{
+"n": "hook",
+"g": "Chữ & tiêu đề",
+"t": "Tiêu đề mở đầu",
+"d": "Câu hook to rơi nảy ở đầu video.",
+"yaml": "{at: \"start+0.1\", do: hook, text: \"…\", anim: bounce}"
+},
+{
+"n": "lower_third",
+"g": "Thẻ & khung",
+"t": "Tên người nói",
+"d": "Lower third tên + vai trò, trượt vào.",
+"yaml": "{at: \"<tên>\", do: lower_third, name: \"Anh Kiên\", role: \"Mentor UniACCA\"}"
+},
+{
+"n": "stat",
+"g": "Số liệu",
+"t": "Số liệu đập mạnh",
+"d": "Con số to đập xuống kèm nhãn.",
+"yaml": "{at: \"<lời>\", do: stat, value: \"90%\", label: \"đạt điểm 8+\"}"
+},
+{
+"n": "checks",
+"g": "Thẻ & khung",
+"t": "Checklist tick",
+"d": "Các dòng ✓ bay vào theo lời nói.",
+"yaml": "{at: \"<lời>\", do: checks, items: […], marks: [\"<lời 1>\", \"<lời 2>\"]}"
+},
+{
+"n": "comment_cta",
+"g": "Kêu gọi",
+"t": "Comment “ACCA”",
+"d": "Khung kêu gọi bình luận từ khoá để nhận tài liệu.",
+"yaml": "{at: \"<lời>\", do: comment_cta, keyword: \"HSK\", note: \"…\"}"
+},
+{
+"n": "timer",
+"g": "Số liệu",
+"t": "Đồng hồ đếm giờ",
+"d": "Đồng hồ LED đếm ngược trong lúc nói.",
+"yaml": "{at: \"start\", do: timer, until: \"end\", label: \"GIÂY\"}"
+}
+]

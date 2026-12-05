@@ -1,0 +1,29 @@
+name: chips
+title: Xem thử hiệu ứng
+brand: unigroup
+sub_brand: unitutor
+format: 540x960
+mirror: true
+sources:
+  v: input/k5.mp4
+clips:
+- src: v
+  from: 4.0
+  to: 8.4
+fix:
+  lớp unic: lớp ACCA
+watermark: false
+captions:
+  style: none
+cut:
+  silence: 9
+  fillers: false
+  retakes: false
+beats:
+- at: start+0.2
+  do: chips
+  items:
+  - Tư vấn lộ trình
+  - Hỗ trợ lớp ACCA
+  - Miễn phí
+  until: '+3.8'

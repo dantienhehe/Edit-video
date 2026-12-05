@@ -57,6 +57,8 @@ beats:                         # đồ hoạ neo theo LỜI NÓI (sau khi cắt)
   - {at: "tư vấn", do: chips, items: ["Tư vấn lộ trình", "Hỗ trợ lớp ACCA"], until: "nhé+0.3"}
   - {at: "kiến thức", do: checks, items: [...]}
   - {at: "Big4", do: logos, files: [brand:unitutor, assets/logos/pwc.png], title: "4/4 OFFER BIG4", until: "end"}
+  - {at: "Big4#2", do: logos, files: [...], style: burst, origin: [0.5, 0.62]}   # bung ra từ tay rồi nảy vào chỗ (mặc định: rơi nảy)
+  - {at: "inbox", do: popup, text: "Inbox ngay!", follow: hand}                  # chữ bám theo bàn tay (hand · hand_l · hand_r)
   - {at: "sửa CV", do: video, path: input/cv-record.mp4, until: "+4"}   # dọc: chia đôi khung, đẩy người xuống
   - {at: "90%", do: stat, value: "90%", label: "đạt điểm 8+"}
   - {at: "Big4#2", do: popup, text: "BIG4", color: accent}
@@ -120,3 +122,10 @@ Kiểm thử đầu-cuối (03/12): `reel-synth.yaml` + edits.json mẫu → bui
 3. `sheet` → xem: chữ không che mặt, không tràn, không chồng; sửa beats.
 4. `build` → xem 3–4 khung từ mp4 + đọc dòng DONE (LUFS ≈ −16).
 5. Giao theo quy trình studio (đóng gói, Drive, Sổ dự án). Giữ `reel.yaml` trong `source/` để sửa sau: sửa beat rồi `build` lại.
+
+## Chữ theo tay, thẻ câu hỏi kiểu anh Kiên, logo bung ra
+- `follow: hand` (hoặc `hand_l` / `hand_r`) gắn vào bất kỳ beat nào: chữ/nhóm đồ hoạ đi theo lòng bàn tay, hơi trễ cho mềm, không tràn khung;
+  mất dấu tay thì đứng yên. Cần `models/hand_landmarker.task` + `pip install mediapipe` (`setup/download_models.sh`). Dữ liệu tay cache trong `.reel-cache/hand_*.npy`.
+- `question` có nhãn "CÂU HỎI #n" (đổi chữ bằng `label: "HỎI NHANH"`), giống video anh Kiên.
+- `logos` có `style: burst` (bung ra từ `origin` = [x, y] tỉ lệ khung) bên cạnh kiểu mặc định rơi nảy; `anim: burst` dùng được cho mọi beat.
+- Bản xem thử các hiệu ứng trong studio (Tạo video → Tuỳ chọn thêm → Hiệu ứng người nói): `python3 tools/reel_fx_previews.py [footage] [--only ...] [--force]` → `studio/media/fx/`.

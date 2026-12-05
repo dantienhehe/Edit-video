@@ -16,6 +16,7 @@ import yaml
 
 from .. import brand as brandmod
 from . import cut as cutmod
+from . import hand as handmod
 from . import engine as E
 from . import gfx, seg as segmod
 from . import words as wordsmod
@@ -66,7 +67,7 @@ def load_edits(sp: "Spec") -> dict:
 
 
 TEXT_KEYS = ("text", "items", "value", "label", "name", "role", "title", "headline", "cta", "keyword", "note", "sub")
-MOTION_KEYS = ("anim", "exit")
+MOTION_KEYS = ("anim", "exit", "follow")
 
 
 # ---------- neo thời gian theo lời nói ----------
@@ -348,7 +349,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         if kind == "leak": leaks.append((t0 - 0.3, t0 + 0.5, bt.get("side", "r"))); continue
         if kind == "sfx": sfx.append((t0, bt["name"], bt.get("db", -10))); continue
         t1 = max(t1_, t0 + 0.3)
-        args = {k: v for k, v in bt.items() if k not in ("at", "do", "until", "sfx", "auto", "why", "anim", "exit")}
+        args = {k: v for k, v in bt.items() if k not in ("at", "do", "until", "sfx", "auto", "why", "anim", "exit", "follow")}
         if kind in ("board", "checks") and args.get("marks"):
             args["marks"] = [tl.at(m) for m in args["marks"]]
         if kind == "timer" and "start" not in args:
@@ -388,6 +389,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
             if bt.get("anim"): x.anim = bt["anim"]
             if bt.get("exit"): x.out = bt["exit"]
             x.group = id(bt); x.free = moved or ("y" in bt) or kind in ("behind", "image", "video", "question", "lower_third")
+            if bt.get("follow"): x.follow = str(bt["follow"]); x.free = True
         ovs += o
         beat_ovs.append((bi, kind, bt, o))
         if bt.get("sfx") is not False: sfx += [(a, (bt["sfx"] if isinstance(bt.get("sfx"), str) else n), g) for a, n, g in s]
@@ -463,6 +465,27 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
                 sg.masks.append((str(f), s0, s1))
     elif behind:
         log("⚠ thiếu models/u2net_human_seg.onnx → chữ 'sau người' sẽ nằm trước người (chạy setup/download_models.sh)")
+
+    # 5b) điểm tay cho đồ hoạ `follow: hand`
+    fol = [o for o in ovs if getattr(o, "follow", None)]
+    if fol and handmod.available() and not editor_only:
+        done = set()
+        for sg in segs:
+            if sg.clip < 0: continue
+            for o in fol:
+                a, bb = max(o.t0 - 0.1, sg.out0), min(o.t1 + 0.1, sg.out0 + sg.dur)
+                if bb <= a: continue
+                s0, s1 = sg.tin + a - sg.out0, sg.tin + bb - sg.out0
+                key = (sg.name, round(s0, 2), round(s1, 2), o.follow)
+                if key in done: continue
+                done.add(key)
+                side = {"hand_l": "l", "hand_r": "r"}.get(o.follow, "")
+                f = cache / f"hand_{Path(sg.src).stem}_{s0:.2f}_{s1:.2f}_{side or 'a'}_{W}x{H}.npy"
+                log(f"bám tay {sg.name} {s0:.2f}-{s1:.2f}")
+                handmod.run(Path(sg.src), f, s0, s1, W, H, side=side)
+                sg.hands.append((str(f), s0, s1, o.follow))
+    elif fol:
+        log("⚠ thiếu models/hand_landmarker.task hoặc mediapipe → chữ theo tay đứng yên (chạy setup/download_models.sh)")
 
     music_opt = sp.get("music")
     if music_opt and (ed.get("music") or {}).get("gain") is not None: music_opt = {**music_opt, "gain": float(ed["music"]["gain"])}
