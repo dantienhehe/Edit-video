@@ -161,7 +161,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <div class="step"><div class="lb"><span class="num">2</span>Loại video</div><div class="mode" id="mode"></div></div>
       <div class="step"><div class="lb"><span class="num">3</span>Link, nội dung, ghi chú</div>
         <input type="text" id="title" placeholder="Tiêu đề, ví dụ: 3 lỗi khiến bạn mất điểm ACCA" aria-label="Tiêu đề video">
-        <input type="url" id="link" style="margin-top:10px" placeholder="Link Drive (file hoặc thư mục, để “Bất kỳ ai có đường liên kết”)" aria-label="Link Drive">
+        <input type="text" id="link" style="margin-top:10px" placeholder="Link Drive, hoặc đường dẫn thư mục trên máy (vd. D:\Video\KOC, /Users/ten/Video/KOC)" aria-label="Link Drive hoặc thư mục trên máy" autocomplete="off" spellcheck="false">
+        <p class="hint" id="localHint" hidden style="margin:6px 0 0">Thư mục trên máy: bấm “Edit ngay” để mở <b>app Claude trên máy này</b> (Claude Code) với thư mục đó; Claude đọc footage tại chỗ, không cần tải lên Drive. Phiếu này không vào ca đêm.</p>
         <textarea id="content" style="margin-top:10px" aria-label="Nội dung"></textarea>
         <textarea id="note" style="margin-top:10px;min-height:64px" aria-label="Ghi chú" placeholder="Ghi chú: người xem, CTA, đoạn cần bỏ, tên + chức danh người nói…"></textarea>
         <div id="upWrap" style="margin-top:10px">
@@ -203,7 +204,11 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
       <pre id="cmd"></pre>
       <button class="btn" id="send" type="button">Gửi vào hàng chờ</button>
       <a class="btn alt" id="now" href="https://claude.ai/project/01a23d05-5657-7694-9513-dbd174906b44" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Edit ngay</a>
-      <p class="hint" style="margin:6px 0 0;text-align:center">Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm.</p>
+      <p class="hint" style="margin:6px 0 0;text-align:center" id="nowHint">Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm.</p>
+      <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Máy này có app Claude (Claude Code)?</summary>
+        <label class="hint" for="repoPath" style="display:block;margin-top:6px">Thư mục repo Edit-video trên máy này (để trống: Claude mở thẳng thư mục footage)</label>
+        <input type="text" id="repoPath" placeholder="vd. C:\Users\ten\Edit-video hoặc /Users/ten/Edit-video" autocomplete="off" spellcheck="false">
+        <label class="hint" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="preferApp"> Luôn mở bằng app Claude (kể cả link Drive)</label></details>
       <p class="msg" id="msg"></p>
     </aside>
   </div>
@@ -451,15 +456,35 @@ function makeJob(){const A=S.adv,foot=S.mode==="footage";
     learnName:$("learnName").value.trim().slice(0,80),status:"moi",output:"",reply:"",prompt:prompt().slice(0,70000)}}
 function clearForm(){for(const id of ["title","content","link","note"])$(id).value="";S.files=[];S.fx=[];hfSync();$("upList").textContent="";render()}
 /* Edit ngay: tạo phiếu ưu tiên với id định sẵn, mở chat trong Project (đồng bộ trong cú bấm để không bị chặn tab mới), chép sẵn lệnh */
+/* Mở app Claude trên máy (deep link claude://code/new, Claude Code trong app desktop): footage đọc tại chỗ */
+const isLocal=v=>/^(\/|~\/|[A-Za-z]:[\\/]|\\\\)/.test(String(v||"").trim());
+const LS={get:k=>{try{return localStorage.getItem(k)||""}catch{return ""}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const LOCAL_CMD=(id,path,body)=>(`Phiên Claude Code trên máy người dùng. ${LS.get("repoPath")?"Thư mục làm việc là repo Edit-video: git pull, đọc CLAUDE.md, docs/CONTEXT.md; máy mới thì chạy bash setup/install.sh (Windows: setup/install.ps1) và bash setup/download_models.sh.":"Thư mục làm việc là thư mục footage; repo Edit-video chưa có trên máy thì git clone https://github.com/dantienhehe/Edit-video rồi cài theo setup/install.sh."}
+Footage nằm trên máy: ${path || "(xem thư mục làm việc)"} — đọc trực tiếp, KHÔNG tải lên Drive để dựng. Dựng tại máy bằng python3 -m vagent.reel (docs/REEL.md) hoặc vagent.footage; xuất video vào thư mục con "da-dung" cạnh footage.
+Phiếu ${id} trên trang studio (artifact slug ${SLUG}): có công cụ artifact database thì cập nhật status/progress/pct/reply như CLAUDE.md; không có thì làm theo yêu cầu dưới đây.
+
+${body}`).slice(0,13500);
+const APP_URL=(id,path,body)=>{const repo=LS.get("repoPath").trim(),folder=repo||(isLocal(path)?path.trim():"");
+  return "claude://code/new?q="+encodeURIComponent(LOCAL_CMD(id,isLocal(path)?path.trim():"",body))+(folder?"&folder="+encodeURIComponent(folder):"")};
+const useApp=path=>isLocal(path)||LS.get("preferApp")==="1";
+$("repoPath").value=LS.get("repoPath");$("preferApp").checked=LS.get("preferApp")==="1";
+$("repoPath").addEventListener("change",()=>LS.set("repoPath",$("repoPath").value.trim()));
+$("preferApp").addEventListener("change",()=>{LS.set("preferApp",$("preferApp").checked?"1":"");nowHint()});
+function nowHint(){const app=useApp($("link").value);$("localHint").hidden=!isLocal($("link").value);
+  $("nowHint").textContent=app?"Mở app Claude trên máy này (Claude Code) để dựng ngay từ thư mục footage, không qua Drive.":"Gửi phiếu và mở chat trong Project “Edit video” để Claude dựng ngay, không chờ ca đêm."}
+$("link").addEventListener("input",nowHint);
 $("now").onclick=e=>{
   if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){e.preventDefault();say("Thêm link Drive, nội dung hoặc file trước.");$("link").focus();return}
   const id="now"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  const cmd=db?EDIT_CMD(id):prompt();
-  $("now").href=PROJECT_URL+"?q="+encodeURIComponent(cmd);
+  const lk=$("link").value.trim(),app=useApp(lk);
+  const cmd=app?LOCAL_CMD(id,lk,prompt()):(db?EDIT_CMD(id):prompt());
+  $("now").href=app?APP_URL(id,lk,prompt()):PROJECT_URL+"?q="+encodeURIComponent(cmd);
+  if(app){$("now").removeAttribute("target")}else $("now").target="_blank";
   try{navigator.clipboard.writeText(cmd).then(()=>{},()=>{})}catch{}
   if(!db){say("Đã mở Project “Edit video” và chép sẵn yêu cầu. Dán (Ctrl+V) vào ô chat rồi gửi.",1);return}
-  const job={...makeJob(),priority:true,now:true};
-  db.collection("jobs").doc(id).set(job).then(()=>{say("Đã tạo phiếu và mở chat trong Project “Edit video”. Lệnh đã chép sẵn: ô chat trống thì dán (Ctrl+V) rồi gửi.",1);clearForm();setTimeout(()=>showTab("hang-cho",1),600)},
+  if(app&&!db){say("Đang mở app Claude trên máy. Không mở được: cài app Claude (claude.ai/download) rồi bấm lại, hoặc dán lệnh đã chép vào Claude Code.",1);return}
+  const job={...makeJob(),priority:true,now:true,...(app?{local:true,status:"dang",progress:"Đang dựng trên máy (app Claude)"}:{})};
+  db.collection("jobs").doc(id).set(job).then(()=>{say(app?"Đã tạo phiếu và mở app Claude trên máy với thư mục footage. Không thấy app mở: cài app Claude (claude.ai/download), hoặc dán lệnh đã chép vào Claude Code.":"Đã tạo phiếu và mở chat trong Project “Edit video”. Lệnh đã chép sẵn: ô chat trống thì dán (Ctrl+V) rồi gửi.",1);clearForm();setTimeout(()=>showTab("hang-cho",1),600)},
     err=>say("Chưa tạo được phiếu ("+(err&&err.code||"lỗi")+"). Trong chat vừa mở, dán yêu cầu từ khung phiếu bên phải."))};
 $("send").onclick=async()=>{
   if(!$("content").value.trim()&&!$("link").value.trim()&&!S.files.length){say("Thêm link Drive, nội dung hoặc file trước khi gửi.");$("link").focus();return}
@@ -485,6 +510,7 @@ const who=id=>id?`<span data-uid="${esc(id)}">…</span>`:"";
 const PROJECT_URL="https://claude.ai/project/01a23d05-5657-7694-9513-dbd174906b44";
 const EDIT_CMD=id=>(`Gắn repo GitHub dantienhehe/Edit-video vào phiên (clone vào /home/claude/edit-video), cài theo setup/cloud.sh, đọc CLAUDE.md và docs/CONTEXT.md rồi xử lý phiếu ${id} trên trang studio (artifact slug ${SLUG}). Làm xong cập nhật phiếu và giao video theo CLAUDE.md.`);
 const EDIT_NOW=id=>PROJECT_URL+"?q="+encodeURIComponent(EDIT_CMD(id));
+
 function qRender(){
   const list=jobs.filter(j=>qFilter==="all"||(qFilter==="mine"?j.d.by===me:j.d.status===qFilter));
   if(!list.length){$("queue").innerHTML=`<div class="empty">${jobs.length?"Không có phiếu nào ở mục này.":"Chưa có phiếu nào. Gửi phiếu đầu tiên ở tab Tạo video."}</div>`;return}
@@ -498,7 +524,7 @@ function qRender(){
     const acts=[dl?(d.deliver.expired?`<span class="meta">Bản trong trang đã hết hạn — xem Drive</span>`:`<button type="button" class="sm go" data-act="dl" data-id="${id}">Tải video</button>`):"",
       /^https:\/\//.test(d.output||"")?`<a class="sm" href="${esc(d.output)}" target="_blank" rel="noopener">Mở trên Drive</a>`:"",
       d.editor&&d.editor.proxy?`<button type="button" class="sm" data-act="bd" data-id="${id}">Mở Bàn dựng</button>`:"",
-      st!=="xong"?`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`:"",
+      st!=="xong"?(useApp(d.link)?`<a class="sm blue" href="${esc(APP_URL(j.id,d.link||"",d.prompt||""))}" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</a>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
       st==="xong"||st==="sua"||st==="render"?`<button type="button" class="sm" data-act="edit" data-id="${id}">Yêu cầu sửa</button>`:"",
       st==="xong"||st==="can"?`<button type="button" class="sm" data-act="rebuild" data-id="${id}">Dựng lại từ đầu</button>`:""].join("");
     const editBox=openEdit===j.id?`<div class="edit"><textarea id="ed_${id}" placeholder="Ví dụ: bỏ đoạn giới thiệu đầu; chữ INBOX to hơn; nhạc nhỏ lại"></textarea><div class="acts"><button type="button" class="sm go" data-act="saveEdit" data-id="${id}">Gửi yêu cầu sửa</button><button type="button" class="sm" data-act="cancelEdit" data-id="${id}">Huỷ</button></div></div>`:"";
@@ -510,6 +536,8 @@ function qRender(){
 }
 $("queue").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b||!db)return;const id=b.dataset.id,ref=db.collection("jobs").doc(id),job=jobs.find(x=>x.id===id);
   const act=b.dataset.act;
+  if(act==="now"&&b.dataset.app){try{navigator.clipboard.writeText(LOCAL_CMD(id,job&&job.d&&job.d.link||"",job&&job.d&&job.d.prompt||"")).then(()=>{},()=>{})}catch{}
+    const m=document.querySelector(`[data-dl="${id}"]`);if(m)m.textContent="Đang mở app Claude trên máy. Không mở được: cài app Claude hoặc dán lệnh đã chép vào Claude Code.";try{await ref.update({priority:true})}catch{}return}
   if(act==="now"){let ok=false;try{navigator.clipboard.writeText(EDIT_CMD(id)).then(()=>{},()=>{});ok=true}catch{}
     const m=document.querySelector(`[data-dl="${id}"]`);if(m)m.textContent=ok?"Đã mở Project “Edit video” và chép sẵn lệnh. Ô chat chưa có lệnh thì dán (Ctrl+V) rồi gửi.":"Đã mở Project “Edit video”. Dán lệnh trong “Xem chi tiết” vào ô chat.";
     try{await ref.update({priority:true})}catch{}return}
