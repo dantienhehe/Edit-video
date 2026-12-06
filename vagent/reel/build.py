@@ -540,6 +540,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
         make_proxy(segs, mix, total, out_dir / f"{name}.proxy.mp4", W, H, cache, log)
     except Exception as e:  # noqa: BLE001 — proxy chỉ để xem trước, không chặn bản chính
         log(f"⚠ không tạo được proxy: {e}")
+    mix = _master(mix, log)
     final = out_dir / f"{name}.mp4"
     tmp = out_dir / f"{name}.tmp.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(vid), "-i", str(mix), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
@@ -548,6 +549,17 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     lufs = subprocess.run(["ffmpeg", "-i", str(final), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", lufs)
     log(f"DONE {final} · {W}x{H} · {total:.1f}s · LUFS {m[-1] if m else '?'}")
+    try:  # trợ lý soi lỗi tự chạy sau mỗi lần dựng → <tên>_qc.md cạnh video
+        from .. import qc
+        tlf = out_dir / f"{name}.timeline.json"
+        rep = qc.audit(final, tlf if tlf.exists() else None)
+        (out_dir / f"{name}_qc.md").write_text(qc.report_md(rep), encoding="utf-8")
+        (out_dir / f"{name}_qc.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        log(f"SOI LỖI: {rep['loi']} lỗi, {rep['canh_bao']} cảnh báo → {name}_qc.md")
+        for i in rep["issues"][:8]:
+            log(f"  [{i['muc']}] {'' if i['t'] is None else str(i['t']) + 's · '}{i['loi']}" + (f" → {i['sua']}" if i["sua"] else ""))
+    except Exception as e:  # noqa: BLE001
+        log(f"⚠ soi lỗi: {e}")
     return final
 
 
@@ -673,3 +685,29 @@ def audio(segs, total, sfx, music, cache: Path, voice_gain, passthrough: bool = 
     mix = cache / "mix.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(flt), "-map", "[out]", "-ar", "48000", str(mix)], check=True)
     return mix
+
+
+def _master(mix: Path, log=print) -> Path:
+    """chốt âm lượng: đo LUFS + true peak của bản mix (loudnorm 1 lượt lệch với clip ngắn), bù gain về −16 LUFS,
+    giới hạn đỉnh ~−2 dBFS chừa chỗ cho AAC (đỉnh liên mẫu) → tổng −16 ±0,5, true peak ≤ −1,5 dBTP."""
+    def meas(f):
+        e = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f), "-af", "ebur128=peak=true", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr
+        i = re.findall(r"I:\s+(-?[\d.]+) LUFS", e); p = re.findall(r"Peak:\s+(-?[\d.]+) dBFS", e)
+        return (float(i[-1]) if i else None), (float(p[-1]) if p else None)
+    try:
+        I, P = meas(mix)
+        if I is None or I < -60: return mix
+        if abs(I + 16) <= 0.4 and P is not None and P <= -2.0: return mix
+        cur = mix
+        for k in range(2):
+            out = mix.with_name(mix.stem + f".m{k}.wav")
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(cur), "-af",
+                            f"volume={-16 - I:.2f}dB,alimiter=limit=0.79:attack=1:release=60:level=false", str(out)], check=True)
+            cur = out; I, P = meas(cur)
+            if I is None or abs(I + 16) <= 0.4: break
+        log(f"master: {I:.1f} LUFS · đỉnh {P:.1f} dBTP")
+        return cur
+    except Exception as e:  # noqa: BLE001
+        log(f"⚠ master âm lượng: {e}")
+        return mix

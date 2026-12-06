@@ -27,7 +27,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 3. **Storyboard = `project.yaml`** — mỗi cảnh chọn `type` (bảng dưới). Copy từ `projects/demo/project.yaml` hoặc `templates/projects/*.yaml`.
 4. **Nháp nhanh** — `VAGENT_TTS=piper VAGENT_MANIM_Q=l python -m vagent.build <project.yaml>` → xem `output/*_contact.jpg` + vài frame (`python -m vagent.qc`). Sửa bố cục trước khi render thật.
 5. **Render thật** — `python -m vagent.build <project.yaml>`. Sửa 1 cảnh: `--only s03` (các cảnh khác dùng lại).
-6. **QC** — đọc dòng `DONE` (độ phân giải, LUFS ≈ -16, black_segments = 0), xem contact sheet, mở 2–3 frame ở khoảnh khắc nhiều chữ nhất. Kiểm tra dấu tiếng Việt, chữ tràn khung, phụ đề che nội dung.
+6. **QC (trợ lý soi lỗi)** — build tự chạy `vagent.qc audit` → `<tên>_qc.md` (kỹ thuật, khung đen/đứng hình, im lặng, LUFS/đỉnh; video reel thêm: đồ hoạ tràn khung, đè nhau, che mặt, đọc không kịp, đè phụ đề; có `style` → so nhịp/độ sáng với hồ sơ phong cách). Còn [lỗi] → sửa rồi dựng lại. Sau đó gọi agent `critic` soi bằng mắt (contact sheet + khung ở các mốc audit báo). Tối đa 2 vòng sửa trước khi giao.
 7. **Giao** — file `output/<tên>.mp4` + `.srt`. Bản dọc cho TikTok: đổi `format: vertical` và render lại (không crop bản ngang).
 
 ## Chọn công cụ theo dạng video

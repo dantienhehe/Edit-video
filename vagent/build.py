@@ -357,6 +357,13 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
     (work / "tts_keys.json").write_text(json.dumps(tts_keys, indent=2))
     report = qc.check(final, out_dir / f"{name}_contact.jpg")
     log(f"DONE -> {final}  {report}")
+    try:  # trợ lý soi lỗi: kỹ thuật, khung đen/đứng hình, im lặng, âm lượng (+ so phong cách nếu project có style pack)
+        sty = ROOT / "styles" / str(spec.get("style", "")) if spec.get("style") else None
+        rep = qc.audit(final, None, sty if sty and (sty / "stats.json").exists() else None, faces=False)
+        (out_dir / f"{name}_qc.md").write_text(qc.report_md(rep), encoding="utf-8")
+        log(f"SOI LỖI: {rep['loi']} lỗi, {rep['canh_bao']} cảnh báo → {name}_qc.md")
+    except Exception as e:  # noqa: BLE001
+        log(f"⚠ soi lỗi: {e}")
     return final
 
 
