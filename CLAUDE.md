@@ -50,6 +50,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 | Xem/hiểu một video tham khảo (URL hoặc file) | skill `watch` / `watch-video` | — |
 | **Học phong cách từ 2–3 video mẫu** (phân tích ngược từng cú máy → hồ sơ phong cách + ảnh mẫu → demo 10–15 s trước) | `python3 -m vagent.stylepack` + skill `style-learn`, từ vựng `docs/SHOTS.md` | `style: <key>` |
 | Quảng cáo dọc kiểu hook số liệu | skill `vstep-ads-video-edit` | — |
+| **Video dạy kiến thức có cơ sở học tập**: giải bài mẫu nghĩ thành lời (`worked-example`), lời giải sai → sửa (`erroneous-example`), 3 câu hỏi ôn (`retrieval-quiz`) | recipe tương ứng + 12 skill `edu-*` (CC BY-SA 4.0) · luật dựng `docs/EDU_VIDEO.md` (10 nguyên tắc Mayer, checklist 8 mục) | theo recipe |
 
 ## Footage người nói → video marketing (`python3 -m vagent.reel ...`)
 `draft` (tạo reel.yaml + in lời, tự gợi ý beats) · `suggest` · `transcript` (lời sau cắt) · `sheet` (contact sheet mốc đồ hoạ) · `build` (+ timeline.json, proxy.mp4 cho Bàn dựng) · `editor` (chỉ dữ liệu Bàn dựng). Chỉnh sửa tay từ Bàn dựng: `edits.json` cạnh reel.yaml. Chi tiết: `docs/REEL.md`.

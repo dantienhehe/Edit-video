@@ -26,3 +26,7 @@ Cuối cùng 1 dòng kết luận: **GIAO ĐƯỢC** hoặc **SỬA RỒI SOI L�
 
 ## Vòng sửa (người dựng làm, không phải bạn)
 Sửa → dựng lại đúng cảnh (`--only` / reel build dùng cache) → gọi lại critic. Tối đa 2 vòng; còn lỗi thì giao kèm ghi chú lỗi còn lại trong `reply`.
+
+## C. Sư phạm (video dạy kiến thức) — docs/EDU_VIDEO.md §4
+Chấm 8 mục checklist; nêu mục trượt kèm giây và cách sửa. Đặc biệt soi: đồ hoạ trang trí không mang thông tin (coherence),
+khối chữ lặp nguyên văn lời đọc (redundancy), số/công thức biến mất trước khi đọc kịp (transient), thiếu chỗ người xem phải tự nghĩ.

@@ -1,0 +1,17 @@
+name: erroneous-example
+description: '"Lỗi sai này mất điểm": cho xem lời giải sai, người xem đoán lỗi, chỉ lỗi, sửa, rút luật. Dọc 30–60 giây.'
+brand: unigroup/unitutor
+style: myth-buster
+words: [80, 160]
+defaults: { format: vertical, captions: true }
+basis: [edu-erroneous-example-designer, edu-elaborative-interrogation-generator]
+rules: |
+  docs/EDU_VIDEO.md. Lỗi phải là lỗi THẬT, phổ biến (lấy từ bài chấm, báo cáo giám khảo); không bịa lỗi ngớ ngẩn.
+  Trình tự: lời giải sai trông hợp lý → "Sai ở đâu?" dừng 2 giây → khoanh đúng chỗ sai → lời giải đúng → 1 câu luật để nhớ ("Luôn… trước khi…").
+  Chỗ sai và chỗ đúng cùng vị trí trên hình để so trực tiếp. Không chế giễu người làm sai.
+skeleton:
+  - { id: wrong, type: remotion, params: { composition: TermEquation, props: { title: "Lời giải này đúng không?", terms: ["TODO", { op: "=" }, "TODO (sai)"] } }, narration: "TODO trình bày lời giải sai như thật" }
+  - { id: spot, type: remotion, params: { composition: SectionCard, props: { kicker: "Dừng 2 giây", text: "Sai ở đâu?", mascot: thinking } }, narration: "Sai ở đâu? Bạn thử tìm trong hai giây." }
+  - { id: fix, type: remotion, params: { composition: TermEquation, props: { title: "Sửa lại", terms: ["TODO", { op: "=" }, "TODO (đúng)"] } }, narration: "TODO chỉ lỗi + vì sao sai" }
+  - { id: rule, type: remotion, params: { composition: MascotSay, props: { text: "TODO luật để nhớ", emphasis: "TODO", mascot: point } }, narration: "TODO" }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "TODO", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

@@ -1,0 +1,20 @@
+name: retrieval-quiz
+description: 3 câu hỏi ôn nhanh, mỗi câu đếm ngược rồi hiện đáp án + 1 câu giải thích. Dọc 40–75 giây — cho series ôn thi ACCA/HSK/NCKH.
+brand: unigroup
+style: kinetic-short
+words: [110, 200]
+defaults: { format: vertical, captions: true }
+basis: [edu-retrieval-practice-generator, edu-hinge-question-designer, edu-vocabulary-tiering-tool]
+rules: |
+  docs/EDU_VIDEO.md. Mỗi câu hỏi 3–4 phương án; phương án nhiễu = hiểu lầm phổ biến thật (để chọn sai cũng học được).
+  Hỏi để NHỚ LẠI, không hỏi mẹo. Đếm ngược 3 giây (sfx tick) trước đáp án. Giải thích ≤ 1 câu vì sao đúng, 1 câu vì sao phương án nhiễu sai.
+  Kết: "Bạn đúng mấy câu? Comment số câu" + CTA. Câu hỏi lấy từ nội dung đã dạy trong video trước của series (spaced practice).
+skeleton:
+  - { id: intro, type: remotion, params: { composition: KineticTitle, props: { words: ["3", "câu", "hỏi", "TODO"], highlight: [0] } }, narration: "TODO" }
+  - { id: q1, type: manim, params: { scene: Bullets, title: "Câu 1: TODO", items: ["A. TODO", "B. TODO", "C. TODO"] }, narration: "TODO đọc câu hỏi. Ba, hai, một.", sfx: [{ file: tick, at: 4 }, { file: tick, at: 5 }, { file: tick, at: 6 }] }
+  - { id: a1, type: remotion, params: { composition: MascotSay, props: { text: "Đáp án: TODO", emphasis: "TODO", mascot: happy } }, narration: "TODO" }
+  - { id: q2, type: manim, params: { scene: Bullets, title: "Câu 2: TODO", items: ["A. TODO", "B. TODO", "C. TODO"] }, narration: "TODO" }
+  - { id: a2, type: remotion, params: { composition: MascotSay, props: { text: "Đáp án: TODO", emphasis: "TODO", mascot: happy } }, narration: "TODO" }
+  - { id: q3, type: manim, params: { scene: Bullets, title: "Câu 3: TODO", items: ["A. TODO", "B. TODO", "C. TODO"] }, narration: "TODO" }
+  - { id: a3, type: remotion, params: { composition: MascotSay, props: { text: "Đáp án: TODO", emphasis: "TODO", mascot: cheer } }, narration: "TODO" }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "Bạn đúng mấy câu?", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

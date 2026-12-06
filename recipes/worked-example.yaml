@@ -1,0 +1,19 @@
+name: worked-example
+description: Giải 1 bài mẫu từng bước (ACCA/CFA/thống kê/NCKH) theo kiểu "nghĩ thành lời", cuối video để người xem tự làm bước cuối. 16:9 hoặc 9:16, 60–150 giây.
+brand: unigroup/unitutor
+style: grid-academic
+words: [150, 380]
+defaults: { format: landscape, captions: true }
+basis: [edu-worked-example-fading-designer, edu-think-aloud-script-generator, edu-cognitive-load-analyser]
+rules: |
+  docs/EDU_VIDEO.md. Đề bài trên hình suốt cảnh giải (thông tin không được trôi mất). Mỗi bước: NÓI LÝ DO chọn bước này ("vì đề hỏi…, nên…"),
+  không chỉ đọc phép tính. Tối đa 4 bước, mỗi bước 1 cảnh. Bước cuối: đặt câu hỏi, dừng 3 giây ("bạn thử tính…"), rồi mới hiện đáp án.
+  Kết: 1 câu "mẹo nhận dạng dạng bài" + CTA. Số liệu đề bài tự tính lại bằng code trước khi dựng.
+skeleton:
+  - { id: problem, type: remotion, params: { composition: SectionCard, props: { kicker: "Bài mẫu", text: "TODO đề bài rút gọn", mascot: thinking } }, narration: "TODO đọc đề + câu hỏi" }
+  - { id: plan, type: manim, params: { scene: Process, title: "Cách làm", steps: ["TODO bước 1", "TODO bước 2", "TODO bước 3"] }, narration: "TODO nghĩ thành lời: mình sẽ làm gì và vì sao" }
+  - { id: step1, type: remotion, params: { composition: TermEquation, props: { title: "Bước 1", terms: ["TODO", { op: "=" }, "TODO"] } }, narration: "TODO" }
+  - { id: step2, type: remotion, params: { composition: TermEquation, props: { title: "Bước 2", terms: ["TODO", { op: "=" }, "TODO"] } }, narration: "TODO" }
+  - { id: your-turn, type: remotion, params: { composition: MascotSay, props: { text: "Bước cuối, bạn thử tính: TODO", emphasis: "bạn thử", mascot: point } }, narration: "TODO câu hỏi, rồi 'dừng video ba giây'" }
+  - { id: answer, type: remotion, params: { composition: StatReveal, props: { value: 0, label: "TODO đáp án" } }, narration: "TODO đáp án + vì sao" }
+  - { id: cta, type: remotion, params: { composition: EndCard, props: { headline: "TODO mẹo nhận dạng", cta: "TODO", contact: auto, mascot: thumbs_up } }, narration: "TODO" }

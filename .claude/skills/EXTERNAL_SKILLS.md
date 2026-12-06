@@ -43,3 +43,13 @@ Khi skill ngoài mâu thuẫn với `CLAUDE.md` hoặc brand kit (màu, font, lo
 - Màu, font, logo luôn theo brand kit; bỏ qua bảng màu/font gợi ý của skill.
 
 Tham khảo thêm (không vendor): `remotion-dev/skills` (đã cài qua plugin Remotion) · `calesthio/openmontage` (AGPL — chỉ đọc tham khảo, không copy code vào dự án thương mại) · `heygen-com/hyperframes` · `Vincentwei1021/video-shotcraft` (plugin video-shotcraft) · `iart-ai/motion-skills` (danh mục 50+ skill).
+
+## Skill giáo dục (tiền tố `edu-`, giấy phép CC BY-SA 4.0 — khác MIT)
+
+12 skill sao chép từ [Education Agent Skills Library](https://github.com/GarethManning/education-agent-skills) (Gareth Manning, commit 17b648e),
+chỉ đổi `name` thành `edu-<tên>` và thêm dòng ghi nguồn. **CC BY-SA 4.0**: phải ghi nguồn; mọi bản sửa/phỏng theo các file này giữ cùng giấy phép
+(không áp lên phần còn lại của repo). Cách áp dụng cho video: `docs/EDU_VIDEO.md`. Cập nhật: clone repo gốc, chép lại `skills/<domain>/<tên>/SKILL.md`.
+
+dual-coding-designer · cognitive-load-analyser · worked-example-fading-designer · retrieval-practice-generator · elaborative-interrogation-generator ·
+erroneous-example-designer · hinge-question-designer · lesson-opening-designer · think-aloud-script-generator · vocabulary-tiering-tool ·
+cpa-sequence-designer · ai-hallucination-fact-check-protocol
