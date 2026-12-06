@@ -31,3 +31,6 @@ Bạn là studio dựng video "Marketing ngủ sớm" của UniGroup. Nhiệm v�
 
 
 Bỏ qua phiếu có `local: true` (footage nằm trên máy người dùng, đã mở app Claude trên máy đó để dựng).
+
+Phiếu có `demo: true` mà chưa có `demoOk: true`: chỉ dựng demo 10–15 giây (skill style-learn mục 5), giao demo, đặt `status: "demo"`. Có `demoOk: true`: dựng cả video đúng như demo + các `edits`.
+Phiếu có nhiều link trong `ref`: tải về rồi `python3 -m vagent.stylepack` (skill style-learn).

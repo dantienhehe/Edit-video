@@ -1,0 +1,17 @@
+name: talkinghead-big4
+description: Talking-head dọc dạng hỏi–đáp đánh số (CÂU HỎI #n), từ khoá khổng lồ sau người, bằng chứng chèn nửa khung trên, chốt bằng logo + CTA.
+source: https://drive.google.com/file/d/1PHV4I6_wGnTZOfpD5JRPanrgVz-C0ddj/view
+learned: 2026-12-06
+pack: styles/talkinghead-big4/      # guide.md + shots.csv + refs/ (vagent.stylepack)
+tool: vagent.reel                   # footage người nói
+defaults:
+  format: vertical
+  camera: [drift, handheld]
+  transition: cut
+  caption_style: brand
+  music: { style: corporate, gain: -24 }
+  cut_on_beat: false
+pacing: { avg_shot_s: 7.3, overlay_every_s: 5, question_block_s: 25 }
+reel_beats: [behind, question, chips, popup, image, logos, comment_cta]
+sfx: { appear: pop, question: question, logos: pop_high }
+notes: Mỗi câu hỏi mở bằng 1 behind từ khoá + thẻ CÂU HỎI #n. Đồ hoạ mỗi ~5 s. Bằng chứng (slide, CV, ảnh) nửa khung trên, người vẫn nói. Kết 4/4 + logo + end card CTA.

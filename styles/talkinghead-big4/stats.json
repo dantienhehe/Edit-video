@@ -1,0 +1,35 @@
+[
+ {
+  "video": "Bi kip 4-4 Offer Big4 - anh Kien 9x16.mp4",
+  "tag": "bi-kip-4-4-offer-big4-an",
+  "w": 1080,
+  "h": 1920,
+  "ty_le": "1080:1920",
+  "thoi_luong": 131.7,
+  "so_cu_may": 18,
+  "do_dai_tb": 7.32,
+  "do_dai_trung_vi": 6.37,
+  "cu_may_ngan_nhat": 0.27,
+  "cu_may_dai_nhat": 19.27,
+  "cat_moi_phut": 7.7,
+  "chuyen_dong": {
+   "đẩy vào": 1,
+   "rung tay": 5,
+   "kéo ra": 1,
+   "tĩnh": 11
+  },
+  "chuyen_canh": {
+   "cắt": 16,
+   "loé trắng": 1
+  },
+  "co_canh": {
+   "trung cận": 17,
+   "không người": 1
+  },
+  "tempo_bpm": 112.3,
+  "ty_le_cat_theo_nhip": 0.53,
+  "ngau_nhien_trung_nhip": 0.3,
+  "do_sang_tb": 0.52,
+  "bao_hoa_tb": 0.27
+ }
+]
