@@ -1,0 +1,21 @@
+name: visual-math
+description: Video thuần hình ảnh giải thích 1 câu hỏi toán/khái niệm bằng hình động liên tục (không người, không B-roll), 16:9, 1–10 phút chia chương. Mẫu projects/visual-math-demo.
+brand: unigroup
+style: visual-math
+words: [120, 2400]
+defaults: { format: landscape, captions: false, transition: fade, music: { style: calm, gain: -27 }, voice: nam-saigon }
+example: projects/visual-math-demo/project.yaml
+rules: |
+  1 câu hỏi lớn (bí ẩn, đời thường) → 4–8 chương, mỗi chương 1 phép đo + 1 hình chính, kết bằng tóm tắt 3 ý.
+  Ngôi thứ nhất, kể tình huống quen trước rồi mới vào toán; câu ngắn, câu hỏi tu từ; ~3,5–4 từ/giây.
+  Mọi con số phải TÍNH ĐƯỢC (đếm, xác suất, Markov, kỳ vọng, lãi kép…): viết code tính khi soạn kịch bản, ghi cách tính vào mô tả.
+  Mỗi khái niệm 1 màu vai trò (accent3 / accent2 / accent) giữ cả video. Tái dùng cùng hình qua nhiều cảnh (cùng labels/steps) cho liền mạch.
+  Không mascot, không ảnh stock. Phụ đề giao .srt (không đốt vào hình).
+skeleton:
+  - { id: hook, type: manim, params: { file: templates/manim/visual_math.py, scene: VMHook, text: "TODO câu hỏi", highlight: "TODO từ khoá", kicker: "TODO" }, narration: "TODO" }
+  - { id: c1, type: manim, params: { file: templates/manim/visual_math.py, scene: VMChapter, n: 1, title: "TODO" }, narration: "TODO" }
+  - { id: count, type: manim, params: { file: templates/manim/visual_math.py, scene: VMGridToBars, rows: [1, 2, 3], cols: [1, 2, 3], op: sum }, narration: "TODO" }
+  - { id: formula, type: manim, params: { file: templates/manim/visual_math.py, scene: VMEquation, terms: [{ t: "TODO", role: accent3 }, { t: "×" }, { t: "TODO", role: accent2 }], result: { t: "TODO", role: accent } }, narration: "TODO" }
+  - { id: process, type: manim, params: { file: templates/manim/visual_math.py, scene: VMLoopHeat, labels: ["TODO"], steps: [[1]] }, narration: "TODO" }
+  - { id: compare, type: manim, params: { file: templates/manim/visual_math.py, scene: VMCompare, left: { label: "TODO", count: 5, each: 1 }, right: { label: "TODO", count: 2, each: 3 } }, narration: "TODO" }
+  - { id: recap, type: manim, params: { file: templates/manim/visual_math.py, scene: VMRecap, items: ["TODO", "TODO", "TODO"] }, narration: "TODO" }

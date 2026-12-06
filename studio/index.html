@@ -299,7 +299,8 @@ const STYLES=[
  {k:"paper-explainer",n:"Giấy giải thích",d:"Nền giấy ấm, sticker tiêu đề, biểu đồ động, mũi tên vẽ tay, thẻ trích dẫn."},
  {k:"stickman",n:"Hoạt hình que",d:"Nhân vật que màu thương hiệu diễn theo lời dẫn."},
  {k:"kinetic-short",n:"Chữ động nhịp nhanh",d:"Dọc, chữ lớn, số liệu đếm, mascot CTA — cho TikTok/Reels."},
- {k:"myth-buster",n:"Hiểu lầm vs Sự thật",d:"Dọc, ngắt nhịp mạnh mỗi 2–4 giây, chữ đập, máy giật nhẹ."}];
+ {k:"myth-buster",n:"Hiểu lầm vs Sự thật",d:"Dọc, ngắt nhịp mạnh mỗi 2–4 giây, chữ đập, máy giật nhẹ."},
+ {k:"visual-math",n:"Visual Math",d:"Thuần hình ảnh, không người: bảng → phân phối, vòng + cột nhiệt, phương trình chữ nhiều màu."}];
 const RECIPES=[
  {k:"free",n:"Tự do",d:"Claude chọn bố cục theo nội dung."},
  {k:"nckh-60s",n:"Newbie NCKH 60s",d:"1 kỹ năng viết học thuật ~60 giây.",b:"uniwrite",s:"grid-academic",f:"16:9",dur:"60s"},
@@ -308,7 +309,8 @@ const RECIPES=[
  {k:"myth-fact-45s",n:"Hiểu lầm vs Sự thật",d:"Bóc 2–3 hiểu lầm phổ biến, mỗi cái một cảnh đập + một cảnh sửa, 35–50 giây.",s:"myth-buster",f:"9:16",dur:"60s"},
  {k:"top3-countdown-40s",n:"Top 3 đếm ngược",d:"Hook \"Ngừng làm X\", số 3 → 2 → 1, 30–45 giây.",s:"kinetic-short",f:"9:16",dur:"30s"},
  {k:"story-stickman",n:"Kể chuyện stickman",d:"Tình huống/mẹo bằng nhân vật que.",s:"stickman",f:"16:9",dur:"60s"},
- {k:"explainer-long",n:"Giải thích dài",d:"5–20 phút kiểu YouTube, chia chương.",s:"paper-explainer",f:"16:9",dur:"10-20p"}];
+ {k:"explainer-long",n:"Giải thích dài",d:"5–20 phút kiểu YouTube, chia chương.",s:"paper-explainer",f:"16:9",dur:"10-20p"},
+ {k:"visual-math",n:"Visual Math (thuần hình ảnh)",d:"Giải thích 1 câu hỏi toán/tài chính bằng hình động liên tục, không người, chia chương; số liệu phải tính được.",s:"visual-math",f:"16:9",dur:"3-5p"}];
 const FORMATS=[["9:16","Dọc 9:16"],["16:9","Ngang 16:9"],["1:1","Vuông 1:1"],["4:5","4:5 Feed"]];
 const DURS=[["30s","~30 giây",30],["60s","~1 phút",60],["90s","~1,5 phút",90],["3-5p","3–5 phút",240],["10-20p","10–20 phút",900]];
 const VOICES=[{k:"nam-saigon",n:"★ Nam Sài Gòn",h:"Giọng mặc định đã duyệt (Gemini)."},{k:"nu-saigon",n:"★ Nữ Sài Gòn",h:"Nữ miền Nam, trẻ, ấm (Gemini)."},{k:"nu-bac",n:"★ Nữ Bắc",h:"Nữ miền Bắc, rõ ràng (Gemini)."},{k:"gemini",n:"Gemini tự chọn",h:"Claude chọn giọng hợp nội dung."},{k:"eleven",n:"ElevenLabs",h:"Giống người thật nhất, cần key."},{k:"file",n:"File ghi âm của tôi",h:"Tải file hoặc dán link Drive."},{k:"piper",n:"Piper nháp",h:"Chỉ để duyệt bố cục."}];
@@ -324,6 +326,7 @@ const GAL=[
  {id:"nckh",n:"Abstract 250 từ — UniWrite",t:"Lưới học thuật · highlight",tags:[["16:9",""],["54 giây","y"]],r:"nckh-60s"},
  {id:"paper",n:"Giá trị thời gian của tiền — UniTutor",t:"Nền giấy · biểu đồ động",tags:[["16:9",""],["46 giây","y"]],r:"free",s:"paper-explainer",b:"unitutor"},
  {id:"stickman",n:"Deadline khoá luận — stickman",t:"Hoạt hình que",tags:[["16:9",""],["19 giây","y"]],r:"story-stickman",b:"uniwrite"},
+ {id:"visualmath",n:"Đổ 2 xúc xắc: vì sao 7 hay ra nhất? — Visual Math",t:"Thuần hình ảnh · bảng → phân phối · vòng + cột nhiệt",tags:[["16:9",""],["34 giây","y"]],r:"visual-math"},
  {id:"acca",n:"3 lỗi mất điểm ACCA — dọc",t:"Chữ động · mascot CTA",tags:[["9:16",""],["16 giây","y"]],r:"acca-tip-30s"},
  {id:"kien",n:"Bí kíp 4/4 Offer Big4 — Tutor Trung Kiên",t:"Footage người nói · UniTutor ACCA",tags:[["9:16",""],["57 giây","y"],["footage",""]],foot:1,b:"unitutor",ref:"https://drive.google.com/file/d/1PHV4I6_wGnTZOfpD5JRPanrgVz-C0ddj/view",note:"Dựng theo mẫu “Bí kíp 4/4 Offer Big4 — Tutor Trung Kiên”: tiêu đề hook đầu video, lower third tên + vai trò, cắt gọn theo lời, phụ đề từng từ."},
  {id:"hsk86",n:"Học tiếng Trung online cho SV UEH — 86HSK (MNS-003 v5)",t:"KOC nói chuyện · chữ sau người · đánh số 01–05",tags:[["9:16",""],["73 giây","y"],["footage",""]],foot:1,ref:"https://drive.google.com/drive/folders/1ZUcqpM-OFI0iMr3-boxmz6gpExTmf476",

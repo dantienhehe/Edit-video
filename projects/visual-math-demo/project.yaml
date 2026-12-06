@@ -1,0 +1,43 @@
+# Mẫu "Visual Math" — video thuần hình ảnh giải thích một ý toán bằng hình động liên tục (không người, không B-roll),
+# theo brand guideline UniGroup (nền trắng + lưới, Montserrat, chỉ màu brand). Học dạng video từ kênh visual math (xem styles/visual-math/guide.md).
+title: "Đổ 2 xúc xắc: vì sao 7 hay ra nhất?"
+brand: unigroup
+sub_brand: unitutor
+style: visual-math
+format: landscape
+output: visual_math_demo
+voice: { engine: edge, name: vi-VN-NamMinhNeural, rate: "+8%", lang: vi }
+music: { style: calm, gain: -27 }
+captions: false             # dạng visual math: hình là chính, phụ đề giao file .srt riêng (bật CC trên YouTube)
+transition: fade
+scenes:
+  - id: hook
+    type: manim
+    params: { file: templates/manim/visual_math.py, scene: VMHook, text: "Đổ hai xúc xắc, tổng nào hay ra nhất?", highlight: "hay ra nhất", kicker: "Toán trong trò chơi" }
+    narration: "Đổ hai viên xúc xắc rồi cộng lại. Tổng nào hay ra nhất? Hai, bảy, hay mười hai?"
+  - id: grid
+    type: manim
+    params: { file: templates/manim/visual_math.py, scene: VMGridToBars, rows: [1, 2, 3, 4, 5, 6], cols: [1, 2, 3, 4, 5, 6], op: sum }
+    narration: "Viết ra cả ba mươi sáu khả năng. Những ô cùng tổng nằm trên một đường chéo. Gom chúng lại thành cột, tổng bảy cao nhất, sáu trên ba mươi sáu."
+  - id: eq
+    type: manim
+    params: { file: templates/manim/visual_math.py, scene: VMEquation, terms: [{ t: "6 cách ra 7", role: accent }, { t: "÷" }, { t: "36 khả năng", role: accent3 }], result: { t: "≈ 16,7%", role: accent }, note: "Tổng 2 hoặc 12 chỉ có 1 cách: ≈ 2,8%" }
+    narration: "Sáu chia ba mươi sáu, khoảng mười sáu phẩy bảy phần trăm. Trong khi tổng hai hay mười hai chỉ có đúng một cách."
+  - id: loop
+    type: manim
+    params:
+      file: templates/manim/visual_math.py
+      scene: VMLoopHeat
+      labels: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+      counter: "Lượt"
+      steps:
+        - [2.8, 0.0, 2.8, 5.6, 8.3, 11.1, 13.9, 16.7, 13.9, 11.1, 8.3, 5.6]
+        - [9.7, 10.8, 11.3, 10.8, 9.7, 8.3, 6.9, 5.9, 5.4, 5.9, 6.9, 8.3]
+        - [8.3, 7.7, 7.3, 7.1, 7.3, 7.7, 8.3, 8.9, 9.4, 9.5, 9.4, 8.9]
+        - [8.1, 8.3, 8.6, 8.8, 8.8, 8.8, 8.6, 8.3, 8.1, 7.9, 7.8, 7.9]
+      caption: "Đi vòng 12 ô: sau vài lượt, ô nào cũng ≈ 8,3%"
+    narration: "Giờ cho quân cờ đi vòng quanh mười hai ô. Lượt đầu, ô số bảy đông nhất. Nhưng chỉ sau vài lượt, các cột san bằng, ô nào cũng khoảng tám phẩy ba phần trăm."
+  - id: recap
+    type: manim
+    params: { file: templates/manim/visual_math.py, scene: VMRecap, title: "Tóm lại", items: ["Một lần đổ: tổng 7 hay ra nhất", "Đếm khả năng, đừng đoán", "Về lâu dài, mọi ô như nhau"] }
+    narration: "Tóm lại: một lần đổ thì bảy là vua. Muốn biết chắc, hãy đếm khả năng thay vì đoán. Và đi đủ lâu, mọi ô đều như nhau."

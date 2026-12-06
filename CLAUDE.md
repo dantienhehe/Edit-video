@@ -35,6 +35,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 | Cần | Dùng | `type` trong yaml |
 |---|---|---|
 | Tiêu đề, gạch đầu dòng, công thức, sơ đồ quy trình, biểu đồ cột, so sánh, trích dẫn | Manim lecture kit | `manim` + `scene: TitleCard/Bullets/Formula/Process/BarChart_/Compare/Quote` |
+| **Video thuần hình ảnh kiểu Visual Math** (không người: bảng khả năng → phân phối, vòng/chu trình + cột nhiệt, phương trình chữ nhiều màu, lượng × giá trị, chương, tổng kết) | Manim visual kit, recipe `visual-math`, style `visual-math` | `manim` + `file: templates/manim/visual_math.py` + `scene: VMHook/VMChapter/VMEquation/VMGridToBars/VMBarsMorph/VMLoopHeat/VMCompare/VMRecap` |
 | Toán/khoa học động phức tạp (đồ thị hàm, hình học, biến đổi) | Viết Manim scene riêng | `manim` + `file: my_scene.py` + `scene: TênClass` |
 | **B-roll kiểu video giải thích nền giấy** (sticker tiêu đề, biểu đồ động, mũi tên vẽ tay, mascot nói, trích dẫn) | Remotion explainer kit | `remotion` + `composition: SectionCard / MascotSay / Bars / Donut / Lines / TermEquation / QuoteCard / IconCards / StatChips / ImageCallout / EndCard` (props mẫu: `templates/remotion/src/Root.tsx`) |
 | **Giải thích học thuật / cấu trúc văn bản** (6 phần → 3 câu hỏi, nhãn + câu ví dụ có highlight, phát hiện → hàm ý, checklist) | Remotion academic kit | `remotion` + `composition: SixToThree / AbstractPart / FindingsMap / CheckChain` (mẫu: `projects/abstract-uniwrite/project.yaml`) |

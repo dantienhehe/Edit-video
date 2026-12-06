@@ -1,0 +1,18 @@
+name: visual-math
+description: Video thuần hình ảnh giải thích toán/khái niệm bằng hình động liên tục (không người, không B-roll), màu mã hoá khái niệm, theo brand.
+learned: 2026-12-06
+pack: styles/visual-math/          # guide.md (phân tích dạng video gốc + luật dựng)
+tool: manim                        # templates/manim/visual_math.py (VMHook, VMChapter, VMEquation, VMGridToBars, VMBarsMorph, VMLoopHeat, VMCompare, VMRecap)
+theme: { bgStyle: grid, decor: false }
+defaults:
+  format: landscape
+  transition: fade
+  music: { style: calm, gain: -27 }
+  captions: false          # không đốt phụ đề vào hình (che đồ hoạ); giao .srt cho CC
+  lead: 0.2
+  tail: 0.45
+compositions: [VMHook, VMChapter, VMEquation, VMGridToBars, VMBarsMorph, VMLoopHeat, VMCompare, VMRecap]
+pacing: { words_per_s: 3.6, scene_s: [6, 14], chapter_every_s: 60 }
+notes: >
+  Không cắt cảnh khi có thể biến hình: cùng một vật thể đi xuyên nhiều câu nói. Mỗi khái niệm 1 màu vai trò, giữ nguyên cả video.
+  Thứ không còn trọng tâm thì làm mờ (không xoá). Số liệu phải tính ra được (Markov, kỳ vọng, đếm) — ghi nguồn/cách tính trong mô tả.
