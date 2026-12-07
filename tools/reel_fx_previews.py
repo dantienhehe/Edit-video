@@ -65,6 +65,10 @@ FX = {
 }
 
 
+POSTER_T = {"behind": 2.1, "follow": 2.0, "question": 3.4, "logos_drop": 2.5, "logos_burst": 1.8, "chips": 2.6, "hook": 2.5,
+            "lower_third": 1.6, "stat": 2.0, "checks": 2.0, "comment_cta": 2.0, "timer": 2.5}
+
+
 def spec(name, src, mirror):
     _, _, _, (a, b), beat, _ = FX[name]
     return {"name": name, "title": "Xem thử hiệu ứng", "brand": "unigroup", "sub_brand": "unitutor", "format": "540x960",
@@ -96,7 +100,8 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp4), "-vf", "scale=360:640", "-c:v", "libx264", "-crf", "28",
                         "-preset", "veryfast", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart",
                         str(OUT / f"{n}.mp4")], check=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.6", "-i", str(OUT / f"{n}.mp4"), "-frames:v", "1", "-q:v", "4",
+        # ảnh bìa: khung đẹp (mắt mở, miệng khép, hiệu ứng hiện đủ) chọn tay sau khi xem bảng ứng viên → POSTER_T
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(POSTER_T.get(n, 1.6)), "-i", str(OUT / f"{n}.mp4"), "-frames:v", "1", "-q:v", "3",
                         str(OUT / f"{n}.jpg")], check=True)
         print("✓", n, flush=True)
     man = [{"n": n, "g": g, "t": t, "d": d, "yaml": y} for n, (g, t, d, _, _, y) in FX.items() if (OUT / f"{n}.mp4").exists()]
