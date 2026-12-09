@@ -7,6 +7,8 @@ bản xem trước (người duyệt xem bằng mắt); góp ý gắn theo mốc
     python3 -m vagent.preview record <board.json> <id video> <id board> <id sprite>  → JSON ghi vào jobs/<id>.preview
     python3 -m vagent.preview notes <project.yaml|reel.yaml> <edits.json|->  → góp ý gom theo cảnh + lệnh --only cần chạy
     python3 -m vagent.preview final <project.yaml|reel.yaml> --quality 720p|1080p|4k  → render bản cuối đúng một lần
+    python3 -m vagent.preview from-video <video.mp4> [--spec reel.yaml|project.yaml] [-o thư_mục] [--title ..]
+        → video ĐÃ DỰNG XONG quay lại bước xem trước: chỉ nén 720p + chia cảnh, KHÔNG render lại (vài chục giây, 0 token)
 
 board.json: {kind, title, dur, w, h, quality, scenes:[{id, start, dur, label, text}], sprite:{cols, tw, th}}
 Ghi chú (edits) từ trang: [{t, at, by, ts (giây trong bản xem trước, tuỳ chọn), scene (id cảnh, tuỳ chọn)}].
@@ -164,6 +166,73 @@ def make(spec: Path) -> Path:
     return pdir
 
 
+def _transcode720(src: Path, dst: Path) -> Path:
+    w, h = _wh(src)
+    k = 720 / min(w, h)
+    tw, th = int(round(w * k / 2)) * 2, int(round(h * k / 2)) * 2
+    tmp = dst.with_name(dst.stem + ".720.tmp.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vf", f"scale={tw}:{th}", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp)], check=True)
+    _fit(tmp, dst)
+    tmp.unlink(missing_ok=True)
+    return dst
+
+
+def from_video(video: Path, spec: Path | None = None, out: Path | None = None, title: str = "") -> Path:
+    """video đã dựng xong → gói xem trước, không render lại. Cảnh lấy từ spec (manifest project / clips của reel wrap)
+    hoặc dò điểm cắt cảnh bằng ffmpeg."""
+    video = video.resolve()
+    pdir = Path(out or video.parent / "preview")
+    pdir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    pv = _transcode720(video, pdir / "preview.mp4")
+    dur = _dur(pv)
+    scenes = []
+    d = yaml.safe_load(spec.read_text(encoding="utf-8")) if spec and spec.exists() else {}
+    if d and ("clips" in d):  # reel wrap: clips from/to trên video gốc
+        t = 0.0
+        for i, c in enumerate(d["clips"]):
+            if c.get("from") is None or c.get("to") is None:
+                scenes = []
+                break
+            ln = float(c["to"]) - float(c["from"])
+            scenes.append({"id": f"c{i + 1:02d}", "seg": i, "start": round(t, 3), "dur": round(ln, 3), "label": f"cảnh {i + 1}", "text": ""})
+            t += ln
+    elif d and "scenes" in d:  # project.yaml: lấy manifest đã dựng nếu có
+        mf = spec.parent / "build" / "manifest.json"
+        if mf.exists():
+            for m in json.loads(mf.read_text(encoding="utf-8")):
+                sc = next((x for x in d["scenes"] if x.get("id") == m["id"]), {})
+                scenes.append({"id": m["id"], "start": m["start"], "dur": round(m["duration"], 3), "label": m["type"],
+                               "text": (sc.get("narration") or "")[:220]})
+    if not scenes:
+        from .reel.__main__ import scenes as detect
+        pts, _, _, _ = detect(video, min_len=2.0)
+        scenes = [{"id": f"c{i + 1:02d}", "seg": i, "start": a, "dur": round(b - a, 3), "label": f"cảnh {i + 1}", "text": ""}
+                  for i, (a, b) in enumerate(zip(pts, pts[1:]))]
+    srt = next(iter(sorted(video.parent.glob(video.stem + "*.srt"))), None)
+    if srt:  # có phụ đề sẵn → gắn lời vào từng cảnh (không cần ASR)
+        import re
+        cues = []
+        for blk in re.split(r"\n\s*\n", srt.read_text(encoding="utf-8", errors="ignore")):
+            m = re.search(r"(\d+):(\d+):(\d+)[,.](\d+)\s*-->", blk)
+            if m:
+                ts = int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3]) + int(m[4]) / 1000
+                cues.append((ts, " ".join(blk.split("\n")[2:]).strip()))
+        for s in scenes:
+            if not s["text"]:
+                s["text"] = " ".join(c for ts, c in cues if s["start"] <= ts < s["start"] + s["dur"])[:220]
+    w, h = _wh(pv)
+    sprite = _sprite(pv, scenes, pdir / "sprite.jpg")
+    board = {"kind": "reel" if d and "clips" in d else "project", "title": title or d.get("title", "") or video.stem,
+             "spec": _rel(spec.resolve()) if spec else "", "source": video.name, "dur": round(dur, 2), "w": w, "h": h,
+             "quality": "720p", "scenes": scenes, "sprite": sprite, "built": int(time.time() * 1000), "from_video": True}
+    (pdir / "board.json").write_text(json.dumps(board, ensure_ascii=False), encoding="utf-8")
+    print(f"XEM TRƯỚC (từ video có sẵn, không render lại) → {pdir}  ({w}x{h}, {dur:.0f}s, "
+          f"{pv.stat().st_size / 1048576:.1f} MB, {len(scenes)} cảnh, {time.time() - t0:.0f}s)")
+    return pdir
+
+
 def record(board: Path, vid: str, bid: str, sid: str) -> dict:
     b = json.loads(Path(board).read_text(encoding="utf-8"))
     return {"video": vid, "board": bid, "sprite": sid, "dur": b["dur"], "w": b["w"], "h": b["h"],
@@ -231,6 +300,7 @@ def main(argv=None):
     s = sp.add_parser("record"); s.add_argument("board"); s.add_argument("video"); s.add_argument("board_id"); s.add_argument("sprite")
     s = sp.add_parser("notes"); s.add_argument("spec"); s.add_argument("edits", help="file JSON danh sách góp ý, hoặc - (stdin)")
     s = sp.add_parser("final"); s.add_argument("spec"); s.add_argument("--quality", default="1080p")
+    s = sp.add_parser("from-video"); s.add_argument("video"); s.add_argument("--spec"); s.add_argument("-o", "--out"); s.add_argument("--title", default="")
     a = ap.parse_args(argv)
     if a.cmd == "make":
         make(Path(a.spec))
@@ -240,6 +310,8 @@ def main(argv=None):
         raw = sys.stdin.read() if a.edits == "-" else Path(a.edits).read_text(encoding="utf-8")
         e = json.loads(raw)
         print(notes(Path(a.spec), e if isinstance(e, list) else e.get("edits", [])))
+    elif a.cmd == "from-video":
+        from_video(Path(a.video), Path(a.spec) if a.spec else None, Path(a.out) if a.out else None, a.title)
     else:
         print(final(Path(a.spec), a.quality))
 
