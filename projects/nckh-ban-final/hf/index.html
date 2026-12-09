@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+@font-face{font-family:MontV;font-weight:500;src:url('assets/fonts/Montserrat-Medium.ttf')}
+@font-face{font-family:MontV;font-weight:600;src:url('assets/fonts/Montserrat-SemiBold.ttf')}
+@font-face{font-family:MontV;font-weight:700;src:url('assets/fonts/Montserrat-Bold.ttf')}
+@font-face{font-family:MontV;font-weight:800;src:url('assets/fonts/Montserrat-ExtraBold.ttf')}
+@font-face{font-family:MontV;font-weight:900;src:url('assets/fonts/Montserrat-Black.ttf')}
+@font-face{font-family:MontV;font-weight:900;font-style:italic;src:url('assets/fonts/Montserrat-BlackItalic.ttf')}
+:root{--fire:#B7192F;--pink:#F60354;--yel:#FF9101;--blue:#316DD3;--fireT:#FFE6EA;--fireT2:#FFB5C0;--pinkT:#FFE2EB;--yelT:#FFEFDA;--yelT2:#FFD398;--blueT:#E6EFFF;--blueT2:#B3CFFF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
+body,#root{font-family:MontV,"Noto Color Emoji",sans-serif;color:var(--fire)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#fff}
+#bg{position:absolute;inset:0;background:#fff;background-image:linear-gradient(var(--blueT) 2px,transparent 2px),linear-gradient(90deg,var(--blueT) 2px,transparent 2px);background-size:90px 90px}
+.dot{position:absolute;border-radius:50%}
+#night{position:absolute;inset:0;background:#000;opacity:0}
+/* hook */
+#hook{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#hookTxt{position:absolute;left:90px;width:900px;top:282px;text-align:center;font-weight:900;font-size:58px;line-height:1.1;letter-spacing:-.01em;color:var(--fire)}
+#hookTxt .hl{color:#fff;background:var(--pink);padding:0 14px;border-radius:12px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* camera + phone */
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1000px}
+#phone{position:absolute;left:130px;top:500px;width:820px;height:1560px;border-radius:96px;background:var(--fire);padding:22px;box-shadow:0 30px 80px rgba(183,25,47,.25)}
+#screen{position:relative;width:100%;height:100%;border-radius:76px;background:#fff;overflow:hidden}
+.sb{position:absolute;left:58px;top:26px;font-weight:700;font-size:30px;color:var(--fire)}
+.sbr{position:absolute;right:56px;top:28px;display:flex;gap:8px;align-items:flex-end}
+.sbr i{display:block;width:9px;background:var(--fire);border-radius:3px}
+.hdr{position:absolute;left:0;top:70px;width:100%;height:150px;border-bottom:2px solid var(--blueT)}
+.back{position:absolute;left:34px;top:46px;font-size:56px;font-weight:600;color:var(--blue);line-height:1}
+.badge{position:absolute;left:74px;top:52px;height:40px;min-width:40px;padding:0 13px;border-radius:20px;background:var(--pink);color:#fff;font-weight:800;font-size:25px;line-height:40px;text-align:center}
+.ava{position:absolute;left:50%;top:6px;width:78px;height:78px;margin-left:-39px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:34px;color:#fff;background:var(--yel);overflow:hidden}
+.ava img{width:100%;height:100%;object-fit:contain;background:#fff}
+.cname{position:absolute;left:0;width:100%;top:92px;text-align:center;font-weight:800;font-size:29px;color:var(--fire)}
+.cname small{display:block}
+.view{position:absolute;left:0;top:222px;width:100%;height:705px;overflow:hidden}
+.it{position:absolute;left:30px;width:716px;opacity:0}
+.it.sent{text-align:right}
+.pop{display:inline-block;text-align:left;transform-origin:left bottom}
+.sent .pop{transform-origin:right bottom}
+.bub{display:inline-block;max-width:560px;padding:20px 30px;border-radius:40px;font-size:37px;font-weight:600;line-height:1.3}
+.recv .bub{background:var(--blueT);color:var(--fire);border-bottom-left-radius:10px}
+.sent .bub{background:var(--blue);color:#fff;border-bottom-right-radius:10px}
+.emo{font-size:110px;line-height:1.1}
+.file{display:inline-flex;align-items:center;gap:20px;background:var(--blue);color:#fff;border-radius:34px;border-bottom-right-radius:10px;padding:20px 26px;max-width:600px}
+.doc{flex:none;width:66px;height:84px;border-radius:10px;background:#fff;position:relative}
+.doc:after{content:"W";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:38px;color:var(--blue)}
+.fn{font-weight:700;font-size:28px;line-height:1.3}
+.fs{font-weight:600;font-size:23px;opacity:.85;margin-top:4px}
+.fn b{font-weight:900}
+.rcpt{font-size:24px;font-weight:700;color:var(--blue);text-align:right;margin-top:8px;padding-right:6px}
+.dots{display:inline-flex;gap:12px;padding:26px 30px;border-radius:40px;background:var(--blueT);border-bottom-left-radius:10px}
+.dots i{display:block;width:16px;height:16px;border-radius:50%;background:var(--blue)}
+.daydiv{position:absolute;left:0;width:100%;top:236px;text-align:center;font-weight:700;font-size:24px;color:var(--blue)}
+.comp{position:absolute;left:30px;top:950px;width:700px;min-height:84px;border:3px solid var(--blueT2);border-radius:42px;padding:20px 30px;font-size:31px;font-weight:600;color:var(--blue)}
+#typed{color:var(--fire)}
+#typed span{opacity:0}
+#caret{display:inline-block;width:4px;height:36px;background:var(--pink);vertical-align:-6px;margin-left:2px}
+.send{position:absolute;left:672px;top:952px;width:80px;height:80px;border-radius:50%;background:var(--blue);display:grid;place-items:center}
+.send:after{content:"";border-left:30px solid #fff;border-top:18px solid transparent;border-bottom:18px solid transparent;margin-left:8px}
+#ripple{position:absolute;left:712px;top:992px;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:6px solid var(--pink);opacity:0}
+.layer{position:absolute;inset:0}
+/* overlays */
+#stamp{position:absolute;left:0;width:1080px;top:330px;text-align:center;opacity:0}
+#stamp span{display:inline-block;background:var(--yel);color:#fff;font-weight:900;font-style:italic;font-size:76px;padding:12px 34px;border-radius:18px;transform:rotate(-4deg)}
+#circ{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#dim{position:absolute;inset:0;background:#000;opacity:0}
+#seen{position:absolute;left:0;width:1080px;top:880px;text-align:center;opacity:0;color:#fff;font-weight:800;font-size:46px}
+#seen small{display:block;font-size:30px;font-weight:600;opacity:.8;margin-top:10px}
+#peek{position:absolute;left:770px;top:1170px;width:380px;opacity:0;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+/* full cards */
+.card{position:absolute;inset:0;overflow:hidden}
+.wipe{position:absolute;left:-200px;top:-200px;width:1480px;height:2320px}
+.tcTxt{position:absolute;left:80px;width:920px;top:760px;text-align:center;font-weight:900;font-size:92px;line-height:1.1}
+.tcTxt .w{display:inline-block;margin:0 .14em}
+.tcSub{position:absolute;left:80px;width:920px;top:1040px;text-align:center;font-weight:700;font-size:38px}
+/* files */
+#filesCard{position:absolute;left:120px;top:330px;width:840px;background:#fff;border:4px solid var(--fire);border-radius:40px;padding:34px 36px 26px;box-shadow:0 24px 60px rgba(183,25,47,.18)}
+#filesCard h3{font-size:40px;font-weight:900;margin-bottom:18px}
+.frow{display:flex;align-items:center;gap:18px;padding:12px 0;border-top:2px solid var(--blueT);font-size:30px;font-weight:700;opacity:0}
+.frow .doc{width:44px;height:56px;border:3px solid var(--blue)}
+.frow .doc:after{font-size:24px}
+.frow em{margin-left:auto;font-style:normal;font-weight:600;font-size:22px;color:var(--blue)}
+#fstamp{position:absolute;left:0;width:1080px;top:1290px;text-align:center;opacity:0}
+#fstamp span{display:inline-block;background:var(--pink);color:#fff;font-weight:900;font-size:70px;padding:14px 36px;border-radius:20px;transform:rotate(3deg)}
+/* checklist */
+#chk{position:absolute;left:110px;top:330px;width:860px;height:900px;background:var(--yelT);border-radius:46px;padding:60px 60px}
+#chk .top{font-weight:900;font-size:44px;color:var(--blue);letter-spacing:.04em}
+#chk .big{font-weight:900;font-size:96px;line-height:1.02;margin-top:10px;position:relative;display:inline-block}
+#chkCirc{position:absolute;left:-30px;top:-22px;width:calc(100% + 60px);height:calc(100% + 44px);overflow:visible}
+.cl{display:flex;align-items:center;gap:26px;margin-top:46px;font-weight:900;font-size:50px;opacity:0}
+.cl svg{flex:none;width:76px;height:76px}
+.cl b{color:var(--pink)}
+/* proof */
+#proof{position:absolute;left:100px;top:330px;width:880px}
+#proof .pc{background:#fff;border:4px solid var(--fireT2);border-radius:46px;padding:46px 44px;box-shadow:0 24px 60px rgba(183,25,47,.15)}
+#proof .lg{display:flex;align-items:center;gap:24px}
+#proof .lg img{width:130px}
+#proof .lg div{font-weight:900;font-size:60px}
+#proof .num{margin-top:30px;font-weight:900;font-size:118px;color:var(--pink);line-height:1}
+#proof .numl{font-weight:800;font-size:40px;margin-top:6px}
+.tiles{display:flex;gap:22px;margin-top:40px}
+.tile{flex:1;background:var(--blueT);border-radius:30px;padding:26px 18px;text-align:center;opacity:0}
+.tile b{display:block;font-weight:900;font-size:52px;color:var(--blue)}
+.tile span{display:block;font-weight:700;font-size:27px;margin-top:6px}
+#proofNote{text-align:center;font-weight:600;font-size:24px;color:var(--blue);margin-top:22px}
+/* cta */
+#ctaLogo{position:absolute;left:390px;top:300px;width:300px}
+#ctaMain{position:absolute;left:70px;width:940px;top:660px;text-align:center;font-weight:900;font-size:98px;line-height:1.06}
+#ctaMain .w{display:inline-block;margin:0 .12em}
+#ctaMain .p{color:var(--pink)}
+#ctaBtn{position:absolute;left:250px;top:960px;width:580px;height:130px;border-radius:65px;background:var(--pink);color:#fff;font-weight:900;font-size:56px;display:grid;place-items:center;box-shadow:0 18px 40px rgba(246,3,84,.35)}
+#ctaRip{position:absolute;left:640px;top:1040px;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:8px solid var(--yel);opacity:0}
+#cursor{position:absolute;left:0;top:0;width:70px;opacity:0}
+#ctaMicro{position:absolute;left:80px;width:920px;top:1135px;text-align:center;font-weight:800;font-size:36px;color:var(--blue)}
+#ctaHot{position:absolute;left:80px;width:920px;top:1192px;text-align:center;font-weight:600;font-size:27px;color:var(--fire)}
+#ctaPeek{position:absolute;left:350px;top:1330px;width:380px;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="47.5" data-width="1080" data-height="1920">
+  <div id="bg"></div>
+  <div id="decor">
+    <div class="dot" id="d1" style="left:40px;top:640px;width:34px;height:34px;background:var(--yel)"></div>
+    <div class="dot" id="d2" style="left:1010px;top:520px;width:46px;height:46px;background:var(--pink)"></div>
+    <div class="dot" id="d3" style="left:56px;top:1420px;width:26px;height:26px;background:var(--blue)"></div>
+    <div class="dot" id="d4" style="left:1000px;top:1600px;width:30px;height:30px;background:var(--fireT2)"></div>
+    <div class="dot" id="d5" style="left:70px;top:230px;width:22px;height:22px;background:var(--pink)"></div>
+    <div class="dot" id="d6" style="left:990px;top:180px;width:24px;height:24px;background:var(--yel)"></div>
+  </div>
+  <div id="night"></div>
+
+  <!-- hook -->
+  <div id="hook" class="clip" data-start="0" data-duration="8.1" data-track-index="1">
+    <div id="hookTxt">Gửi <span class="hl">bản final</span><br>cho cô hướng dẫn<br>be like 💀</div>
+  </div>
+
+  <!-- camera + phone -->
+  <div id="cam">
+    <div id="phone"><div id="screen">
+      <!-- scene 1 -->
+      <div class="layer" id="L1">
+        <div class="sb">21:14</div>
+        <div class="hdr"><div class="back">‹</div><div class="badge">1</div><div class="ava">C</div><div class="cname">Cô hướng dẫn 🎓</div></div>
+        <div class="view" id="v1">
+          <div class="it sent" data-at="0.7"><div class="pop"><div class="bub">cô ơi em gửi bản final ạ 🙏</div></div></div>
+          <div class="it sent" data-at="1.8"><div class="pop"><div class="file"><div class="doc"></div><div><div class="fn">NCKH_final.docx</div><div class="fs">2,4 MB</div></div></div><div class="rcpt">Đã xem</div></div></div>
+          <div class="it recv" data-at="3.4" data-dots="1"><div class="pop"><div class="emo">👍</div></div></div>
+          <div class="it recv" data-at="4.7" data-dots="1" data-punch="1.06"><div class="pop"><div class="bub">tổng quan tài liệu đâu em</div></div></div>
+          <div class="it recv" data-at="5.35" data-punch="1.11"><div class="pop"><div class="bub">research gap đâu em</div></div></div>
+          <div class="it recv" data-at="6.0" data-punch="1.17"><div class="pop"><div class="bub">ủa đề tài em là gì vậy em</div></div></div>
+          <div class="it recv dots" data-dots-for="v1"><div class="pop"><div class="dots"><i></i><i></i><i></i></div></div></div>
+        </div>
+        <div class="comp">Nhắn tin…</div>
+      </div>
+      <!-- scene 2 -->
+      <div class="layer" id="L2" style="opacity:0">
+        <div class="sb">22:03</div>
+        <div class="hdr"><div class="back">‹</div><div class="ava">C</div><div class="cname">Cô hướng dẫn 🎓</div></div>
+        <div class="view" id="v2">
+          <div class="it sent" data-at="9.9"><div class="pop"><div class="file"><div class="doc"></div><div><div class="fn">NCKH_final_<wbr>v2_suachuan.docx</div><div class="fs">2,4 MB</div></div></div></div></div>
+          <div class="it recv" data-at="11.2" data-dots="1" data-punch="1.05"><div class="pop"><div class="bub">em sửa chỗ nào vậy em</div></div></div>
+          <div class="it sent" data-at="12.5"><div class="pop"><div class="bub" id="fontBub">dạ em đổi font ạ 🥲</div></div></div>
+          <div class="it recv dots" data-dots-for="v2"><div class="pop"><div class="dots"><i></i><i></i><i></i></div></div></div>
+        </div>
+        <div class="comp">Nhắn tin…</div>
+      </div>
+      <!-- scene 3 -->
+      <div class="layer" id="L3" style="opacity:0">
+        <div class="sb">2:07</div>
+        <div class="hdr"><div class="back">‹</div><div class="ava">C</div><div class="cname">Cô hướng dẫn 🎓</div></div>
+        <div class="view" id="v3">
+          <div class="it sent" data-at="15.9"><div class="pop"><div class="file" id="v7file"><div class="doc"></div><div><div class="fn">NCKH_final_<wbr><b id="v7" style="position:relative;display:inline-block">v7<svg id="ring" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:-12px;top:-14px;width:calc(100% + 24px);height:calc(100% + 28px);overflow:visible"><path id="ringP" d="M8 52 C6 18 40 6 62 8 C88 10 98 34 94 58 C90 86 56 96 34 92 C12 88 4 70 9 46" fill="none" stroke="#F60354" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></b>_<wbr>lanNAYfinalthat.docx</div><div class="fs">2,5 MB</div></div></div></div></div>
+          <div class="it sent" data-at="17.6"><div class="pop"><div class="bub">cô ngủ chưa ạ</div><div class="rcpt" id="rc3">Đã xem 2:07</div></div></div>
+          <div class="it recv" data-at="19.2" data-dots="1" data-punch="1.08"><div class="pop"><div class="bub">đang ngủ thì em nhắn nè 🙂</div></div></div>
+          <div class="it recv dots" data-dots-for="v3"><div class="pop"><div class="dots"><i></i><i></i><i></i></div></div></div>
+        </div>
+        <div class="comp">Nhắn tin…</div>
+      </div>
+      <!-- scene 4 -->
+      <div class="layer" id="L4" style="opacity:0">
+        <div class="sb">9:41</div>
+        <div class="hdr"><div class="back">‹</div><div class="badge">2</div><div class="ava"><img src="assets/img/uniwrite.png" alt=""></div><div class="cname">Uni | UniWrite</div></div>
+        <div class="view" id="v4">
+          <div class="it sent" data-at="30.45"><div class="pop"><div class="bub">uni ơi bản nháp em xấu lắm, ngại gửi 😭</div></div></div>
+          <div class="it recv" data-at="31.8" data-dots="1" data-punch="1.05"><div class="pop"><div class="bub">gửi đi em, xấu cỡ nào cũng gửi</div></div></div>
+          <div class="it recv" data-at="33.2" data-dots="1" data-punch="1.1"><div class="pop"><div class="bub">sai ở đây, để đúng ở hội đồng nha 😎</div></div></div>
+          <div class="it recv dots" data-dots-for="v4"><div class="pop"><div class="dots"><i></i><i></i><i></i></div></div></div>
+        </div>
+        <div class="comp" id="comp4" style="width:620px"><span id="ph4">Nhắn tin…</span><span id="typed">uni ơi bản nháp em xấu lắm, ngại gửi 😭</span><i id="caret"></i></div>
+        <div class="send" id="send4"></div>
+        <div id="ripple"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- overlays -->
+  <svg id="circ" viewBox="0 0 1080 1920"><path id="circPath" d="" fill="none" stroke="#F60354" stroke-width="9" stroke-linecap="round"/></svg>
+  <div id="stamp"><span>ĐỔI FONT 🥲</span></div>
+  <img id="peek" src="assets/img/mascot_peek.png" alt="">
+  <div id="dim"></div>
+  <div id="seen">Đã xem ✓✓<small>…và cô không trả lời nữa</small></div>
+
+  <!-- transition cards -->
+  <div class="card clip" id="tc1" data-start="8.0" data-duration="1.6" data-track-index="2">
+    <div class="wipe" id="tc1w" style="background:var(--yelT)"></div>
+    <div class="tcTxt" id="tc1t" style="color:var(--fire)"><span class="w">3</span><span class="w">ngày</span><span class="w">sau…</span></div>
+  </div>
+  <div class="card clip" id="tc2" data-start="14.0" data-duration="1.7" data-track-index="2">
+    <div class="wipe" id="tc2w" style="background:var(--blue)"></div>
+    <div class="tcTxt" id="tc2t" style="color:#fff"></div>
+    <div class="tcSub" id="tc2s" style="color:var(--blueT2)">🌙</div>
+  </div>
+  <div class="card clip" id="tcF" data-start="22.9" data-duration="3.3" data-track-index="2">
+    <div class="wipe" style="background:#fff;background-image:linear-gradient(var(--blueT) 2px,transparent 2px),linear-gradient(90deg,var(--blueT) 2px,transparent 2px);background-size:90px 90px"></div>
+    <div id="filesCard"><h3>📁 NCKH_nop_co</h3>
+      <div class="frow"><div class="doc"></div>NCKH_final.docx<em>T2</em></div>
+      <div class="frow"><div class="doc"></div>NCKH_final_v2_suachuan.docx<em>T5</em></div>
+      <div class="frow"><div class="doc"></div>NCKH_final_v3_okchua.docx<em>T6</em></div>
+      <div class="frow"><div class="doc"></div>NCKH_final_v4_FINAL.docx<em>T7</em></div>
+      <div class="frow"><div class="doc"></div>NCKH_final_v5_FINAL(1).docx<em>CN</em></div>
+      <div class="frow"><div class="doc"></div>NCKH_final_v6_khocroi.docx<em>CN</em></div>
+      <div class="frow"><div class="doc"></div>NCKH_final_v7_lanNAYfinalthat.docx<em>2:07</em></div>
+    </div>
+    <div id="fstamp"><span>7 bản “final” 💀</span></div>
+  </div>
+  <div class="card clip" id="tc3" data-start="26.1" data-duration="1.75" data-track-index="2">
+    <div class="wipe" id="tc3w" style="background:var(--pink)"></div>
+    <div class="tcTxt" id="tc3t" style="color:#fff;top:720px"><span class="w">Giá</span><span class="w">mà</span><span class="w">gửi</span><span class="w">bản</span><span class="w">nháp</span><span class="w">sớm</span><span class="w">hơn…</span></div>
+  </div>
+  <div class="card clip" id="sChk" data-start="35.2" data-duration="4.2" data-track-index="3">
+    <div class="wipe" id="chkw" style="background:#fff;background-image:linear-gradient(var(--blueT) 2px,transparent 2px),linear-gradient(90deg,var(--blueT) 2px,transparent 2px);background-size:90px 90px"></div>
+    <div id="chk">
+      <div class="top">BẢN NHÁP XẤU?</div>
+      <div class="big" id="chkBig">CỨ GỬI<br>UNIWRITE<svg id="chkCirc" viewBox="0 0 100 100" preserveAspectRatio="none"><path id="chkCircP" d="M8 52 C6 18 40 6 62 8 C88 10 98 34 94 58 C90 86 56 96 34 92 C12 88 4 70 9 46" fill="none" stroke="#F60354" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></div>
+      <div class="cl" id="cl1"><svg viewBox="0 0 60 60"><path d="M10 32 L24 46 L52 12" fill="none" stroke="#316DD3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div>GỬI NHÁP <b>SỚM</b></div></div>
+      <div class="cl" id="cl2"><svg viewBox="0 0 60 60"><path d="M10 32 L24 46 L52 12" fill="none" stroke="#316DD3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div>MENTOR <b>SỬA TỪNG Ý</b></div></div>
+      <div class="cl" id="cl3"><svg viewBox="0 0 60 60"><path d="M10 32 L24 46 L52 12" fill="none" stroke="#316DD3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><div>LÊN HỘI ĐỒNG <b>TỰ TIN</b></div></div>
+    </div>
+  </div>
+  <div class="card clip" id="sProof" data-start="39.4" data-duration="3.4" data-track-index="3">
+    <div class="wipe" id="proofw" style="background:var(--fireT)"></div>
+    <div id="proof"><div class="pc">
+      <div class="lg"><img src="assets/img/uniwrite.png" alt=""><div>Mentor NCKH<br>&amp; khoá luận</div></div>
+      <div class="num" id="pNum">&gt;500</div><div class="numl">mentees đã đồng hành</div>
+      <div class="tiles"><div class="tile"><b>40+</b><span>mentors</span></div><div class="tile"><b>4.7/5</b><span>đánh giá</span></div><div class="tile"><b>&gt;350</b><span>đề tài</span></div></div>
+      <div id="proofNote">Đến từ hơn 20 trường đại học</div>
+    </div></div>
+  </div>
+  <div class="card clip" id="sCta" data-start="42.8" data-duration="4.7" data-track-index="3">
+    <div class="wipe" id="ctaw" style="background:#fff;background-image:linear-gradient(var(--blueT) 2px,transparent 2px),linear-gradient(90deg,var(--blueT) 2px,transparent 2px);background-size:90px 90px"></div>
+    <img id="ctaLogo" src="assets/img/uniwrite.png" alt="">
+    <div id="ctaMain"><span class="w">Ngại</span><span class="w">gì</span><br><span class="w p">bản</span><span class="w p">nháp</span><span class="w p">xấu</span></div>
+    <div id="ctaBtn">Inbox Uni</div>
+    <div id="ctaRip"></div>
+    <div id="ctaMicro">UniWrite: mentor NCKH, khoá luận</div>
+    <div id="ctaHot">Hotline (+84) 389 451 921</div>
+    <img id="ctaPeek" src="assets/img/mascot_peek.png" alt="">
+    <svg id="cursor" viewBox="0 0 40 52"><path d="M3 3 L3 42 L13 33 L20 49 L28 45 L21 30 L35 30 Z" fill="#fff" stroke="#B7192F" stroke-width="3.5" stroke-linejoin="round"/></svg>
+  </div>
+</div>
+
+<script>
+(function(){
+  var tl = gsap.timeline({paused:true});
+  var $ = function(s){return document.querySelector(s)};
+  var $$ = function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+
+  /* ---------- decor drift ---------- */
+  $$('.dot').forEach(function(d,i){
+    tl.to(d,{y:(i%2?-1:1)*60,x:(i%3-1)*20,duration:47.5,ease:'sine.inOut'},0);
+  });
+
+  /* ---------- hook: anticipate ---------- */
+  tl.fromTo('#hookTxt',{scaleX:1.0,scaleY:1.0},{scaleX:1.08,scaleY:0.86,duration:0.18,ease:'power2.in'},0.05)
+    .to('#hookTxt',{scaleX:0.97,scaleY:1.07,duration:0.16,ease:'power2.out'},0.23)
+    .to('#hookTxt',{scaleX:1,scaleY:1,duration:0.35,ease:'elastic.out(1,0.5)'},0.39)
+    .to('#hookTxt',{y:-10,opacity:0,duration:0.25,ease:'power2.in'},7.8);
+
+  /* ---------- camera: push_in per scene ---------- */
+  function push(a,b,s0,s1){tl.fromTo('#cam',{scale:s0},{scale:s1,duration:b-a,ease:'none'},a);}
+  push(0,7.0,1,1.0);
+  /* ---------- threads ---------- */
+  function thread(viewSel){
+    var view=$(viewSel); var viewH=view.offsetHeight; var gap=18;
+    var items=$$(viewSel+' .it').filter(function(e){return !e.hasAttribute('data-dots-for')});
+    var dots=$(viewSel+' [data-dots-for]'); var dotsH=dots?dots.offsetHeight:0;
+    var hs=items.map(function(e){return e.offsetHeight});
+    items.forEach(function(it,k){
+      var at=parseFloat(it.getAttribute('data-at'));
+      var bottom=viewH-10, ys=[];
+      for(var j=k;j>=0;j--){bottom-=hs[j];ys[j]=bottom;bottom-=gap;}
+      for(var i=0;i<k;i++) tl.to(items[i],{y:ys[i],duration:0.5,ease:'expo.out'},at);
+      tl.set(it,{y:ys[k],opacity:1},at);
+      tl.fromTo(it.querySelector('.pop'),{scale:0.6,opacity:0.4},{scale:1,opacity:1,duration:0.22,ease:'back.out(2.2)'},at);
+      if(it.hasAttribute('data-dots') && dots){
+        var prev=k>0?parseFloat(items[k-1].getAttribute('data-at')):at-1;
+        var dAt=Math.max(prev+0.3,at-0.75);
+        /* lift earlier bubbles to make room for dots */
+        tl.set(dots,{y:viewH-10-dotsH,opacity:1},dAt);
+        tl.fromTo(dots.querySelectorAll('i'),{y:0},{y:-8,duration:0.16,stagger:0.08,yoyo:true,repeat:3,ease:'sine.inOut'},dAt);
+        tl.set(dots,{opacity:0},at);
+      }
+      var p=it.getAttribute('data-punch');
+      if(p){ p=parseFloat(p);
+        tl.to('#cam',{scale:p,duration:0.09,ease:'power4.out'},at)
+          .to('#cam',{x:(k%2?-14:14),duration:0.05,ease:'none'},at)
+          .to('#cam',{x:0,duration:0.12,ease:'power2.out'},at+0.05);
+      }
+    });
+  }
+  function layerSwap(a,b,t){tl.set(a,{opacity:0},t).set(b,{opacity:1},t);}
+
+  /* scene 1 */
+  thread('#v1');
+  tl.to('#cam',{scale:1,duration:0.4,ease:'power2.inOut'},7.2);
+
+  /* tc1 "3 ngày sau…" : arc */
+  tl.fromTo('#tc1w',{xPercent:-100,skewX:-12},{xPercent:0,skewX:0,duration:0.32,ease:'power3.out'},8.0);
+  $$('#tc1t .w').forEach(function(w,i){
+    tl.fromTo(w,{rotation:-38,opacity:0,transformOrigin:'50% 420%'},{rotation:0,opacity:1,duration:0.5,ease:'back.out(1.8)'},8.18+i*0.1);
+  });
+  tl.to('#tc1w',{xPercent:100,duration:0.3,ease:'power3.in'},9.3).to('#tc1t',{opacity:0,duration:0.15},9.3);
+  layerSwap('#L1','#L2',8.4);
+
+  /* scene 2 */
+  push(9.6,12.5,1,1.04);
+  thread('#v2');
+  /* freeze after "đổi font" : punch + stamp, hold */
+  tl.to('#cam',{scale:1.22,duration:0.12,ease:'power4.out'},12.75)
+    .fromTo('#stamp',{opacity:0,scale:2.2},{opacity:1,scale:1,duration:0.22,ease:'back.out(2)'},12.8)
+    .to('#stamp',{rotation:2,duration:0.1,yoyo:true,repeat:5,ease:'sine.inOut'},13.05)
+    .to('#stamp',{opacity:0,duration:0.2},13.8)
+    .to('#cam',{scale:1,duration:0.3,ease:'power2.inOut'},13.75);
+
+  /* tc2 "2:07 sáng, bản thứ 7" : typewriter */
+  tl.fromTo('#tc2w',{yPercent:100},{yPercent:0,duration:0.3,ease:'power3.out'},14.0);
+  var t2=$('#tc2t'); var s2='2:07 sáng,\nbản thứ 7'; var html='';
+  for(var c=0;c<s2.length;c++){ html+= s2[c]==='\n' ? '<br>' : '<span class="ch" style="opacity:0">'+(s2[c]===' '?'&nbsp;':s2[c])+'</span>'; }
+  t2.innerHTML=html+'<i class="cur" style="display:inline-block;width:8px;height:84px;background:#FF9101;vertical-align:-8px;margin-left:6px"></i>';
+  $$('#tc2t .ch').forEach(function(ch,i){ tl.set(ch,{opacity:1},14.3+i*0.055); });
+  tl.to('#tc2t .cur',{opacity:0,duration:0.01,yoyo:true,repeat:5,repeatDelay:0.12},14.3);
+  tl.fromTo('#tc2s',{opacity:0,scale:0.5},{opacity:1,scale:1,duration:0.3,ease:'back.out(2)'},15.0);
+  tl.to(['#tc2t','#tc2s'],{opacity:0,duration:0.15},15.5).to('#tc2w',{yPercent:-100,duration:0.25,ease:'power3.in'},15.5);
+  layerSwap('#L2','#L3',14.4);
+  tl.to('#night',{opacity:0.72,duration:0.01},14.4);
+
+  /* scene 3 */
+  push(15.7,20.2,1,1.07);
+  thread('#v3');
+  /* hand-drawn circle around v7 (computed after layout) */
+  tl.fromTo('#ringP',{strokeDasharray:400,strokeDashoffset:400},{strokeDashoffset:0,duration:0.55,ease:'power2.inOut'},16.55);
+  /* fade to dark, only "seen" */
+  tl.to('#dim',{opacity:0.93,duration:1.2,ease:'power1.in'},20.2)
+    .fromTo('#seen',{opacity:0,y:20},{opacity:1,y:0,duration:0.4,ease:'power2.out'},21.0)
+    .to('#seen',{opacity:0,duration:0.3},22.6);
+
+  /* files beat */
+  tl.fromTo('#tcF .wipe',{opacity:0},{opacity:1,duration:0.25},22.9);
+  tl.set('#dim',{opacity:0},23.2).set('#night',{opacity:0},23.2);
+  tl.fromTo('#filesCard',{y:80,opacity:0},{y:0,opacity:1,duration:0.35,ease:'back.out(1.6)'},23.0);
+  $$('.frow').forEach(function(r,i){ tl.fromTo(r,{x:-60,opacity:0},{x:0,opacity:1,duration:0.18,ease:'power3.out'},23.3+i*0.22); });
+  tl.fromTo('#fstamp',{opacity:0,scale:2.4},{opacity:1,scale:1,duration:0.22,ease:'back.out(2)'},25.0);
+  tl.fromTo('#filesCard',{rotation:0},{rotation:-1.5,duration:0.08,yoyo:true,repeat:3},25.05);
+
+  /* tc3 "Giá mà gửi bản nháp sớm hơn…" : anticipate */
+  tl.fromTo('#tc3w',{scale:0,borderRadius:'50%',transformOrigin:'50% 50%'},{scale:1,borderRadius:'0%',duration:0.4,ease:'power3.inOut'},26.1);
+  tl.fromTo('#tc3t',{opacity:0,y:40,scaleY:1},{opacity:1,y:0,duration:0.01},26.4);
+  $$('#tc3t .w').forEach(function(w,i){
+    var t=26.4+i*0.07;
+    tl.fromTo(w,{y:30,scaleY:0.6,scaleX:1.2,opacity:0},{y:12,scaleY:0.7,scaleX:1.15,opacity:1,duration:0.12,ease:'power2.in'},t)
+      .to(w,{y:-22,scaleY:1.15,scaleX:0.92,duration:0.14,ease:'power2.out'},t+0.12)
+      .to(w,{y:0,scaleY:1,scaleX:1,duration:0.3,ease:'elastic.out(1,0.5)'},t+0.26);
+  });
+  tl.to('#tc3t',{opacity:0,duration:0.15},27.6).to('#tc3w',{xPercent:100,duration:0.25,ease:'power3.in'},27.6);
+  layerSwap('#L3','#L4',26.6);
+
+  /* scene 4: typed prompt + press ripple */
+  push(27.85,35.2,1,1.05);
+  var typed=$('#typed'); var tx=typed.textContent; typed.innerHTML='';
+  Array.from(tx).forEach(function(ch){ var s=document.createElement('span'); s.textContent=ch; typed.appendChild(s); });
+  tl.set('#ph4',{display:'none'},28.0);
+  Array.from(typed.children).forEach(function(s,i){ tl.set(s,{opacity:1},28.05+i*0.052); });
+  var tEnd=28.05+typed.children.length*0.052;
+  tl.to('#caret',{opacity:0,duration:0.01,yoyo:true,repeat:9,repeatDelay:0.2},28.0);
+  tl.to('#send4',{scale:0.85,duration:0.08,ease:'power2.in'},30.25).to('#send4',{scale:1,duration:0.25,ease:'back.out(3)'},30.33)
+    .fromTo('#ripple',{scale:0.5,opacity:1},{scale:4,opacity:0,duration:0.5,ease:'power2.out'},30.3)
+    .set('#typed',{opacity:0},30.4).set('#caret',{opacity:0},30.4).set('#ph4',{display:'inline'},30.4);
+  thread('#v4');
+  tl.set('#peek',{opacity:1},33.55).fromTo('#peek',{x:300,rotation:18},{x:0,rotation:-8,duration:0.45,ease:'back.out(1.7)'},33.6)
+    .to('#peek',{rotation:-2,duration:0.3,yoyo:true,repeat:1,ease:'sine.inOut'},34.1)
+    .to('#peek',{x:320,duration:0.3,ease:'power2.in'},34.9);
+
+  /* checklist (marker card) */
+  tl.fromTo('#chkw',{yPercent:100},{yPercent:0,duration:0.32,ease:'power3.out'},35.2);
+  tl.fromTo('#chk',{y:120,opacity:0,rotation:3},{y:0,opacity:1,rotation:0,duration:0.4,ease:'back.out(1.5)'},35.3);
+  tl.fromTo('#chkCircP',{strokeDasharray:400,strokeDashoffset:400},{strokeDashoffset:0,duration:0.6,ease:'power2.inOut'},35.75);
+  ['#cl1','#cl2','#cl3'].forEach(function(id,i){
+    var t=36.4+i*0.75;
+    tl.fromTo(id,{opacity:0,x:-40},{opacity:1,x:0,duration:0.25,ease:'power3.out'},t)
+      .fromTo(id+' path',{strokeDasharray:80,strokeDashoffset:80},{strokeDashoffset:0,duration:0.3,ease:'power2.out'},t+0.05);
+  });
+
+  /* social proof */
+  tl.fromTo('#proofw',{xPercent:-100},{xPercent:0,duration:0.3,ease:'power3.out'},39.4);
+  tl.fromTo('#proof',{scale:0.85,opacity:0},{scale:1,opacity:1,duration:0.35,ease:'back.out(1.6)'},39.5);
+  tl.fromTo('#pNum',{scale:0.4},{scale:1,duration:0.4,ease:'back.out(2.5)'},39.8);
+  $$('.tile').forEach(function(t,i){ tl.fromTo(t,{y:40,opacity:0},{y:0,opacity:1,duration:0.25,ease:'back.out(2)'},40.3+i*0.18); });
+
+  /* CTA : arc words + press ripple */
+  tl.fromTo('#ctaw',{opacity:0},{opacity:1,duration:0.2},42.8);
+  tl.fromTo('#ctaLogo',{scale:0,rotation:-20},{scale:1,rotation:0,duration:0.45,ease:'back.out(2)'},42.9);
+  $$('#ctaMain .w').forEach(function(w,i){
+    tl.fromTo(w,{rotation:40,opacity:0,transformOrigin:'50% 500%'},{rotation:0,opacity:1,duration:0.5,ease:'back.out(1.7)'},43.1+i*0.09);
+  });
+  tl.fromTo('#ctaBtn',{scale:0},{scale:1,duration:0.4,ease:'back.out(2.2)'},43.7);
+  tl.fromTo('#ctaMicro',{opacity:0,y:20},{opacity:1,y:0,duration:0.3},44.0).fromTo('#ctaHot',{opacity:0},{opacity:1,duration:0.3},44.2);
+  tl.fromTo('#cursor',{opacity:1,x:900,y:1500},{x:610,y:1010,duration:0.6,ease:'power3.out'},44.3)
+    .to('#cursor',{scale:0.85,duration:0.08},44.95).to('#cursor',{scale:1,duration:0.15},45.03)
+    .to('#ctaBtn',{scale:0.92,duration:0.08},44.95).to('#ctaBtn',{scale:1,duration:0.3,ease:'back.out(3)'},45.03)
+    .fromTo('#ctaRip',{scale:0.5,opacity:1},{scale:6,opacity:0,duration:0.6,ease:'power2.out'},45.0)
+    .to('#cursor',{opacity:0,duration:0.2},45.7);
+  tl.fromTo('#ctaPeek',{y:500},{y:0,duration:0.5,ease:'back.out(1.5)'},45.2)
+    .to('#ctaPeek',{rotation:3,duration:0.35,yoyo:true,repeat:3,ease:'sine.inOut'},45.7);
+  tl.to('#ctaBtn',{scale:1.05,duration:0.4,yoyo:true,repeat:2,ease:'sine.inOut'},45.9);
+
+  tl.set({}, {}, 47.5);
+
+  function placeCircle(){
+    var el=$('#v7'); if(!el) return;
+    /* measure at the final layout: temporarily show layer 3 & item */
+    var r=el.getBoundingClientRect(); var root=$('#root').getBoundingClientRect();
+    var cx=r.left-root.left+r.width/2, cy=r.top-root.top+r.height/2, rx=r.width/2+26, ry=r.height/2+20;
+    var d='M'+(cx-rx)+' '+(cy+4)+' C'+(cx-rx)+' '+(cy-ry*1.3)+' '+(cx+rx*1.1)+' '+(cy-ry*1.2)+' '+(cx+rx)+' '+cy+' S'+(cx-rx*0.2)+' '+(cy+ry*1.5)+' '+(cx-rx*1.05)+' '+(cy-ry*0.4);
+    $('#circPath').setAttribute('d',d);
+    var len=$('#circPath').getTotalLength();
+    $('#circPath').style.strokeDasharray=len; gsap.set('#circPath',{strokeDashoffset:len,opacity:0});
+    tl.fromTo('#circPath',{strokeDashoffset:len,opacity:1},{strokeDashoffset:0,duration:0.55,ease:'power2.inOut',immediateRender:false},16.55);
+  }
+
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body>
+</html>

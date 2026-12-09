@@ -1,0 +1,53 @@
+name: reel
+title: Sinh viên NCKH gửi bản final be like
+mode: wrap
+brand: unigroup
+sub_brand: uniwrite
+format: vertical
+sources:
+  v: /home/claude/edit-video/projects/nckh-ban-final/output/nckh-ban-final.mp4
+clips:
+- src: v
+  from: 0.0
+  to: 14.033
+  raw: true
+  transition: cut
+- src: v
+  from: 14.033
+  to: 15.7
+  raw: true
+  transition: cut
+- src: v
+  from: 15.7
+  to: 22.933
+  raw: true
+  transition: cut
+- src: v
+  from: 22.933
+  to: 26.3
+  raw: true
+  transition: cut
+- src: v
+  from: 26.3
+  to: 27.8
+  raw: true
+  transition: cut
+- src: v
+  from: 27.8
+  to: 47.5
+  raw: true
+  transition: cut
+camera:
+  auto: false
+  shake: 0
+captions:
+  style: none
+music: null
+audio:
+  passthrough: true
+look:
+  grade: false
+  vignette: false
+  grain: false
+watermark: false
+beats: []
