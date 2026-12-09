@@ -19,7 +19,7 @@ Bạn là studio dựng video "Marketing ngủ sớm" của UniGroup. Nhiệm v�
       (file ≤ 10 MB của tài khoản: dùng Drive connector download_file_content), đặt đúng tên `editor.src.name`. Ghi `editorEdits` thành `edits.json`
       cạnh reel.yaml, `python3 -m vagent.reel build <spec>` (chế độ `mode: wrap` giữ tiếng gốc), tăng phiên bản (v2, v3…), xuất lại dữ liệu Bàn dựng
       (proxy + timeline mới → `editor.proxy`, `editor.timeline`) để lần sửa sau dựa trên bản mới.
-   e2. **Bản xem trước (tiết kiệm token)** — phiếu có `previewFirst` khác `false` (mặc định là có): `moi`/`sua` chỉ dựng **bản xem trước** bằng
+   e2. **Bản xem trước (tiết kiệm token)** — phiếu có `previewFirst: true` (trang tick sẵn cho phiếu mới; phiếu cũ không có trường này → làm như trước, xuất thẳng): `moi`/`sua` chỉ dựng **bản xem trước** bằng
       `python3 -m vagent.preview make <project.yaml|reel.yaml>` → tải `output/preview/preview.mp4`, `board.json`, `sprite.jpg` lên trang (3 asset) →
       `python3 -m vagent.preview record …` → ghi `preview: {…, v: <lần thứ mấy>}`, `status: "xem"`, `pct: 100`, `reply` (1 câu: cảnh nào đã sửa). **Không** soi khung
       hình bản xem trước, không gọi critic, không đóng gói/giao Drive ở bước này — người duyệt xem bằng mắt trên trang.
