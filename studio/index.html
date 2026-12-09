@@ -8,6 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
+/* Bàn dựng đang tạm ẩn (chưa dùng tốt) — bật lại: đổi SHOW_BD = true trong script, không cần sửa chỗ khác */
+body:not(.bd-on) .bd-only{display:none!important}
 /* VOICE xưởng dựng nội bộ, gọn và vui: chọn vài nút, dán link, gửi là xong; sửa nhỏ thì tự kéo thả.
    IDEA phiếu đặt dựng + bàn dựng kiểu CapCut của studio "Marketing ngủ sớm".
    PICTURE tab Tạo video: form 3 ô + phiếu sống; tab Bàn dựng: khung video thật với đồ hoạ/phụ đề kéo được.
@@ -163,7 +165,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
 <header class="top">
   <img src="media/logo_unigroup.png" alt="UniGroup"><b>Marketing ngủ sớm</b>
   <nav class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-t="tao">Tạo video</button><button role="tab" data-t="ban-dung">Bàn dựng</button><button role="tab" data-t="hang-cho">Hàng chờ</button><button role="tab" data-t="thu-vien">Thư viện</button><button role="tab" data-t="huong-dan">Hướng dẫn</button>
+    <button role="tab" data-t="tao">Tạo video</button><button role="tab" data-t="ban-dung" class="bd-only">Bàn dựng</button><button role="tab" data-t="hang-cho">Hàng chờ</button><button role="tab" data-t="thu-vien">Thư viện</button><button role="tab" data-t="huong-dan">Hướng dẫn</button>
   </nav>
 </header>
 <main>
@@ -232,7 +234,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
 </section>
 
 <!-- ============ BÀN DỰNG ============ -->
-<section class="band" id="ban-dung" role="tabpanel" hidden>
+<section class="band bd-only" id="ban-dung" role="tabpanel" hidden>
   <h1>Bàn dựng</h1>
   <p class="lead">Sửa nhỏ không cần nhắn Claude: kéo đồ hoạ, sửa chữ, phụ đề, zoom, bỏ đoạn, chỉnh nhạc. Bấm “Xuất video” để Claude dựng lại đúng như bạn chỉnh.</p>
   <div class="inl" style="margin-bottom:14px"><label for="bdJob" style="font-weight:700;color:var(--fb)">Phiếu</label><select id="bdJob" style="max-width:520px"></select><span class="meta" id="bdState"></span></div>
@@ -267,7 +269,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
 <!-- ============ HÀNG CHỜ ============ -->
 <section class="band" id="hang-cho" role="tabpanel" hidden>
   <h1>Hàng chờ</h1>
-  <p class="lead">Claude cập nhật tiến độ ở từng phiếu. Video xong tải ngay trong trang (nút “Tải video”) hoặc ở <a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">Drive “Đã dựng”</a>.</p>
+  <p class="lead">Claude cập nhật tiến độ ở từng phiếu. Video xong bấm “Mở chat lấy video” (cùng tài khoản Claude, máy nào cũng được), hoặc xem ở <a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">Drive “Đã dựng”</a>.</p>
   <div class="filters" id="qf"></div>
   <div class="queue" id="queue"><div class="empty">Đang tải hàng chờ…</div></div>
 </section>
@@ -296,7 +298,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
   <div class="steps3">
     <div class="card"><b>1 · Gửi phiếu</b><p>Chọn thương hiệu, dán link Drive (để “Bất kỳ ai có đường liên kết”) hoặc nội dung. Không cần biết dựng phim.</p></div>
     <div class="card"><b>2 · Claude dựng</b><p>Tự động 1h–7h sáng. Gấp thì bấm <b>Edit ngay</b> ở phiếu: mở chat mới trong Project “Edit video”, lệnh đã chép sẵn, dán và gửi.</p></div>
-    <div class="card"><b>3 · Nhận và sửa</b><p><b>Tải video</b> ngay trong trang. Sửa nhỏ: <b>Mở Bàn dựng</b> rồi “Xuất video”. Sửa lớn: <b>Yêu cầu sửa</b> bằng lời.</p></div>
+    <div class="card"><b>3 · Nhận và sửa</b><p><b>Lấy video</b>: bấm <b>Mở chat lấy video</b> ở phiếu (cùng tài khoản Claude, máy nào cũng được) hoặc <b>Tải video</b>. Cần sửa: <b>Yêu cầu sửa</b> bằng lời, hoặc ghim góp ý trong <b>Xem trước &amp; duyệt</b>.</p></div>
   </div>
   <h2 style="margin-top:30px">Xem trước rồi mới xuất (tiết kiệm)</h2>
   <p class="lead">Phiếu có tick “Xem trước bản 720p”: Claude dựng bản nhẹ trước, phiếu chuyển <b>Chờ duyệt xem trước</b>. Bấm <b>Xem trước &amp; duyệt</b>: xem, dừng ở chỗ cần sửa, gõ góp ý rồi bấm “Ghim tại mốc này” (tự gắn giây + cảnh), gom hết rồi “Gửi góp ý”: Claude chỉ dựng lại đúng các cảnh đó. Ổn thì chọn chất lượng và bấm <b>Duyệt, xuất bản cuối</b>. Muốn sếp xem: bấm “Chép link gửi người duyệt”.</p>
@@ -305,8 +307,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
     <tr><td>1080p (mặc định)</td><td>Đăng mạng xã hội, quảng cáo</td><td>Cân bằng chất lượng và thời gian</td></tr>
     <tr><td>4K</td><td>Cần chất lượng cao nhất</td><td>Lâu và nặng, chỉ dùng khi cần</td></tr></tbody></table></div>
   <p class="hint">Quy tắc tiết kiệm: chỉ render bản cuối một lần, sau khi đã duyệt kỹ bản xem trước. Góp ý gom một lượt (nhiều ghim, một lần gửi) thay vì gửi lẻ từng câu.</p>
-  <h2 style="margin-top:30px">Bàn dựng</h2>
-  <p class="lead">Chọn một đồ hoạ trong danh sách hoặc bấm vào nó trên khung rồi kéo để đổi chỗ. Sửa chữ, cỡ, thời gian, ẩn. Phụ đề: sửa chữ từng dòng, cỡ và độ cao. Đoạn cắt: zoom, lật gương, bỏ đoạn. Xong bấm “Xuất video”, phiếu chuyển “Chờ xuất” và Claude dựng lại trong ca đêm (hoặc bấm Edit ngay).</p>
+  <h2 style="margin-top:30px" class="bd-only">Bàn dựng</h2>
+  <p class="lead bd-only">Chọn một đồ hoạ trong danh sách hoặc bấm vào nó trên khung rồi kéo để đổi chỗ. Sửa chữ, cỡ, thời gian, ẩn. Phụ đề: sửa chữ từng dòng, cỡ và độ cao. Đoạn cắt: zoom, lật gương, bỏ đoạn. Xong bấm “Xuất video”, phiếu chuyển “Chờ xuất” và Claude dựng lại trong ca đêm (hoặc bấm Edit ngay).</p>
   <div class="links"><a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">Drive video đã dựng</a><a href="https://claude.ai/artifact/UKV5gkmtogrQ6AUFjQqXQy" target="_blank" rel="noopener" style="background:var(--bl)">Sổ dự án</a></div>
   <p class="hint" style="margin-top:12px">Không gửi được phiếu? Bấm “Edit ngay” ở tab Tạo video: trang mở chat trong Project “Edit video” và chép sẵn yêu cầu để dán.</p>
 </section>
@@ -392,7 +394,9 @@ const fmtT=t=>{t=Math.max(0,+t||0);return Math.floor(t/60)+":"+(t%60).toFixed(1)
 let db=null,user=null,assets=null,downloads=null,sample=null,me=null,isEd=false,jobs=[],qFilter="all",openEdit=null,names={};
 
 /* ---------- tab ---------- */
-const TABS=["tao","ban-dung","hang-cho","thu-vien","huong-dan"];
+const SHOW_BD=false; /* Bàn dựng: tạm ẩn, code giữ nguyên */
+if(SHOW_BD)document.body.classList.add("bd-on");
+const TABS=SHOW_BD?["tao","ban-dung","hang-cho","thu-vien","huong-dan"]:["tao","hang-cho","thu-vien","huong-dan"];
 function showTab(t,push){if(!TABS.includes(t))t="tao";for(const id of TABS)$(id).hidden=id!==t;
   for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===t);
   if(push)try{history.replaceState(null,"","#"+t)}catch{}
@@ -581,7 +585,8 @@ function qRender(){
     const edits=Array.isArray(d.edits)?d.edits:[];
     const acts=[dl?(d.deliver.expired?`<span class="meta">Bản trong trang đã hết hạn — xem Drive</span>`:`<button type="button" class="sm go" data-act="dl" data-id="${id}">Tải video</button>`):"",
       /^https:\/\//.test(d.output||"")?`<a class="sm" href="${esc(d.output)}" target="_blank" rel="noopener">Mở trên Drive</a>`:"",
-      d.editor&&d.editor.proxy?`<button type="button" class="sm" data-act="bd" data-id="${id}">Mở Bàn dựng</button>`:"",
+      /^https:\/\/claude\.ai\//.test(d.chat||"")?`<a class="sm go" href="${esc(d.chat)}" target="_blank" rel="noopener">Mở chat lấy video</a>`:"",
+      SHOW_BD&&d.editor&&d.editor.proxy?`<button type="button" class="sm" data-act="bd" data-id="${id}">Mở Bàn dựng</button>`:"",
       st!=="xong"?(useApp(d.link)?`<button type="button" class="sm blue" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</button>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
       d.preview&&d.preview.video&&st!=="xong"?`<button type="button" class="sm ${st==="xem"?"go":""}" data-act="pv" data-id="${id}">Xem trước &amp; duyệt</button>`:"",
       st==="demo"?`<button type="button" class="sm go" data-act="demook" data-id="${id}">Duyệt demo, dựng cả video</button>`:"",
@@ -878,7 +883,7 @@ render();showTab(location.hash.slice(1).split("?")[0]||"tao");
   db.collection("jobs").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{clearTimeout(timer);jobs=s.docs.map(x=>({id:x.id,d:x.data()||{}}));qRender();
     if(pvDeep){const j=jobs.find(x=>x.id===pvDeep);if(j){pvDeep=null;showTab("hang-cho",0);if(j.d.preview&&j.d.preview.video)pvOpen(j.id)}}
     if(pvId&&$("pvDlg").open){const j=jobs.find(x=>x.id===pvId);if(j&&j.d.status==="duyet"){$("pvOk").disabled=true;$("pvOk").textContent="Đã duyệt, đang chờ xuất"}}
-    if(!$("ban-dung").hidden)bdOpen();else bdList()},e=>{clearTimeout(timer);$("queue").innerHTML=`<div class="empty">Không đọc được hàng chờ (${esc(e&&e.code)}).</div>`});
+    if(SHOW_BD){if(!$("ban-dung").hidden)bdOpen();else bdList()}},e=>{clearTimeout(timer);$("queue").innerHTML=`<div class="empty">Không đọc được hàng chờ (${esc(e&&e.code)}).</div>`});
   db.collection("library").orderBy("createdAt","desc").limit(300).onSnapshot(s=>{lib=s.docs.map(x=>({id:x.id,d:x.data()||{}}));libRender()},()=>{$("lib").innerHTML='<div class="empty">Không đọc được thư viện.</div>'});
 })();
 }
