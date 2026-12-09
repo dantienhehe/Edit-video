@@ -23,7 +23,7 @@ from pathlib import Path
 import yaml
 
 from . import audio, brand as brandmod, captions, qc
-from .common import ACODEC, FORMATS, ROOT, TEMPLATES, ffmpeg, frame_align, probe_duration
+from .common import ACODEC, FORMATS, ROOT, TEMPLATES, ffmpeg, frame_align, probe_duration, scaled, set_quality
 from .renderers import RENDERERS
 from .tts import synthesize
 
@@ -146,7 +146,8 @@ def resolve_theme(brand_theme: dict, *layers: dict) -> dict:
     return t
 
 
-def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jobs: int | None = None) -> Path:
+def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jobs: int | None = None,
+          quality: str | None = None) -> Path:
     import os
     from concurrent.futures import ThreadPoolExecutor
 
@@ -154,8 +155,12 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
     spec = load_spec(spec_path)
     check_todo(spec)
     base = spec_path.parent
-    w, h = FORMATS[spec.get("format", "landscape")]
-    work = base / "build"
+    qc_ = set_quality(quality or spec.get("quality"))
+    bw, bh = FORMATS[spec.get("format", "landscape")]
+    w, h = scaled(bw, bh, qc_["key"])
+    # mỗi mức chất lượng một thư mục cảnh riêng (1080p giữ "build/" như cũ để archive/restore không đổi);
+    # giọng + phụ đề dùng chung cache → bản xem trước và bản cuối khớp từng khung thời gian
+    work = base / ("build" if qc_["key"] == "1080p" else f"build-{qc_['key']}")
     work.mkdir(exist_ok=True)
     (CACHE / "tts").mkdir(parents=True, exist_ok=True)
     lead, tail = spec.get("lead", 0.35), spec.get("tail", 0.6)
@@ -250,6 +255,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
 
         if typ == "remotion":
             p["voice_wav"] = str(seg_wav)
+            p["_base"] = [bw, bh]
         scene_key = _hash("scene", typ, {k: v for k, v in p.items() if k != "voice_wav"}, dur, w, h,
                           tpl_hash.get(typ), open(seg_wav, "rb").read() if typ == "remotion" else None)
         stale = force or (only is not None and sid in only) or not vid.exists() or \
@@ -329,7 +335,7 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
 
     out_dir = base / "output"
     out_dir.mkdir(exist_ok=True)
-    name = spec.get("output", "final")
+    name = spec.get("output", "final") + qc_["suffix"]
     muxed = work / "muxed.mp4"
     ffmpeg("-i", str(picture), "-i", str(mix), "-map", "0:v", "-map", "1:a", "-c:v", "copy", *ACODEC,
            "-shortest", "-movflags", "+faststart", str(muxed))
@@ -353,10 +359,17 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
     else:
         muxed.replace(final)
 
+    for m, sc in zip(manifest, spec["scenes"]):  # cho bản xem trước / góp ý theo cảnh
+        m["narration"] = (sc.get("narration") or "").strip()
+        m["label"] = sc.get("label") or (sc.get("params") or {}).get("composition") or (sc.get("params") or {}).get("scene") or m["type"]
     (work / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    (out_dir / f"{name}.scenes.json").write_text(json.dumps({"quality": qc_["key"], "w": w, "h": h, "scenes": manifest},
+                                                             indent=1, ensure_ascii=False))
     (work / "tts_keys.json").write_text(json.dumps(tts_keys, indent=2))
     report = qc.check(final, out_dir / f"{name}_contact.jpg")
-    log(f"DONE -> {final}  {report}")
+    log(f"DONE -> {final}  {w}x{h} ({qc_['key']})  {report}")
+    if qc_["key"] == "preview":  # bản xem trước: người duyệt xem bằng mắt, không soi lỗi tự động/không gọi critic
+        return final
     try:  # trợ lý soi lỗi: kỹ thuật, khung đen/đứng hình, im lặng, âm lượng (+ so phong cách nếu project có style pack)
         sty = ROOT / "styles" / str(spec.get("style", "")) if spec.get("style") else None
         rep = qc.audit(final, None, sty if sty and (sty / "stats.json").exists() else None, faces=False)
@@ -373,8 +386,9 @@ def main(argv=None):
     ap.add_argument("--only", help="comma-separated scene ids to force re-render")
     ap.add_argument("--force", action="store_true", help="ignore all caches")
     ap.add_argument("--jobs", type=int, help="scenes rendered in parallel (default 2)")
+    ap.add_argument("--quality", help="preview (720p nhẹ, để duyệt) · 720p · 1080p (mặc định) · 4k")
     a = ap.parse_args(argv)
-    build(Path(a.spec).resolve(), set(a.only.split(",")) if a.only else None, a.force, a.jobs)
+    build(Path(a.spec).resolve(), set(a.only.split(",")) if a.only else None, a.force, a.jobs, a.quality)
 
 
 if __name__ == "__main__":

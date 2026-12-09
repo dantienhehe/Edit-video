@@ -516,7 +516,8 @@ def render(segs, overlays, out_path, captions=None, tr_len=0.3, look=None, leaks
     enc = None
     if frames is None:
         enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                                "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", str(out_path)],
+                                "-i", "-", "-c:v", "libx264", "-preset", os.environ.get("VAGENT_PRESET", "veryfast"),
+                                "-crf", os.environ.get("VAGENT_CRF", "18"), "-pix_fmt", "yuv420p", str(out_path)],
                                stdin=subprocess.PIPE)
     readers: dict = {}
     behind = [o for o in overlays if o.behind]

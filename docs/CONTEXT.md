@@ -32,6 +32,11 @@ Mọi chat làm video đều bắt đầu từ repo này, không cần đọc l�
   chuyển cảnh và chuyển động máy đa dạng. Không thích kiểu liệt kê khô.
 - Quan tâm stickman và các kiểu hoạt hình khác. Ảnh AI: Higgsfield / Gemini.
 
+## Xem trước rồi mới xuất (12/2026)
+- Mặc định mỗi phiếu dựng **bản xem trước 720p** trước (`vagent.preview make`), giao trong trang, phiếu "Chờ duyệt xem trước". Người duyệt (hoặc sếp, qua "Chép link gửi người duyệt") xem và **ghim góp ý theo mốc giây**; gom nhiều ghim một lần gửi.
+- Claude không soi khung hình bản xem trước (người xem bằng mắt) → ít token; góp ý gắn cảnh → chỉ dựng lại cảnh đó.
+- Duyệt xong mới render bản cuối **một lần**, chọn chất lượng: 720p (nháp, gửi duyệt nhanh) · 1080p (mặc định, đăng MXH/quảng cáo) · 4K (chỉ khi cần, lâu và nặng).
+
 ## Giao video & lưu trữ
 - Mỗi video một thư mục dự án (`MNS-xxx`: xuất bản + source + README) để sửa sau không phải dựng lại từ đầu; có Sổ dự án.
 - Tải file về máy người dùng rất chậm → video giao thẳng từ cloud: các mảnh lưu trong trang studio (nút "Tải video") và/hoặc Drive.

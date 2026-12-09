@@ -28,9 +28,10 @@ def render_manim(p: dict, dur: float, w: int, h: int, out: Path, work: Path) -> 
     scene = p.get("scene", "TitleCard")
     env = {**os.environ, "VAGENT_PARAMS": json.dumps(p, ensure_ascii=False), "VAGENT_DURATION": f"{dur:.3f}"}
     mdir = work / "manim"
-    q = p.get("quality", os.environ.get("VAGENT_MANIM_Q", "h"))  # l=draft 480p, h=1080p
-    # Always pass the target aspect ratio; drafts render at half size for speed.
-    rw, rh = (w, h) if q == "h" else (w // 2 // 2 * 2, h // 2 // 2 * 2)
+    from .common import QUALITY, quality_key
+    q = p.get("quality") or os.environ.get("VAGENT_MANIM_Q") or QUALITY[quality_key(None)]["manim"]  # l=nháp, m=720p, h=1080p, k=4K
+    # Always pass the target aspect ratio; only the 'l' draft renders at half size for speed.
+    rw, rh = (w // 2 // 2 * 2, h // 2 // 2 * 2) if q == "l" else (w, h)
     cmd = ["manim", "render", f"-q{q}", "-r", f"{rw},{rh}", "--fps", str(FPS), "--media_dir", str(mdir),
            "-o", out.stem, "--disable_caching", str(file), scene]
     import subprocess
@@ -53,7 +54,10 @@ def render_remotion(p: dict, dur: float, w: int, h: int, out: Path, work: Path) 
     proj = Path(p.get("project") or TEMPLATES / "remotion").resolve()
     if not (proj / "node_modules").exists():
         run(["npm", "install", "--silent"], cwd=proj)
-    props = {**p.get("props", {}), "durationInFrames": round(dur * FPS), "width": w, "height": h}
+    # Bố cục Remotion thiết kế theo khung 1080p → giữ props theo khung gốc, đổi độ phân giải bằng --scale
+    bw, bh = p.get("_base") or (w, h)
+    scale = w / bw
+    props = {**p.get("props", {}), "durationInFrames": round(dur * FPS), "width": bw, "height": bh}
     if p.get("voice_wav") and (props.get("presenter") or props.get("mascot")):
         props["voiceEnv"] = voice_envelope(Path(p["voice_wav"]), round(dur * FPS))
     pf = work / f"{out.stem}.props.json"
@@ -61,6 +65,8 @@ def render_remotion(p: dict, dur: float, w: int, h: int, out: Path, work: Path) 
     raw = work / f"{out.stem}.remotion.mp4"
     cmd = ["npx", "remotion", "render", "src/index.ts", p.get("composition", "KineticTitle"), str(raw),
            f"--props={pf}", "--log=error", "--concurrency=2"]
+    if abs(scale - 1) > 1e-3:
+        cmd.append(f"--scale={scale!r}")  # đủ chữ số để width×scale ra số nguyên
     if (c := _chrome()):
         cmd.append(f"--browser-executable={c}")
     run(cmd, cwd=proj)

@@ -11,6 +11,9 @@ python3 -m vagent.reel draft input/a.mp4 input/b.mp4 -o projects/<slug>/reel.yam
 python3 -m vagent.reel transcript projects/<slug>/reel.yaml   # lời sau khi cắt → output/<tên>.edit.txt (đọc để đặt nhịp)
 python3 -m vagent.reel sheet projects/<slug>/reel.yaml        # contact sheet các mốc đồ hoạ (~40 s) → duyệt bố cục
 python3 -m vagent.reel build projects/<slug>/reel.yaml        # mp4 + .srt + transcript + edl.json + timeline.json + proxy.mp4
+python3 -m vagent.reel build projects/<slug>/reel.yaml --quality preview  # bản xem trước 720p đủ đồ hoạ (nhanh hơn ~2 lần), để duyệt
+python3 -m vagent.preview make projects/<slug>/reel.yaml      # = build preview + gói output/preview/ (preview.mp4, board.json, sprite.jpg) cho trang studio
+python3 -m vagent.preview final projects/<slug>/reel.yaml --quality 1080p   # bản cuối, một lần, sau khi duyệt (720p | 1080p | 4k)
 python3 -m vagent.reel editor projects/<slug>/reel.yaml       # chỉ dữ liệu Bàn dựng (timeline.json + proxy.mp4), ~15 s, chưa render đồ hoạ
 ```
 Tốc độ máy cloud 2 nhân: render ≈ 4–5 s cho mỗi giây video (2 phút ≈ 9–10 phút). Hình được cache theo nội dung spec:

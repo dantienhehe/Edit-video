@@ -89,7 +89,20 @@ pre{font-family:Montserrat,sans-serif;background:#fff;border:1.5px dashed var(--
 .job{background:#fff;border:2px solid var(--pk1);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start}
 .job>div>b{color:var(--fb)}.meta{font-size:13px;color:var(--mut)}
 .st{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;white-space:nowrap}
-.st.moi{background:var(--ye2);color:#a55a00}.st.dang{background:var(--bl2);color:var(--bl)}.st.xong{background:var(--fb);color:#fff}.st.can{background:var(--pk2);color:var(--fb)}.st.sua,.st.render,.st.demo{background:var(--ye1);color:#7a3d00}
+.st.moi{background:var(--ye2);color:#a55a00}.st.dang{background:var(--bl2);color:var(--bl)}.st.xong{background:var(--fb);color:#fff}.st.can{background:var(--pk2);color:var(--fb)}.st.sua,.st.render,.st.demo{background:var(--ye1);color:#7a3d00}.st.xem{background:var(--bl2);color:var(--bl)}.st.duyet{background:var(--bl);color:#fff}
+#pvDlg{max-width:980px;width:calc(100% - 24px);border:2px solid var(--bl);border-radius:18px;padding:18px 20px;font-family:Montserrat,sans-serif}
+#pvDlg::backdrop{background:#0008}#pvDlg h3{margin:0 0 4px;color:var(--fb)}
+.pvwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:820px){.pvwrap{grid-template-columns:1fr}}
+.pvv{width:100%;max-height:62vh;background:#111;border-radius:12px;display:block}
+.pvstrip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px}
+.pvsc{flex:0 0 auto;width:96px;border:2px solid transparent;border-radius:8px;padding:0;background:#fff;cursor:pointer;text-align:left;font:600 11px Montserrat}
+.pvsc i{display:block;width:92px;height:52px;border-radius:6px;background-repeat:no-repeat;background-color:var(--bl2)}
+.pvsc span{display:block;padding:2px 3px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvsc[aria-current=true]{border-color:var(--pk)}.pvsc b{color:var(--fb)}
+.pvat{font-weight:700;color:var(--bl);font-size:14px}.pvnotes{list-style:none;padding:0;margin:8px 0;max-height:180px;overflow:auto}
+.pvnotes li{display:flex;gap:8px;align-items:flex-start;border-bottom:1px dashed var(--pk2);padding:5px 0;font-size:14px}.pvnotes li b{color:var(--bl);white-space:nowrap}
+.pvnotes li button{margin-left:auto;border:0;background:none;color:var(--fb);cursor:pointer;font-size:16px}
+.qrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.qrow select{width:auto}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .prog{height:8px;border-radius:99px;background:var(--bl2);overflow:hidden;margin-top:6px;max-width:420px}.prog i{display:block;height:100%;background:var(--bl)}
 .job details{margin-top:6px;font-size:13px}.job summary{cursor:pointer;color:var(--bl);font-weight:600}
@@ -136,6 +149,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
 @media(max-width:900px){.two{grid-template-columns:1fr}.ticket{position:static}.steps3{grid-template-columns:1fr}}
 @media(max-width:600px){.mode,.row2{grid-template-columns:1fr}.tabs{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto}.tabs button{flex:none;padding:7px 10px}.job{grid-template-columns:1fr}}
 .pv-parts{width:100%;height:100%;border:0;cursor:pointer;background:linear-gradient(160deg,#B7192F,#F60354);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.pv-parts b{font-size:18px}.pv-parts span{font-size:12.5px;opacity:.9}
+.qt{border-collapse:collapse;width:100%;max-width:820px;font-size:15px}.qt th,.qt td{border:1px solid var(--pk1);padding:8px 12px;text-align:left}.qt th{background:var(--pk2);color:var(--fb)}
 #appGuide{max-width:560px;width:calc(100% - 32px);border:2px solid var(--fb);border-radius:18px;padding:22px 24px;font-family:Montserrat,sans-serif}
 #appGuide::backdrop{background:#0006}#appGuide h3{margin:0 0 6px;color:var(--fb)}#appGuide ol{padding-left:20px;line-height:1.6}#appGuide code{background:#FFEFDA;padding:1px 6px;border-radius:6px;word-break:break-all}
 .hfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:430px;overflow:auto;padding:2px}
@@ -177,7 +191,8 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
         <textarea id="ref" rows="2" style="min-height:0" placeholder="Link video mẫu (Drive, TikTok, YouTube, Reels…). Tốt nhất 2–3 video cùng một phong cách, mỗi dòng một link." aria-label="Link video tham khảo"></textarea>
         <p class="hint" style="margin:4px 0 0">Claude phân tích ngược từng cú máy (nhịp cắt, góc máy, chuyển cảnh, ánh sáng, màu) rồi dựng theo, màu luôn quy về brand. YouTube/TikTok có thể cần tải file lên Drive.</p>
         <div class="opts" style="margin-top:6px"><label><input type="checkbox" id="learn"> Học phong cách này và lưu vào thư viện để dùng lại</label>
-          <label><input type="checkbox" id="demo"> Làm demo 10–15 giây trước, tôi duyệt rồi mới dựng cả video</label></div>
+          <label><input type="checkbox" id="demo"> Làm demo 10–15 giây trước, tôi duyệt rồi mới dựng cả video</label>
+          <label><input type="checkbox" id="pvFirst" checked> Xem trước bản 720p, tôi duyệt rồi mới xuất bản cuối <span class="hint">(render một lần, tiết kiệm)</span></label></div>
         <input type="text" id="learnName" class="hide" style="margin-top:6px" placeholder="Tên phong cách mới" aria-label="Tên phong cách mới"></div>
       <details class="fold" id="more"><summary>Tuỳ chọn thêm <span class="tag" id="moreCount"></span></summary>
         <div class="in">
@@ -185,6 +200,7 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
           <div id="gStyle"><h4>Phong cách hình ảnh</h4><div class="chips clamp" id="styles"></div><p class="hint" id="styleHint"></p></div>
           <div id="gFoot" class="hide"><h4>Xử lý video quay sẵn</h4><div class="opts" id="footOpts"></div></div>
           <div><h4>Khung hình</h4><div class="chips clamp" id="formats"></div></div>
+          <div><h4>Chất lượng xuất bản cuối</h4><div class="chips clamp" id="quals"></div><p class="hint" id="qualHint"></p></div>
           <div id="gDur"><h4>Độ dài</h4><div class="chips clamp" id="durs"></div></div>
           <div id="gVoice"><h4>Giọng đọc</h4><div class="chips clamp" id="voices"></div><p class="hint" id="voiceHint"></p></div>
           <div><h4>Chuyển cảnh <span class="hint" style="font-weight:500">(chọn nhiều)</span></h4><div class="chips clamp" id="advT"></div></div>
@@ -282,12 +298,41 @@ footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 40px}
     <div class="card"><b>2 · Claude dựng</b><p>Tự động 1h–7h sáng. Gấp thì bấm <b>Edit ngay</b> ở phiếu: mở chat mới trong Project “Edit video”, lệnh đã chép sẵn, dán và gửi.</p></div>
     <div class="card"><b>3 · Nhận và sửa</b><p><b>Tải video</b> ngay trong trang. Sửa nhỏ: <b>Mở Bàn dựng</b> rồi “Xuất video”. Sửa lớn: <b>Yêu cầu sửa</b> bằng lời.</p></div>
   </div>
+  <h2 style="margin-top:30px">Xem trước rồi mới xuất (tiết kiệm)</h2>
+  <p class="lead">Phiếu có tick “Xem trước bản 720p”: Claude dựng bản nhẹ trước, phiếu chuyển <b>Chờ duyệt xem trước</b>. Bấm <b>Xem trước &amp; duyệt</b>: xem, dừng ở chỗ cần sửa, gõ góp ý rồi bấm “Ghim tại mốc này” (tự gắn giây + cảnh), gom hết rồi “Gửi góp ý”: Claude chỉ dựng lại đúng các cảnh đó. Ổn thì chọn chất lượng và bấm <b>Duyệt, xuất bản cuối</b>. Muốn sếp xem: bấm “Chép link gửi người duyệt”.</p>
+  <div class="tw" style="overflow-x:auto"><table class="qt"><thead><tr><th>Chất lượng</th><th>Dùng khi</th><th>Ghi chú</th></tr></thead><tbody>
+    <tr><td>720p</td><td>Bản nháp, gửi duyệt nhanh</td><td>Nhanh nhất, nhẹ</td></tr>
+    <tr><td>1080p (mặc định)</td><td>Đăng mạng xã hội, quảng cáo</td><td>Cân bằng chất lượng và thời gian</td></tr>
+    <tr><td>4K</td><td>Cần chất lượng cao nhất</td><td>Lâu và nặng, chỉ dùng khi cần</td></tr></tbody></table></div>
+  <p class="hint">Quy tắc tiết kiệm: chỉ render bản cuối một lần, sau khi đã duyệt kỹ bản xem trước. Góp ý gom một lượt (nhiều ghim, một lần gửi) thay vì gửi lẻ từng câu.</p>
   <h2 style="margin-top:30px">Bàn dựng</h2>
   <p class="lead">Chọn một đồ hoạ trong danh sách hoặc bấm vào nó trên khung rồi kéo để đổi chỗ. Sửa chữ, cỡ, thời gian, ẩn. Phụ đề: sửa chữ từng dòng, cỡ và độ cao. Đoạn cắt: zoom, lật gương, bỏ đoạn. Xong bấm “Xuất video”, phiếu chuyển “Chờ xuất” và Claude dựng lại trong ca đêm (hoặc bấm Edit ngay).</p>
   <div class="links"><a href="https://drive.google.com/drive/folders/1PckOHuwDbQSdSStoQLyNWzYQmRM3HCH7" target="_blank" rel="noopener">Drive video đã dựng</a><a href="https://claude.ai/artifact/UKV5gkmtogrQ6AUFjQqXQy" target="_blank" rel="noopener" style="background:var(--bl)">Sổ dự án</a></div>
   <p class="hint" style="margin-top:12px">Không gửi được phiếu? Bấm “Edit ngay” ở tab Tạo video: trang mở chat trong Project “Edit video” và chép sẵn yêu cầu để dán.</p>
 </section>
 </main>
+<dialog id="pvDlg" aria-labelledby="pvT">
+  <div class="qrow" style="justify-content:space-between"><h3 id="pvT">Xem trước</h3><button class="sm" type="button" id="pvClose">Đóng</button></div>
+  <p class="hint" style="margin:0 0 10px" id="pvSub">Bản xem trước 720p: hình nhẹ hơn bản cuối. Dừng ở chỗ cần sửa, gõ góp ý, bấm “Ghim tại mốc này”.</p>
+  <div class="pvwrap">
+    <div><video class="pvv" id="pvV" controls playsinline preload="auto"></video>
+      <div class="pvstrip" id="pvStrip" aria-label="Các cảnh"></div></div>
+    <div>
+      <div class="pvat" id="pvAt">0:00.0</div>
+      <div class="meta" id="pvTxt" style="min-height:2.6em"></div>
+      <textarea id="pvNote" rows="3" style="margin-top:6px" placeholder="Ví dụ: chữ to hơn; đổi hình minh hoạ; cắt câu này; nhạc nhỏ lại"></textarea>
+      <div class="qrow" style="margin-top:6px"><button class="sm go" type="button" id="pvPin">Ghim tại mốc này</button><button class="sm" type="button" id="pvGen">Góp ý chung</button></div>
+      <ul class="pvnotes" id="pvNotes"></ul>
+      <button class="btn" type="button" id="pvSend" style="background:var(--ye);margin-top:4px">Gửi góp ý</button>
+      <div class="card" style="padding:12px;margin-top:12px">
+        <div class="qrow"><b style="color:var(--fb)">Ổn rồi?</b><select id="pvQ" aria-label="Chất lượng bản cuối"></select></div>
+        <p class="hint" id="pvQh" style="margin:4px 0 8px"></p>
+        <button class="btn" type="button" id="pvOk">Duyệt, xuất bản cuối</button></div>
+      <div class="qrow" style="margin-top:10px"><button class="sm blue" type="button" id="pvShare">Chép link gửi người duyệt</button></div>
+      <p class="msg" id="pvMsg"></p>
+    </div>
+  </div>
+</dialog>
 <footer>Marketing ngủ sớm · UniGroup · màu và font theo brand kit · Montserrat</footer>
 
 <script>
@@ -314,6 +359,8 @@ const RECIPES=[
  {k:"erroneous-example",n:"Lỗi sai mất điểm",d:"Lời giải sai trông hợp lý → người xem đoán lỗi → sửa → luật để nhớ, dọc 30–60 giây.",b:"unitutor",s:"myth-buster",f:"9:16",dur:"60s"},
  {k:"retrieval-quiz",n:"3 câu hỏi ôn",d:"3 câu hỏi nhanh, đếm ngược rồi đáp án + giải thích, cho series ôn thi.",s:"kinetic-short",f:"9:16",dur:"60s"},
  {k:"visual-math",n:"Visual Math (thuần hình ảnh)",d:"Giải thích 1 câu hỏi toán/tài chính bằng hình động liên tục, không người, chia chương; số liệu phải tính được.",s:"visual-math",f:"16:9",dur:"3-5p"}];
+const QUALS=[{k:"720p",n:"720p",h:"Bản nháp, gửi duyệt nhanh · nhanh nhất, nhẹ."},{k:"1080p",n:"1080p (mặc định)",h:"Đăng mạng xã hội, quảng cáo · cân bằng chất lượng và thời gian."},{k:"4k",n:"4K",h:"Cần chất lượng cao nhất · lâu và nặng, chỉ dùng khi cần."}];
+const STUDIO_URL="https://claude.ai/artifact/FargD7S8XKNENED1cmt3EY";
 const FORMATS=[["9:16","Dọc 9:16"],["16:9","Ngang 16:9"],["1:1","Vuông 1:1"],["4:5","4:5 Feed"]];
 const DURS=[["30s","~30 giây",30],["60s","~1 phút",60],["90s","~1,5 phút",90],["3-5p","3–5 phút",240],["10-20p","10–20 phút",900]];
 const VOICES=[{k:"nam-saigon",n:"★ Nam Sài Gòn",h:"Giọng mặc định đã duyệt (Gemini)."},{k:"nu-saigon",n:"★ Nữ Sài Gòn",h:"Nữ miền Nam, trẻ, ấm (Gemini)."},{k:"nu-bac",n:"★ Nữ Bắc",h:"Nữ miền Bắc, rõ ràng (Gemini)."},{k:"gemini",n:"Gemini tự chọn",h:"Claude chọn giọng hợp nội dung."},{k:"eleven",n:"ElevenLabs",h:"Giống người thật nhất, cần key."},{k:"file",n:"File ghi âm của tôi",h:"Tải file hoặc dán link Drive."},{k:"piper",n:"Piper nháp",h:"Chỉ để duyệt bố cục."}];
@@ -336,8 +383,8 @@ const GAL=[
   parts:["8b9f3f29be7fa6b4a3b7365ed0d9dfbe","9398bb395202629a73fef30e7d8840a7","9923ae108c9555d124cc759e1cf1e42f","25b418029f9b54a2f4d5dcb103cebe1c","4321112ae8c0b36f69b41dfb8154adaf"],mb:92,note:"Dựng theo mẫu 86HSK MNS-003 v5 (projects/86hsk-ueh-online/reel.yaml, nhánh mns-003-86hsk, brand 86hsk): hook chữ sau người, thẻ số 01–05, ảnh minh hoạ chia khung, thống kê 250+, comment CTA cuối."},
  {id:"foot",n:"Edit footage người nói",t:"KOC, phỏng vấn, tư vấn viên → video marketing",tags:[["cắt theo lời",""],["đồ hoạ né mặt","y"]],foot:1}];
 const LIBK=[["","Tất cả"],["music","Nhạc nền"],["meme","Meme"],["sticker","Sticker"],["image","Ảnh"],["sfx","Tiếng động"]];
-const STATUS={moi:"Mới",dang:"Đang dựng",demo:"Chờ duyệt demo",render:"Chờ xuất",sua:"Cần sửa",xong:"Xong",can:"Cần bổ sung"};
-const S={mode:"footage",brand:"unigroup",recipe:"free",style:"",format:"9:16",dur:"60s",voice:"nam-saigon",foot:Object.fromEntries(FOOT.map(x=>[x[0],!!x[2]])),files:[],fx:[],adv:{t:[],c:[],y:[],l:[],hf:[]}};
+const STATUS={moi:"Mới",dang:"Đang dựng",xem:"Chờ duyệt xem trước",duyet:"Đã duyệt, chờ xuất",demo:"Chờ duyệt demo",render:"Chờ xuất",sua:"Cần sửa",xong:"Xong",can:"Cần bổ sung"};
+const S={quality:"1080p",mode:"footage",brand:"unigroup",recipe:"free",style:"",format:"9:16",dur:"60s",voice:"nam-saigon",foot:Object.fromEntries(FOOT.map(x=>[x[0],!!x[2]])),files:[],fx:[],adv:{t:[],c:[],y:[],l:[],hf:[]}};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nm=(arr,k)=>{const x=arr.find(x=>(x.k??x[0])===k);return x?(x.n||x[1]):k};
@@ -374,7 +421,7 @@ const single=k=>[()=>S[k],v=>S[k]=v];
 chips($("brands"),BRANDS.map(b=>({...b,img:"media/mark_"+b.k+".png",show:true})),"brand",...single("brand"));
 chips($("mode"),[{k:"footage",n:"Edit video quay sẵn",sub:"Footage người nói, bài giảng → video hoàn chỉnh"},{k:"new",n:"Video mới từ nội dung",sub:"Bài viết, dàn ý, tài liệu → video"}],"mode",...single("mode"));
 chips($("styles"),STYLES,"style",...single("style"));chips($("formats"),FORMATS,"format",...single("format"));
-chips($("durs"),DURS,"dur",...single("dur"));chips($("voices"),VOICES,"voice",...single("voice"));
+chips($("durs"),DURS,"dur",...single("dur"));chips($("quals"),QUALS,"quality",...single("quality"));chips($("voices"),VOICES,"voice",...single("voice"));
 const multi=k=>[()=>S.adv[k].length?S.adv[k]:[""],v=>S.adv[k]=v===""?[]:S.adv[k].includes(v)?S.adv[k].filter(x=>x!==v):[...S.adv[k],v]];
 chips($("advT"),ADV_T,"",...multi("t"));chips($("advC"),ADV_C,"",...multi("c"));chips($("advY"),ADV_Y,"",...multi("y"));
 chips($("advL"),ADV_L,"",()=>S.adv.l,v=>S.adv.l=S.adv.l.includes(v)?S.adv.l.filter(x=>x!==v):[...S.adv.l,v]);
@@ -382,7 +429,7 @@ $("recipes").innerHTML=RECIPES.map(r=>`<button type="button" class="rc" data-k="
 $("recipes").onclick=e=>{const b=e.target.closest(".rc");if(!b)return;const r=RECIPES.find(x=>x.k===b.dataset.k);S.recipe=r.k;if(r.b)S.brand=r.b;if(r.s)S.style=r.s;if(r.f)S.format=r.f;if(r.dur)S.dur=r.dur;render()};
 $("footOpts").innerHTML=FOOT.map(([k,n])=>`<label><input type="checkbox" data-k="${k}" ${S.foot[k]?"checked":""}>${esc(n)}</label>`).join("");
 $("footOpts").onchange=e=>{const k=e.target.dataset.k;if(k){S.foot[k]=e.target.checked;render()}};
-for(const id of ["title","content","link","note","ref","learnName"])$(id).addEventListener("input",render);$("learn").addEventListener("change",render);$("demo").addEventListener("change",render);
+for(const id of ["title","content","link","note","ref","learnName"])$(id).addEventListener("input",render);$("learn").addEventListener("change",render);$("demo").addEventListener("change",render);$("pvFirst").addEventListener("change",render);
 function brandKey(){return S.brand==="unigroup"?"unigroup":"unigroup/"+S.brand}
 function render(){
   for(const el of document.querySelectorAll("#f .chips,#f .mode,#f .brandgrid")){const g=el._get&&el._get();for(const b of el.children)b.setAttribute("aria-pressed",Array.isArray(g)?g.includes(b.dataset.k):g===b.dataset.k)}
@@ -391,12 +438,14 @@ function render(){
   for(const id of ["gRecipe","gStyle","gDur","gVoice"])$(id).classList.toggle("hide",foot);$("gFoot").classList.toggle("hide",!foot);if(hfMode&&hfMode!==S.mode)hfcRender();
   $("content").placeholder=foot?"Mô tả video: nội dung chính, đoạn cần bỏ, CTA muốn nhấn (không bắt buộc nếu đã có link Drive)":"Dán bài viết, dàn ý, kịch bản hoặc ý chính. Claude viết lời dẫn theo từng cảnh.";
   const st=STYLES.find(x=>x.k===S.style);$("styleHint").textContent=st?st.d:"Không chọn: Claude chọn theo nội dung.";
+  $("qualHint").textContent=(QUALS.find(q=>q.k===S.quality)||{}).h||"";
   $("voiceHint").textContent=(VOICES.find(v=>v.k===S.voice)||{}).h||"";
   const r=RECIPES.find(x=>x.k===S.recipe),A=S.adv;
   const rows=foot?[["Loại","Edit video quay sẵn"],["Thương hiệu",nm(BRANDS,S.brand)],["Khung",S.format],["Xử lý",FOOT.filter(x=>S.foot[x[0]]).map(x=>x[1]).join(", ")||"—"]]
    :[["Loại","Video mới"],["Thương hiệu",nm(BRANDS,S.brand)],["Công thức",r?r.n:"—"],["Phong cách",st?st.n:"Claude chọn"],["Khung",S.format],["Độ dài",nm(DURS,S.dur)],["Giọng",nm(VOICES,S.voice)]];
   const adv=[...A.t.map(x=>nm(ADV_T,x)),...A.c.map(x=>nm(ADV_C,x)),...A.y.map(x=>nm(ADV_Y,x)),...A.l.map(x=>nm(ADV_L,x)),A.hf.length&&A.hf.length+" hiệu ứng HF",].filter(Boolean);
-  if(adv.length)rows.push(["Nâng cao",adv.join(", ")]);{const nr=$("ref").value.split(/[\s,]+/).filter(Boolean).length;if(nr)rows.push(["Video mẫu",nr+" video"+($("learn").checked?" · lưu phong cách":"")]);if($("demo").checked)rows.push(["Demo","10–15 giây, duyệt trước"])}if(foot&&S.fx.length)rows.push(["Hiệu ứng",S.fx.map(n=>(FXC.find(x=>x.n===n)||{}).t||n).join(", ")]);
+  if(adv.length)rows.push(["Nâng cao",adv.join(", ")]);{const nr=$("ref").value.split(/[\s,]+/).filter(Boolean).length;if(nr)rows.push(["Video mẫu",nr+" video"+($("learn").checked?" · lưu phong cách":"")]);if($("demo").checked)rows.push(["Demo","10–15 giây, duyệt trước"])}
+  rows.push(["Xuất",nm(QUALS,S.quality)+($("pvFirst").checked?" · xem trước 720p, duyệt rồi mới xuất":" · xuất thẳng")]);if(foot&&S.fx.length)rows.push(["Hiệu ứng",S.fx.map(n=>(FXC.find(x=>x.n===n)||{}).t||n).join(", ")]);
   $("sum").innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
   $("moreCount").textContent=adv.length?adv.length+" hiệu ứng":"";
   const words=($("content").value.trim().match(/\S+/g)||[]).length,sec=(DURS.find(d=>d[0]===S.dur)||[,,60])[2],target=Math.round(sec*2.7);
@@ -417,6 +466,7 @@ function prompt(){
   const refs=$("ref").value.split(/[\s,]+/).map(x=>x.trim()).filter(Boolean);
   if(refs.length)L.push(`Video tham khảo style (${refs.length} video → tải về, python3 -m vagent.stylepack + skill style-learn, docs/SHOTS.md): `+refs.join(" ")+($("learn").checked?" → học & lưu phong cách "+$("learnName").value.trim():""));
   if($("demo").checked)L.push("Làm demo 10–15 giây trước: giao demo, đặt status \"demo\" + reply nêu điểm cần duyệt; chỉ dựng cả video khi phiếu có demoOk: true.");
+  L.push("Chất lượng bản cuối: "+S.quality+($("pvFirst").checked?" · XEM TRƯỚC: dựng bản 720p bằng python3 -m vagent.preview make, tải preview.mp4 + board.json + sprite.jpg lên trang → jobs.preview, status \"xem\"; không tự soi khung hình bản xem trước, chỉ render bản cuối (vagent.preview final --quality) khi phiếu có status \"duyet\".":" · xuất thẳng (không qua bản xem trước)."));
   const link=$("link").value.trim();if(link)L.push("Link Drive/nguồn: "+link);
   if(S.files.length)L.push("File đã tải lên studio: "+S.files.map(f=>f.name+" (asset "+f.id+")").join(", "));
   const note=$("note").value.trim();if(note)L.push("Ghi chú: "+note);
@@ -462,8 +512,8 @@ function makeJob(){const A=S.adv,foot=S.mode==="footage";
   return {createdAt:Date.now(),by:me||"",mode:S.mode,brand:brandKey(),recipe:foot?"footage-edit":S.recipe,style:foot?"":S.style,format:S.format,dur:foot?"":S.dur,voice:foot?"":S.voice,
     foot:foot?FOOT.filter(x=>S.foot[x[0]]).map(x=>x[0]):[],title:$("title").value.trim().slice(0,200),content:$("content").value.trim().slice(0,60000),link:$("link").value.trim().slice(0,1000),
     note:$("note").value.trim().slice(0,4000),files:S.files,adv:{transition:A.t,camera:A.c,typo:A.y,look:A.l,hf:A.hf},ref:$("ref").value.trim().slice(0,1000),fx:foot?S.fx:[],learn:$("learn").checked,
-    learnName:$("learnName").value.trim().slice(0,80),demo:$("demo").checked,status:"moi",output:"",reply:"",prompt:prompt().slice(0,70000)}}
-function clearForm(){for(const id of ["title","content","link","note","ref","learnName"])$(id).value="";$("learn").checked=false;$("demo").checked=false;S.files=[];S.fx=[];hfSync();$("upList").textContent="";render()}
+    learnName:$("learnName").value.trim().slice(0,80),demo:$("demo").checked,quality:S.quality,previewFirst:$("pvFirst").checked,status:"moi",output:"",reply:"",prompt:prompt().slice(0,70000)}}
+function clearForm(){for(const id of ["title","content","link","note","ref","learnName"])$(id).value="";$("learn").checked=false;$("demo").checked=false;$("pvFirst").checked=true;S.files=[];S.fx=[];hfSync();$("upList").textContent="";render()}
 /* Edit ngay: tạo phiếu ưu tiên với id định sẵn, mở chat trong Project (đồng bộ trong cú bấm để không bị chặn tab mới), chép sẵn lệnh */
 /* Thư mục trên máy: phiếu chạy trong Project "Edit video" (app Claude + Thêm thư mục) */
 const isLocal=v=>/^(\/|~\/|[A-Za-z]:[\\/]|\\\\)/.test(String(v||"").trim());
@@ -533,14 +583,15 @@ function qRender(){
       /^https:\/\//.test(d.output||"")?`<a class="sm" href="${esc(d.output)}" target="_blank" rel="noopener">Mở trên Drive</a>`:"",
       d.editor&&d.editor.proxy?`<button type="button" class="sm" data-act="bd" data-id="${id}">Mở Bàn dựng</button>`:"",
       st!=="xong"?(useApp(d.link)?`<button type="button" class="sm blue" data-act="now" data-app="1" data-id="${id}">Edit ngay (app)</button>`:`<a class="sm blue" href="${EDIT_NOW(j.id)}" target="_blank" rel="noopener" data-act="now" data-id="${id}">Edit ngay</a>`):"",
+      d.preview&&d.preview.video&&st!=="xong"?`<button type="button" class="sm ${st==="xem"?"go":""}" data-act="pv" data-id="${id}">Xem trước &amp; duyệt</button>`:"",
       st==="demo"?`<button type="button" class="sm go" data-act="demook" data-id="${id}">Duyệt demo, dựng cả video</button>`:"",
-      st==="xong"||st==="sua"||st==="render"||st==="demo"?`<button type="button" class="sm" data-act="edit" data-id="${id}">${st==="demo"?"Sửa demo":"Yêu cầu sửa"}</button>`:"",
+      st==="xong"||st==="sua"||st==="render"||st==="demo"||st==="duyet"?`<button type="button" class="sm" data-act="edit" data-id="${id}">${st==="demo"?"Sửa demo":"Yêu cầu sửa"}</button>`:"",
       st==="xong"||st==="can"?`<button type="button" class="sm" data-act="rebuild" data-id="${id}">Dựng lại từ đầu</button>`:""].join("");
     const editBox=openEdit===j.id?`<div class="edit"><textarea id="ed_${id}" placeholder="Ví dụ: bỏ đoạn giới thiệu đầu; chữ INBOX to hơn; nhạc nhỏ lại"></textarea><div class="acts"><button type="button" class="sm go" data-act="saveEdit" data-id="${id}">Gửi yêu cầu sửa</button><button type="button" class="sm" data-act="cancelEdit" data-id="${id}">Huỷ</button></div></div>`:"";
     return `<div class="job"><div><b>${esc(d.title||"(không tiêu đề)")}</b>${d.priority&&st!=="xong"?' <span class="st sua">Ưu tiên</span>':""}
-      <div class="meta">${esc(when)} · ${esc(d.mode==="footage"?"Edit footage":d.recipe)} · ${esc(d.brand)} · ${esc(d.format)}${d.by?" · tạo bởi "+who(d.by):""}</div>${prog}
+      <div class="meta">${esc(when)} · ${esc(d.mode==="footage"?"Edit footage":d.recipe)} · ${esc(d.brand)} · ${esc(d.format)}${d.quality?" · "+esc(d.quality):""}${d.by?" · tạo bởi "+who(d.by):""}</div>${prog}
       ${d.reply?`<div class="meta" style="color:#316DD3">Claude: ${esc(d.reply)}</div>`:""}<div class="acts">${acts}</div><div class="meta" data-dl="${id}"></div>${editBox}
-      <details><summary>Xem chi tiết</summary>${edits.length?`<div class="meta"><b>Yêu cầu sửa:</b><br>${edits.map(e=>"• "+esc(e.t)+(e.by?" — "+who(e.by):"")).join("<br>")}</div>`:""}<pre>${esc(d.prompt||d.content||"")}</pre><div class="meta">Mã phiếu: ${id}${d.project?" · dự án "+esc(d.project):""}</div></details></div><div>${sel}</div></div>`}).join("");
+      <details><summary>Xem chi tiết</summary>${edits.length?`<div class="meta"><b>Yêu cầu sửa:</b><br>${edits.map(e=>"• "+(e.ts!=null?"<b>@"+fmtT(e.ts)+(e.scene?" "+esc(e.scene):"")+"</b> ":"")+esc(e.t)+(e.by?" — "+who(e.by):"")).join("<br>")}</div>`:""}<pre>${esc(d.prompt||d.content||"")}</pre><div class="meta">Mã phiếu: ${id}${d.project?" · dự án "+esc(d.project):""}</div></details></div><div>${sel}</div></div>`}).join("");
   fillNames();resolveNames(uids);
 }
 $("queue").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b||!db)return;const id=b.dataset.id,ref=db.collection("jobs").doc(id),job=jobs.find(x=>x.id===id);
@@ -550,6 +601,7 @@ $("queue").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b||!db)r
     const m=document.querySelector(`[data-dl="${id}"]`);if(m)m.textContent=ok?"Đã mở Project “Edit video” và chép sẵn lệnh. Ô chat chưa có lệnh thì dán (Ctrl+V) rồi gửi.":"Đã mở Project “Edit video”. Dán lệnh trong “Xem chi tiết” vào ô chat.";
     try{await ref.update({priority:true})}catch{}return}
   if(act==="dl")return download(job,b);
+  if(act==="pv")return pvOpen(id);
   if(act==="bd"){bdSel=id;showTab("ban-dung",1);return}
   if(act==="edit"){openEdit=id;qRender();const t=$("ed_"+id);t&&t.focus();return}
   if(act==="cancelEdit"){openEdit=null;qRender();return}
@@ -763,8 +815,58 @@ $("luGo").onclick=async()=>{const f=$("luFile").files[0],m=t=>{$("luMsg").textCo
     m("Đã thêm vào thư viện.");for(const id of ["luName","luTags","luLic"])$(id).value="";$("luFile").value=""}catch(e){m("Chưa tải được ("+(e&&e.code||"lỗi")+").")}
   $("luGo").disabled=false};
 
+/* ---------- Xem trước & duyệt (bản 720p) ---------- */
+let pvId=null,pvB=null,pvPend=[];
+const pvV=$("pvV");
+$("pvQ").innerHTML=QUALS.map(q=>`<option value="${q.k}">${esc(q.n)}</option>`).join("");
+const pvQh=()=>{$("pvQh").textContent=(QUALS.find(q=>q.k===$("pvQ").value)||{}).h||""};$("pvQ").onchange=pvQh;
+const pvMsg=(t,ok)=>{$("pvMsg").textContent=t;$("pvMsg").style.color=ok?"#316DD3":"#B7192F"};
+function pvScene(t){const sc=(pvB&&pvB.scenes)||[];return sc.find(x=>t>=x.start&&t<x.start+x.dur)||sc[sc.length-1]||null}
+function pvTick(){const t=pvV.currentTime||0,sc=pvScene(t);$("pvAt").textContent="Mốc "+fmtT(t)+(sc?" · cảnh "+sc.id+" ("+sc.label+")":"");
+  $("pvTxt").textContent=sc&&sc.text?"“"+sc.text+"”":"";
+  for(const b of $("pvStrip").children)b.setAttribute("aria-current",!!sc&&b.dataset.id===sc.id)}
+pvV.addEventListener("timeupdate",pvTick);pvV.addEventListener("seeked",pvTick);
+function pvNotesR(){$("pvNotes").innerHTML=pvPend.map((n,i)=>`<li><b>${n.ts!=null?"@"+fmtT(n.ts)+(n.scene?" "+esc(n.scene):""):"Chung"}</b><span>${esc(n.t)}</span><button type="button" data-i="${i}" aria-label="Xoá">×</button></li>`).join("");
+  $("pvSend").textContent=pvPend.length?`Gửi ${pvPend.length} góp ý`:"Gửi góp ý";$("pvSend").disabled=!pvPend.length;
+  try{LS.set("pv_"+pvId,JSON.stringify(pvPend))}catch{}}
+$("pvNotes").onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;pvPend.splice(+b.dataset.i,1);pvNotesR()};
+function pvAdd(pin){const t=$("pvNote").value.trim();if(!t){$("pvNote").focus();return}
+  const ts=pin?Math.round((pvV.currentTime||0)*10)/10:null,sc=pin?pvScene(ts):null;
+  pvPend.push({t:t.slice(0,1000),ts,scene:sc?sc.id:""});$("pvNote").value="";pvNotesR()}
+$("pvPin").onclick=()=>{pvV.pause();pvAdd(true)};$("pvGen").onclick=()=>pvAdd(false);
+$("pvNote").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();pvV.pause();pvAdd(true)}});
+async function pvOpen(id){const j=jobs.find(x=>x.id===id);if(!j||!j.d.preview)return;pvId=id;pvB=null;const P=j.d.preview;
+  $("pvT").textContent="Xem trước: "+(j.d.title||id);$("pvMsg").textContent="";
+  pvV.src="/_blob/"+encodeURIComponent(P.video);
+  $("pvQ").value=QUALS.some(q=>q.k===j.d.quality)?j.d.quality:"1080p";pvQh();
+  try{pvPend=JSON.parse(LS.get("pv_"+id)||"[]")}catch{pvPend=[]}pvNotesR();
+  const st=j.d.status;$("pvOk").disabled=st==="duyet";$("pvOk").textContent=st==="duyet"?"Đã duyệt, đang chờ xuất":"Duyệt, xuất bản cuối";
+  $("pvSub").textContent=`Bản xem trước ${P.quality||"720p"}${P.dur?" · "+fmtT(P.dur):""}${P.v?" · lần "+P.v:""}: hình nhẹ hơn bản cuối. Dừng ở chỗ cần sửa, gõ góp ý, bấm “Ghim tại mốc này” (Ctrl+Enter).`;
+  $("pvStrip").innerHTML="";if(!$("pvDlg").open)$("pvDlg").showModal();
+  try{const r=await fetch("/_blob/"+encodeURIComponent(P.board));pvB=await r.json()}catch{pvB={scenes:[]}}
+  const sp=pvB.sprite||{},k=Math.min(92/(sp.tw||92),120/(sp.th||52)),url=P.sprite?"/_blob/"+encodeURIComponent(P.sprite):"";
+  $("pvStrip").innerHTML=(pvB.scenes||[]).map((x,i)=>{const c=i%(sp.cols||1),r=Math.floor(i/(sp.cols||1));
+    return `<button type="button" class="pvsc" data-id="${esc(x.id)}" data-t="${x.start}" title="${esc(x.text||x.label)}"><i style="${url?`background-image:url('${url}');background-size:${(sp.cols||1)*(sp.tw||92)*k}px auto;background-position:-${c*(sp.tw||92)*k}px -${r*(sp.th||52)*k}px;width:${Math.round((sp.tw||92)*k)}px;height:${Math.round((sp.th||52)*k)}px`:""}"></i><span><b>${esc(x.id)}</b> ${fmtT(x.start)}</span></button>`}).join("");
+  pvTick()}
+$("pvStrip").onclick=e=>{const b=e.target.closest(".pvsc");if(!b)return;pvV.currentTime=+b.dataset.t+0.05;pvV.play().catch(()=>{})};
+$("pvClose").onclick=()=>{pvV.pause();$("pvDlg").close()};$("pvDlg").addEventListener("close",()=>pvV.pause());
+$("pvSend").onclick=async()=>{if(!db||!pvPend.length)return;const j=jobs.find(x=>x.id===pvId),prev=Array.isArray(j&&j.d.edits)?j.d.edits:[];$("pvSend").disabled=true;
+  const now=Date.now(),add=pvPend.map(n=>({t:n.t,at:now,by:me||"",...(n.ts!=null?{ts:n.ts,scene:n.scene}:{}),src:"preview"}));
+  try{await db.collection("jobs").doc(pvId).update({status:"sua",priority:true,edits:[...prev,...add],reply:""});pvPend=[];pvNotesR();pvMsg("Đã gửi góp ý. Claude sửa đúng các cảnh đã ghim rồi gửi bản xem trước mới.",1)}
+  catch(e){$("pvSend").disabled=false;pvMsg("Chưa gửi được ("+(e&&e.code||"lỗi")+").")}};
+$("pvOk").onclick=async()=>{if(!db)return;const q=$("pvQ").value;
+  if(pvPend.length&&$("pvOk").dataset.ok!=="1"){$("pvOk").dataset.ok="1";$("pvOk").textContent="Còn góp ý chưa gửi — bấm lần nữa để bỏ qua và duyệt";setTimeout(()=>{$("pvOk").dataset.ok="";$("pvOk").textContent="Duyệt, xuất bản cuối"},5000);return}
+  $("pvOk").disabled=true;const j=jobs.find(x=>x.id===pvId),prev=Array.isArray(j&&j.d.edits)?j.d.edits:[];
+  try{await db.collection("jobs").doc(pvId).update({status:"duyet",quality:q,approvedBy:me||"",approvedAt:Date.now(),pct:0,progress:"",
+      reply:"Đã duyệt bản xem trước, chờ xuất bản "+q+".",edits:[...prev,{t:"Duyệt bản xem trước → xuất bản cuối "+q,at:Date.now(),by:me||"",src:"preview"}]});
+    pvPend=[];pvNotesR();$("pvOk").textContent="Đã duyệt, đang chờ xuất";pvMsg("Đã duyệt. Bản cuối "+q+" render một lần trong ca đêm (hoặc bấm Edit ngay ở phiếu).",1)}
+  catch(e){$("pvOk").disabled=false;pvMsg("Chưa duyệt được ("+(e&&e.code||"lỗi")+").")}};
+$("pvShare").onclick=async()=>{const j=jobs.find(x=>x.id===pvId);const t=`Nhờ anh/chị duyệt bản xem trước “${j&&j.d.title||pvId}”: ${STUDIO_URL}#hang-cho?job=${pvId}\n(Mở trang → tab Hàng chờ → lọc “Chờ duyệt xem trước” → Xem trước & duyệt. Góp ý thì ghim theo mốc, ổn thì bấm Duyệt.)`;
+  pvMsg(await copyTxt(t)?"Đã chép link và hướng dẫn, dán gửi người duyệt.":"Không chép được, bôi đen: "+t,1)};
+let pvDeep=(location.hash.match(/[?&]job=([\w-]+)/)||[])[1]||null;
+
 /* ---------- khởi động ---------- */
-render();showTab(location.hash.slice(1)||"tao");
+render();showTab(location.hash.slice(1).split("?")[0]||"tao");
 (async()=>{const use=n=>Promise.resolve(window.claude?.use?.(n)).catch(()=>null);
   [db,user,assets,downloads,sample]=await Promise.all(["db","user","assets","downloads","sample"].map(use));
   if(user){try{me=await user.id()}catch{}try{isEd=!!(await user.canEdit())}catch{}}
@@ -774,6 +876,8 @@ render();showTab(location.hash.slice(1)||"tao");
     STYLES.push({k:String(d.key).slice(0,60),n:String(d.name).slice(0,60)+" ★",d:String(d.desc||"Phong cách học từ video tham khảo").slice(0,200)})}
     chips($("styles"),STYLES,"style",...single("style"));render()},()=>{});
   db.collection("jobs").orderBy("createdAt","desc").limit(100).onSnapshot(s=>{clearTimeout(timer);jobs=s.docs.map(x=>({id:x.id,d:x.data()||{}}));qRender();
+    if(pvDeep){const j=jobs.find(x=>x.id===pvDeep);if(j){pvDeep=null;showTab("hang-cho",0);if(j.d.preview&&j.d.preview.video)pvOpen(j.id)}}
+    if(pvId&&$("pvDlg").open){const j=jobs.find(x=>x.id===pvId);if(j&&j.d.status==="duyet"){$("pvOk").disabled=true;$("pvOk").textContent="Đã duyệt, đang chờ xuất"}}
     if(!$("ban-dung").hidden)bdOpen();else bdList()},e=>{clearTimeout(timer);$("queue").innerHTML=`<div class="empty">Không đọc được hàng chờ (${esc(e&&e.code)}).</div>`});
   db.collection("library").orderBy("createdAt","desc").limit(300).onSnapshot(s=>{lib=s.docs.map(x=>({id:x.id,d:x.data()||{}}));libRender()},()=>{$("lib").innerHTML='<div class="empty">Không đọc được thư viện.</div>'});
 })();

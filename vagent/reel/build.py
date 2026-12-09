@@ -212,8 +212,10 @@ def place(ovs, margin=16, zones=(), hide=None):
 
 # ---------- dựng ----------
 def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False, transcript_only: bool = False, log=print,
-          editor_only: bool = False):
-    """editor_only: chỉ xuất dữ liệu Bàn dựng (timeline.json + proxy.mp4), không render hình đầy đủ."""
+          editor_only: bool = False, quality: str | None = None):
+    """editor_only: chỉ xuất dữ liệu Bàn dựng (timeline.json + proxy.mp4), không render hình đầy đủ.
+    quality: preview (720p nhẹ để duyệt) · 720p · 1080p (mặc định) · 4k — đồ hoạ tự co giãn theo cạnh ngắn."""
+    from ..common import scaled, set_quality
     sp = Spec(spec_path)
     ed = load_edits(sp)
     if ed.get("beats") or ed.get("segs") or ed.get("captions", {}).get("cues") or ed.get("music") or ed.get("outro"):
@@ -226,6 +228,9 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     fmt = sp.get("format", "vertical")
     W, H = FORMATS.get(fmt, FORMATS["vertical"])
     if re.fullmatch(r"\d+x\d+", str(fmt)): W, H = (int(v) for v in str(fmt).split("x"))
+    qk = set_quality(quality or sp.get("quality"))
+    W, H = scaled(W, H, qk["key"])
+    fname = name + qk["suffix"]
     b = brandmod.load(sp.get("brand"), sp.get("sub_brand"), sp.get("title", ""))
     E.setup(W, H, b)
 
@@ -525,6 +530,7 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     for k in sp["sources"]:
         st_ = sp.src(k).stat(); hsh.update(f"{k}{st_.st_size}{int(st_.st_mtime)}".encode())
     hsh.update(json.dumps(sp.get("music"), sort_keys=True, default=str).encode() * 0)
+    hsh.update(f"{W}x{H}/{qk['crf']}".encode())
     key = hsh.hexdigest()[:12]
     vid = cache / f"video_{key}.mp4"
     if vid.exists():
@@ -532,7 +538,8 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     else:
         tmpv = cache / "video.tmp.mp4"
         E.render(segs, ovs, tmpv, caps, look=look, leaks=leaks, flashes=flashes, log=log)
-        for old in cache.glob("video_*.mp4"): old.unlink()
+        # giữ 3 bản gần nhất (bản xem trước + bản cuối không xoá lẫn nhau)
+        for old in sorted(cache.glob("video_*.mp4"), key=lambda f: f.stat().st_mtime)[:-2]: old.unlink()
         tmpv.replace(vid)
     # 8) tiếng
     mix = audio(segs, total, sfx, music_opt, cache, sp.get("voice_gain") or [], passthrough=bool((sp.get("audio") or {}).get("passthrough")))
@@ -541,20 +548,22 @@ def build(spec_path: Path, out_dir: Path | None = None, sheet_only: bool = False
     except Exception as e:  # noqa: BLE001 — proxy chỉ để xem trước, không chặn bản chính
         log(f"⚠ không tạo được proxy: {e}")
     mix = _master(mix, log)
-    final = out_dir / f"{name}.mp4"
-    tmp = out_dir / f"{name}.tmp.mp4"
+    final = out_dir / f"{fname}.mp4"
+    tmp = out_dir / f"{fname}.tmp.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(vid), "-i", str(mix), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(tmp)], check=True)
     tmp.replace(final)
     lufs = subprocess.run(["ffmpeg", "-i", str(final), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
     m = re.findall(r"I:\s+(-?[\d.]+) LUFS", lufs)
     log(f"DONE {final} · {W}x{H} · {total:.1f}s · LUFS {m[-1] if m else '?'}")
+    if qk["key"] == "preview":  # bản xem trước: người duyệt xem bằng mắt, không soi lỗi tự động
+        return final
     try:  # trợ lý soi lỗi tự chạy sau mỗi lần dựng → <tên>_qc.md cạnh video
         from .. import qc
         tlf = out_dir / f"{name}.timeline.json"
         rep = qc.audit(final, tlf if tlf.exists() else None)
-        (out_dir / f"{name}_qc.md").write_text(qc.report_md(rep), encoding="utf-8")
-        (out_dir / f"{name}_qc.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+        (out_dir / f"{fname}_qc.md").write_text(qc.report_md(rep), encoding="utf-8")
+        (out_dir / f"{fname}_qc.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
         log(f"SOI LỖI: {rep['loi']} lỗi, {rep['canh_bao']} cảnh báo → {name}_qc.md")
         for i in rep["issues"][:8]:
             log(f"  [{i['muc']}] {'' if i['t'] is None else str(i['t']) + 's · '}{i['loi']}" + (f" → {i['sua']}" if i["sua"] else ""))
