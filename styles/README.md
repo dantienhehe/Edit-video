@@ -11,6 +11,7 @@ Dùng: `style: <tên>` trong project.yaml hoặc trong recipe. Thứ tự ghi đ
 | kinetic-short | Video dọc ngắn, quảng cáo | KineticTitle, StatReveal, IconCards, MascotSay |
 | visual-math ★ | Giải thích toán/tài chính/khái niệm thuần hình ảnh, không người (học từ dạng video Visual Math) | Manim `templates/manim/visual_math.py` |
 | talkinghead-big4 ★ | Footage người nói dạng hỏi–đáp (học từ video anh Kiên; hồ sơ `styles/talkinghead-big4/`) | reel: behind, question, chips, image, logos |
+| uni-giai-dap | Mascot Uni thật tự diễn ẩn dụ của kiến thức, nét mặt lố, chữ bật truyện tranh (docs/UNI.md) | UniScene · giọng `nu-saigon` |
 | myth-buster | Dọc "Hiểu lầm vs Sự thật", ngắt nhịp mạnh | KineticTitle (slam), MascotSay, IconCards, CheckChain |
 | mascot-tinh-huong ★ | Nhân vật hoạt hình đầu to diễn từng câu trên phông nền thật làm mờ, nhãn giấy bật theo từ khoá, vạch tiến độ 4 cách. | StickScene, MascotSay, IconCards, SectionCard · giọng `nam-ke-chuyen` |
 | giong-ke-canh-tinh ★ | Chỉ giọng kể và cảnh thiên nhiên quay chậm, phụ đề nhỏ 2 dòng tô từng từ; toàn bộ sức hút nằm ở kịch bản. | KineticTitle, EndCard · giọng `nam-tinh-bo` |
