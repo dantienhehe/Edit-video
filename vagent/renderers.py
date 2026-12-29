@@ -60,6 +60,10 @@ def render_remotion(p: dict, dur: float, w: int, h: int, out: Path, work: Path) 
     props = {**p.get("props", {}), "durationInFrames": round(dur * FPS), "width": bw, "height": bh}
     if p.get("voice_wav") and (props.get("presenter") or props.get("mascot")):
         props["voiceEnv"] = voice_envelope(Path(p["voice_wav"]), round(dur * FPS))
+    if p.get("composition") == "UniScene":  # mascot Uni diễn: dựng trước từng khung nhân vật (vagent/uni)
+        from .uni.scene import prepare
+        env = voice_envelope(Path(p["voice_wav"]), round(dur * FPS)) if p.get("_text") and p.get("voice_wav") else None
+        props = prepare(props, dur, bw, bh, p.get("_text", ""), p.get("_lead", .35), p.get("_speech", 0), env)
     pf = work / f"{out.stem}.props.json"
     pf.write_text(json.dumps(props, ensure_ascii=False))
     raw = work / f"{out.stem}.remotion.mp4"
