@@ -25,7 +25,7 @@ Mọi chat làm video đều bắt đầu từ repo này, không cần đọc l�
 
 ## Giọng đọc (đã duyệt)
 - Mặc định **Nam Sài Gòn** (Gemini "Nam 2"): miền Nam, nhấn nhá nhẹ, hơi nhanh, có từ đệm tự nhiên (á, nè, nha, zị đó). Không đọc kiểu phát thanh viên/"Google dịch".
-- Thêm: Nữ Sài Gòn, Nữ Bắc. Giọng phải chuyên nghiệp vì video dùng cho công việc. ElevenLabs bị đánh giá đắt; ưu tiên Gemini TTS.
+- Thêm: Nữ Sài Gòn, Nữ Bắc. Duyệt 29/12/2026: Nam kể chuyện, Nam Bắc tỉnh bơ, Nam Sài Gòn bình luận, Nam giảng bài (`voices/README.md`). Giọng phải chuyên nghiệp vì video dùng cho công việc. ElevenLabs bị đánh giá đắt; ưu tiên Gemini TTS.
 
 ## Phong cách
 - Video giải thích tham khảo "Giải thích đơn giản Nobel Kinh tế 2026" (kênh quynhrinko): kể chuyện, minh hoạ bằng hình chứ không chỉ chữ,
