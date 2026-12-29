@@ -1,0 +1,32 @@
+name: collage-tap-chi
+title: Collage tạp chí
+description: Ảnh cắt viền trắng, nền tia hoặc giấy, nhãn băng dính nghiêng, đạo cụ theo chủ đề; đổi khung mỗi 2-3 giây, xen clip gốc.
+source: https://www.tiktok.com/@liveinline/video/7722495441123675400
+voice: nam-binh-luan
+defaults:
+  format: vertical
+  transition: wipe
+  camera: push_in
+  typo: slam
+  caption_style: box
+  music:
+    style: upbeat
+    gain: -26
+compositions:
+- KineticTitle
+- ImageCallout
+- IconCards
+- QuoteCard
+- EndCard
+pacing:
+  avg_shot_s: 2.7
+  hook_s: 2
+  wps_when_speaking: 4.4
+sfx:
+  appear: pop
+  transition: swoosh_fast
+  number: ding
+needs:
+  composition: khung ảnh dán băng dính, ảnh cắt viền trắng trên nền tia, checklist kẹp giấy, dải phim, khung điện thoại
+notes: '2 giây đầu là bìa tạp chí: ảnh cắt + câu hỏi chữ lớn 2 dải màu. 3 nền luân phiên (đậm, tối, giấy kem), quy về màu brand. Mỗi câu một đạo cụ đúng nghĩa. Phụ đề 2 dòng trong hộp tối, dòng 2 màu vàng. Clip gốc giữ tiếng, ghi nguồn nhỏ dưới khung. Ảnh người thật phải có quyền dùng.'
+learned: '2026-12-29'

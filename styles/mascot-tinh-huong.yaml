@@ -1,0 +1,32 @@
+name: mascot-tinh-huong
+title: Mascot diễn tình huống
+description: Nhân vật hoạt hình đầu to diễn từng câu trên phông nền thật làm mờ, nhãn giấy bật theo từ khoá, vạch tiến độ 4 cách.
+source: https://www.tiktok.com/@tramdungtrithuc/video/7710948905504410888
+voice: nam-ke-chuyen
+defaults:
+  format: vertical
+  transition: fade
+  camera: drift
+  typo: pop
+  caption_style: clean
+  music:
+    style: curious
+    gain: -26
+compositions:
+- StickScene
+- MascotSay
+- IconCards
+- SectionCard
+- EndCard
+pacing:
+  avg_shot_s: 10
+  beat_every_s: 1.5
+  words_per_s: 4.5
+sfx:
+  appear: pop
+  idea: ding
+  transition: swoosh_fast
+needs:
+  composition: phông nền mờ (lớp học, văn phòng, sân khấu) + nhãn giấy nghiêng + tia tốc độ sau vòng tròn chốt ý
+notes: 'Nhân vật ở nửa dưới, chữ ở 1/3 trên. 3-4 phông nền dùng lại cả video. Từ sai bị gạch đỏ, từ đúng tô vàng. Câu chốt: vòng tròn sáng + tia tốc độ + chữ lớn. Không chạy phụ đề nguyên câu, chỉ hiện từ khoá. Bán hàng chen ở khoảng 80% video rồi quay lại nội dung.'
+learned: '2026-12-29'

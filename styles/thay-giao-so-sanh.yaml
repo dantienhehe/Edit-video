@@ -1,0 +1,27 @@
+name: thay-giao-so-sanh
+title: Thầy giáo so sánh A/B
+description: Một mascot thầy giáo cầm que chỉ, hai vật thể A và B phía trên; đang nói vế nào thì vế đó sáng màu, vế kia tối đi.
+source: https://www.facebook.com/reel/4254180104872658
+voice: nam-giang-bai
+defaults:
+  format: vertical
+  transition: cut
+  camera: drift
+  typo: pop
+  caption_style: tiktok
+theme:
+  bgStyle: paper
+compositions:
+- MascotSay
+- IconCards
+- EndCard
+pacing:
+  total_s: 43
+  words: 190
+  words_per_s: 4.4
+sfx:
+  appear: pop
+needs:
+  composition: 'CompareAB: 2 vật thể, prop active: a|b, mascot 3-4 tư thế đổi theo câu'
+notes: 'Một cảnh duy nhất cả video, không cắt. Phụ đề to 2-3 từ nghiêng đậm viền đen, từ đang đọc tô vàng, nằm giữa vật thể và mascot. 3 giây cuối thay 2 vật thể bằng logo + nút theo dõi. Hợp cặp khái niệm UniWrite, ACCA/CFA. Video mẫu là của ResWay, cùng mảng với UniWrite: chỉ học cách dựng, không dùng lại mascot, sách, lời.'
+learned: '2026-12-29'
