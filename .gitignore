@@ -16,3 +16,4 @@ projects/*/dist/
 projects/reel-test-inbox/input/
 projects/*/input/
 projects/*/output/
+templates/remotion/public/uni/

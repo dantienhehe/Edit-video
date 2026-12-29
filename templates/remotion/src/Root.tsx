@@ -6,6 +6,7 @@ import { BaseProps } from "./theme";
 import { AbstractPart, CheckChain, FindingsMap, SixToThree } from "./academic";
 import { StickPoses, StickScene } from "./stickman";
 import { PuzzleGap } from "./gap";
+import { UniScene } from "./uniscene";
 
 // Duration and size come from props, so the pipeline can fit each scene to its narration.
 const meta: CalculateMetadataFunction<BaseProps> = ({ props }) => ({
@@ -54,6 +55,8 @@ export const Root: React.FC = () => (
       characters: [{ id: "a", x: 0.7 }], beats: [{ pose: "sad", say: "Còn 2 tuần mà chưa viết gì..." }, { pose: "think", think: "Bắt đầu từ đâu nhỉ?" }, { pose: "idea", prop: "idea", say: "Chia nhỏ thành 3 bước!" }, { pose: "cheer", prop: "check" }] })}
     {reg("StickDuo", StickScene, { characters: [{ id: "a", x: 0.3, color: "fg" }, { id: "b", x: 0.7, color: "accent3", facing: -1 }],
       beats: [{ who: "a", pose: "wave", say: "Abstract của bạn dài quá!" }, { who: "b", pose: "shrug", say: "Mình không biết bỏ gì..." }, { who: "a", pose: "present", prop: "paper", say: "Giữ 3 câu hỏi thôi." }, { who: "b", pose: "cheer", prop: "idea" }] })}
+    {/* mascot thật diễn hoạt: chạy qua vagent.build (khung nhân vật do vagent/uni dựng), xem docs/UNI.md */}
+    {reg("UniScene", UniScene, { title: "Uni giải đáp", kicker: "UniWrite" })}
     {reg("StickPoses", StickPoses, {})}
   </>
 );

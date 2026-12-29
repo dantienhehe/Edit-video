@@ -1,0 +1,20 @@
+name: uni-giai-dap
+title: Uni giải đáp
+description: Mascot Uni thật (cắt từ hình gốc, có khớp) tự diễn ẩn dụ của kiến thức; nét mặt lố, chữ bật kiểu truyện tranh, máy quay dí và rung.
+voice: nu-saigon
+theme: { bgStyle: grid, decor: false }
+defaults:
+  format: vertical
+  transition: wipe
+  music: { style: upbeat, gain: -26 }
+  caption_style: tiktok
+compositions: [UniScene]
+pacing:
+  total_s: 30-45
+  beat_every_s: 1.2
+sfx: { appear: pop, run: whoosh, shock: impact, idea: sparkle, success: success, transition: swoosh_fast }
+notes: |
+  Không vẽ lại mặt, tóc, áo của Uni: mọi bộ phận lấy từ brands/unigroup/mascot. Logo áo tự đổi theo thương hiệu con.
+  Uni phải LÀM hành động của ẩn dụ (chạy đưa thư, vặn núm), không đứng chỉ. Đổi dáng hoặc nét mặt mỗi 1-1,5 giây, neo vào từ khoá trong lời dẫn.
+  Mỗi cảnh một ý, tối đa 3 thẻ. Danh sách dáng, nét mặt, hiệu ứng và ví dụ: docs/UNI.md.
+learned: '2026-12-29'

@@ -256,6 +256,8 @@ def build(spec_path: Path, only: set[str] | None = None, force: bool = False, jo
         if typ == "remotion":
             p["voice_wav"] = str(seg_wav)
             p["_base"] = [bw, bh]
+            if p.get("composition") == "UniScene":
+                p.update(_text=text, _lead=lead, _speech=round(speech, 3))
         scene_key = _hash("scene", typ, {k: v for k, v in p.items() if k != "voice_wav"}, dur, w, h,
                           tpl_hash.get(typ), open(seg_wav, "rb").read() if typ == "remotion" else None)
         stale = force or (only is not None and sid in only) or not vid.exists() or \

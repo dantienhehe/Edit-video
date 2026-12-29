@@ -1,0 +1,15 @@
+name: uni-giai-dap-40s
+description: Uni giải đáp một khái niệm bằng ẩn dụ hành động (30-45 giây, dọc).
+brand: unigroup/uniwrite
+style: uni-giai-dap
+words: [90, 150]
+defaults: { format: vertical, lead: 0.25, tail: 0.5, captions: true }
+rules: |
+  Câu hỏi (Uni ngạc nhiên rồi choáng) → ẩn dụ Uni tự diễn → ví dụ → mẹo nhớ (ăn mừng) → hỏi Uni.
+  `at` trong acts/cards/pops/fx neo vào từ trong lời dẫn. Ví dụ giả định phải ghi chú "*Ví dụ minh hoạ" ở phần mô tả bài đăng.
+skeleton:
+  - { id: hoi, type: remotion, params: { composition: UniScene, props: { kicker: "Uni giải đáp", title: "TODO", acts: [{ do: thoi_bay, face: ngac, from: 0.05, x: 0.5 }, { do: nhun_vai, face: ngac, at: "45%" }, { do: choang, face: choang, at: "70%" }], pops: [{ text: "Ủa?!", at: 0.7, x: 0.22, y: 0.43 }], fx: [{ type: burst, at: 0.65 }] } }, narration: "TODO", sfx: [{ file: whoosh, at: 0 }, { file: pop, at: 0.7 }] }
+  - { id: an-du, type: remotion, params: { composition: UniScene, props: { kicker: "TODO", title: "TODO", color: blue, acts: [{ do: dua, face: cuoi, letter: true, from: -0.15, x: 0.5 }, { do: gong, face: co, at: "50%" }, { do: an_mung, face: sao, at: "65%" }] } }, narration: "TODO", sfx: [{ file: whoosh, at: 0 }] }
+  - { id: vi-du, type: remotion, params: { composition: UniScene, props: { kicker: "Ví dụ", title: "TODO", color: orange, acts: [{ do: chi_trai, face: hao, x: 0.7 }, { do: buon, face: khoc, at: "40%" }, { do: thoi_bay, face: soc, at: "65%" }] } }, narration: "TODO", sfx: [{ file: pop, at: 0.3 }] }
+  - { id: meo, type: remotion, params: { composition: UniScene, props: { kicker: "Mẹo nhớ", title: "TODO", acts: [{ do: a_ha, face: sao }, { do: chi_phai, face: hao, at: "30%" }, { do: an_mung, face: cuoi, at: "80%" }], fx: [{ type: confetti, at: "80%" }] } }, narration: "TODO", sfx: [{ file: sparkle, at: 0.1 }] }
+  - { id: outro, type: remotion, params: { composition: UniScene, props: { title: "Hỏi Uni nha!", bigLogo: true, cap: true, acts: [{ do: chao, face: cuoi }, { do: me, face: tim, at: "45%" }, { do: like, face: nhay, at: "75%" }], fx: [{ type: hearts, at: "45%" }] } }, narration: "Còn thắc mắc gì, hỏi Uni nha!", sfx: [{ file: sparkle, at: 0.2, gain: -6 }] }

@@ -1,0 +1,113 @@
+title: "Uni giải đáp: biến trung gian và biến điều tiết"
+recipe: uni-giai-dap-40s
+brand: unigroup
+sub_brand: uniwrite
+style: uni-giai-dap
+format: vertical
+# *Ví dụ minh hoạ: Góp ý → Tự tin → Bài tốt; Kinh nghiệm điều tiết. Không phải kết quả nghiên cứu.
+scenes:
+  - id: hoi
+    type: remotion
+    narration: "Biến trung gian với biến điều tiết, khác nhau sao ta?"
+    params:
+      composition: UniScene
+      props:
+        kicker: Uni giải đáp
+        title: Giống hay khác?
+        acts:
+          - { do: thoi_bay, face: ngac, from: 0.05, x: 0.5 }
+          - { do: nghi, face: nghi_trai, at: "trung gian" }
+          - { do: nghi, face: nghi, at: "điều tiết" }
+          - { do: nhun_vai, face: ngac, at: "khác nhau" }
+          - { do: choang, face: choang, at: "sao ta" }
+        cards:
+          - { text: Trung gian, x: 0.27, y: 0.31, w: 0.38, color: blue, at: 0.1 }
+          - { text: Điều tiết, x: 0.73, y: 0.31, w: 0.38, color: orange, at: 0.3 }
+        pops: [{ text: "Ủa?!", at: 0.6, x: 0.2, y: 0.44 }]
+        fx: [{ type: burst, at: 0.57 }, { type: shake, at: "sao ta", dur: 1 }]
+        zoom: [{ at: "sao ta", to: 1.2 }]
+    sfx: [{ file: whoosh, at: 0, gain: -6 }, { file: pop, at: 0.6, gain: -4 }]
+  - id: trung-gian
+    type: remotion
+    narration: "Biến trung gian giống người đưa tin nè. Được mentor góp ý, bạn tự tin hơn. Nhờ tự tin, bài viết tốt hơn."
+    params:
+      composition: UniScene
+      props:
+        kicker: 1. Mediator
+        title: Biến trung gian
+        color: blue
+        acts:
+          - { do: dua, face: cuoi, letter: true, from: -0.15, x: 0.5 }
+          - { do: nhan, face: vui, letter: true, x: 0.24, at: "được mentor" }
+          - { do: gong, face: co, x: 0.5, at: "bạn tự tin" }
+          - { do: an_mung, face: sao, at: "nhờ" }
+          - { do: an_mung, face: cuoi, x: 0.76, at: "bài viết" }
+        cards:
+          - { sub: X, text: Góp ý, x: 0.17, y: 0.31, at: "được mentor" }
+          - { sub: M, text: Tự tin, x: 0.5, y: 0.31, color: blue, at: "tự tin hơn" }
+          - { sub: Y, text: Bài tốt, x: 0.83, y: 0.31, at: "bài viết" }
+        arrows: [{ from: 0, to: 1, at: "tự tin hơn" }, { from: 1, to: 2, at: "bài viết" }]
+        pops: [{ text: "Có thư nè!", at: "người đưa", x: 0.24, y: 0.41, color: blue, size: 64 }]
+        fx: [{ type: rays, at: "nhờ", dur: 0.9 }, { type: burst, at: "tốt hơn" }]
+    sfx: [{ file: whoosh, at: 0, gain: -6 }]
+  - id: dieu-tiet
+    type: remotion
+    narration: "Còn biến điều tiết là cái núm vặn. Cùng một góp ý, nhưng ít kinh nghiệm thì tác động yếu, nhiều kinh nghiệm thì tác động mạnh."
+    params:
+      composition: UniScene
+      props:
+        kicker: 2. Moderator
+        title: Biến điều tiết
+        color: orange
+        acts:
+          - { do: a_ha, face: hao, x: 0.62 }
+          - { do: van, face: noi, at: "núm vặn" }
+          - { do: chi_trai, face: noi, at: "cùng một" }
+          - { do: buon, face: khoc, at: "tác động yếu" }
+          - { do: van, face: co, at: "nhiều kinh" }
+          - { do: thoi_bay, face: soc, at: "tác động mạnh" }
+        cards:
+          - { sub: X, text: Góp ý, x: 0.17, y: 0.31, at: 0.2 }
+          - { sub: Y, text: Bài tốt, x: 0.83, y: 0.31, at: 0.4 }
+          - { sub: W, text: Kinh nghiệm, x: 0.2, y: 0.5, w: 0.3, color: orange, at: "núm vặn" }
+        arrows: [{ from: 0, to: 1, at: 0.6, color: orange, width: 26, grow: [{ at: "tác động yếu", width: 6 }, { at: "tác động mạnh", width: 60 }] }]
+        pops:
+          - { text: "Yếu xìu...", at: "tác động yếu", x: 0.5, y: 0.385, color: blue, size: 62, tilt: 5 }
+          - { text: "Mạnh dữ!!", at: "tác động mạnh", x: 0.35, y: 0.4, size: 84 }
+        fx: [{ type: shake, at: "tác động mạnh", dur: 0.9 }, { type: wind, at: "tác động mạnh", dur: 1.2 }]
+    sfx: [{ file: pop, at: 0.2, gain: -6 }]
+  - id: meo
+    type: remotion
+    narration: "Mẹo nhớ nha: đứng giữa là trung gian, chỉnh mũi tên là điều tiết!"
+    params:
+      composition: UniScene
+      props:
+        kicker: Mẹo nhớ
+        title: Nhìn chỗ đứng!
+        acts:
+          - { do: a_ha, face: sao, x: 0.5 }
+          - { do: chi_trai, face: hao, at: "đứng giữa" }
+          - { do: chi_phai, face: hao, at: "chỉnh mũi" }
+          - { do: an_mung, face: cuoi, at: "là điều tiết" }
+        cards:
+          - { sub: Đứng giữa, text: Trung gian, x: 0.27, y: 0.31, w: 0.38, color: blue, at: "đứng giữa" }
+          - { sub: Chỉnh mũi tên, text: Điều tiết, x: 0.73, y: 0.31, w: 0.38, color: orange, at: "chỉnh mũi" }
+        pops: [{ text: "À há!", at: 0.1, x: 0.22, y: 0.43, color: orange, size: 92 }, { text: "Dễ ẹc!", at: "là điều tiết", x: 0.8, y: 0.41, tilt: 8 }]
+        fx: [{ type: burst, at: 0.1 }, { type: confetti, at: "là điều tiết" }]
+    sfx: [{ file: sparkle, at: 0.1, gain: -6 }]
+  - id: outro
+    type: remotion
+    narration: "Còn thắc mắc gì, hỏi Uni nha!"
+    params:
+      composition: UniScene
+      props:
+        title: Hỏi Uni nha!
+        bigLogo: true
+        cap: true
+        size: 0.52
+        acts:
+          - { do: chao, face: cuoi }
+          - { do: me, face: tim, at: "hỏi Uni" }
+          - { do: like, face: nhay, at: "80%" }
+        fx: [{ type: hearts, at: "hỏi Uni" }]
+    sfx: [{ file: sparkle, at: 0.2, gain: -6 }]
