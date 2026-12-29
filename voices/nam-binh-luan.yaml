@@ -1,0 +1,17 @@
+# Học CÁCH ĐỌC từ video mẫu (không nhân bản giọng người thật). status: thu = chờ người dùng nghe và duyệt.
+name: Nam Sài Gòn bình luận, châm biếm nhẹ (Gemini)
+status: thu
+engine: gemini
+gemini_model: gemini-3.8-flash-tts
+gemini_voice: vi-vn-assistant-5
+style: Giọng nam miền Nam Sài Gòn, dẫn chuyện giải trí duyên dáng, châm biếm nhẹ. Mở câu nghiêm túc như bản tin, rồi nghỉ một nhịp ngắn trước câu chốt và thả câu chốt thật tỉnh. Rõ chữ, có lên xuống, không cười thành tiếng, không la.
+lang: vi
+max_pause: 0.55
+speed: 1.12
+script_tips: 'Mở như bản tin ("Có rất nhiều lý do khiến..."), liệt kê 3 lý do thường, rồi lý do thứ 4 bất ngờ. Đặt ... trước câu chốt để giọng nghỉ. Khen nghiêm túc một chuyện buồn cười. Chừa chỗ cho tiếng gốc của clip, giọng dẫn im hẳn. Từ miền Nam vừa phải: giỡn, mắc gì, ảnh.'
+learned: '2026-12-29'
+source: https://www.tiktok.com/@liveinline/video/7722495441123675400
+measured:
+  wps_when_speaking: 4.4
+  pitch_hz: 138-160
+  pause_s: 0.2-0.3 thường; 0.6-0.9 trước câu chốt

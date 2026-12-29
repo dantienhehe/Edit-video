@@ -1,0 +1,25 @@
+name: giong-ke-canh-tinh
+title: Giọng kể trên cảnh tĩnh
+description: Chỉ giọng kể và cảnh thiên nhiên quay chậm, phụ đề nhỏ 2 dòng tô từng từ; toàn bộ sức hút nằm ở kịch bản.
+source: https://www.tiktok.com/@tacgiasuthatman/video/7722115199112711444
+voice: nam-tinh-bo
+defaults:
+  format: vertical
+  transition: cut
+  camera: drift
+  typo: rise
+  caption_style: clean
+  music:
+    style: calm
+    gain: -26
+compositions:
+- KineticTitle
+- EndCard
+pacing:
+  avg_shot_s: 13
+  words_per_s: 4.95
+sfx: {}
+needs:
+  footage: cảnh thiên nhiên có giấy phép, 12-17 cảnh cho 3-4 phút
+notes: Thẻ tiêu đề mờ hiện khoảng 3 giây đầu rồi tắt. Phụ đề Montserrat trắng, từ đang đọc tô vàng, ở khoảng 72% chiều cao, 2 dòng 3-5 từ. Cảnh không minh hoạ lời, giữ mắt nghỉ để tai nghe. Rẻ và nhanh nhất trong 4 kiểu.
+learned: '2026-12-29'

@@ -185,6 +185,47 @@ FALLBACK_ORDER = ["edge", "piper", "gtts", "espeak"]
 NATURAL = {"gemini", "chirp", "eleven", "openai"}
 
 
+def tighten(wav: Path, max_pause: float | None = None, speed: float = 1.0) -> None:
+    """Rút mọi khoảng lặng dài hơn `max_pause` giây về đúng `max_pause`, rồi đổi tốc độ (giữ cao độ). Sửa tại chỗ.
+
+    Học từ video mẫu 29/12/2026: giọng AI hay nghỉ 0,5–0,7 s sau mỗi câu, video kể chuyện nhịp nhanh chỉ để ~0,1–0,3 s.
+    """
+    import numpy as np
+    import wave
+
+    if max_pause:
+        with wave.open(str(wav)) as w:
+            par, sr, ch = w.getparams(), w.getframerate(), w.getnchannels()
+            x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, ch)
+        hop = sr // 100
+        n = len(x) // hop
+        rms = np.sqrt((x[: n * hop, 0].astype(np.float64).reshape(n, hop) ** 2).mean(1)) + 1e-3
+        quiet = 20 * np.log10(rms) < 20 * np.log10(np.percentile(rms, 95)) - 32
+        keep, i, half = [], 0, max(2, int(max_pause * 50))
+        while i < n:
+            j = i
+            while j < n and quiet[j] == quiet[i]:
+                j += 1
+            if quiet[i] and j - i > 2 * half:
+                keep += [(i, i + half), (j - half, j)]
+            else:
+                keep.append((i, j))
+            i = j
+        parts = [x[a * hop: b * hop].astype(np.float32).copy() for a, b in keep]
+        fade = np.linspace(0, 1, hop // 2, dtype=np.float32)[:, None]
+        for k in range(1, len(parts)):  # chống tiếng click ở chỗ nối
+            if keep[k][0] != keep[k - 1][1]:
+                parts[k - 1][-len(fade):] *= fade[::-1]
+                parts[k][: len(fade)] *= fade
+        with wave.open(str(wav), "wb") as w:
+            w.setparams(par)
+            w.writeframes(np.concatenate(parts).astype(np.int16).tobytes())
+    if abs(speed - 1) > 0.01:
+        tmp = wav.with_suffix(".speed.wav")
+        _to_wav(wav, tmp, speed)
+        tmp.replace(wav)
+
+
 def synthesize(text: str, out: Path, voice: dict | None = None, pronunciations: dict | None = None) -> str:
     """Write 48 kHz stereo WAV to `out`. Returns the engine that succeeded."""
     v = {**DEFAULT_VOICE, **(voice or {})}
@@ -205,6 +246,8 @@ def synthesize(text: str, out: Path, voice: dict | None = None, pronunciations: 
         try:
             # LLM voices (gemini, chirp, eleven) đọc đúng tên riêng/tiếng Anh: không phiên âm kiểu "Diu ni rai"
             ENGINES[eng](text if eng in NATURAL and not v.get("pronounce") else spoken, out, v)
+            if v.get("max_pause") or v.get("speed"):
+                tighten(out, v.get("max_pause"), float(v.get("speed", 1.0)))
             return eng
         except Exception as e:  # noqa: BLE001
             errors.append(f"{eng}: {str(e)[:140]}")
