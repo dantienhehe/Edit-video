@@ -5,9 +5,9 @@ Giọng mới: thử bằng `tools/voice_audition.py`, người dùng duyệt �
 
 ## Trường nhịp đọc (thêm 29/12/2026)
 - `max_pause`: khoảng nghỉ dài nhất (giây), dài hơn thì rút lại. `speed`: đổi tốc độ, giữ cao độ. Dùng được với mọi engine.
-- `status: thu` = đang chờ người dùng nghe và duyệt; chưa đưa lên chip studio.
+- `status: duyet` = đã duyệt, có trên chip studio. Giọng mới để `status: thu` cho tới khi người dùng nghe và duyệt.
 
-| Giọng thử | Học cách đọc từ | Hợp với |
+| Giọng | Học cách đọc từ | Hợp với |
 |---|---|---|
 | nam-ke-chuyen | Trạm Dừng Tri Thức | Chia sẻ góc nhìn, kỹ năng, định hướng nghề |
 | nam-tinh-bo | Sự Thật Man | Kể chuyện hài, đời sinh viên |

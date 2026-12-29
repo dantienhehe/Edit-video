@@ -1,6 +1,6 @@
-# Học CÁCH ĐỌC từ video mẫu (không nhân bản giọng người thật). status: thu = chờ người dùng nghe và duyệt.
+# Học CÁCH ĐỌC từ video mẫu (không nhân bản giọng người thật). Người dùng duyệt 29/12/2026.
 name: Nam giảng bài rõ, gọn (Gemini)
-status: thu
+status: duyet
 engine: gemini
 gemini_model: gemini-3.8-flash-tts
 gemini_voice: vi-vn-training-7
