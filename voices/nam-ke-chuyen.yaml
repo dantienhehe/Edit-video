@@ -1,0 +1,18 @@
+# Học CÁCH ĐỌC từ video mẫu (không nhân bản giọng người thật). status: thu = chờ người dùng nghe và duyệt.
+name: Nam kể chuyện điềm tĩnh (Gemini)
+status: thu
+engine: gemini
+gemini_model: gemini-3.8-flash-tts
+gemini_voice: vi-vn-tutor-7
+style: Giọng nam trẻ, ấm, điềm tĩnh, như một người anh từng trải đang chia sẻ quan điểm của mình với bạn bè. Nhịp hơi nhanh và liền mạch, gần như không ngắt lâu, lên giọng nhẹ ở từ khoá rồi hạ xuống chắc ở câu chốt. Chân thành, không lên lớp, không giọng quảng cáo.
+lang: vi
+max_pause: 0.2
+speed: 0.94
+script_tips: 'Mở bằng câu hỏi về một kiểu người ai cũng từng gặp. Lật lại ý phổ biến ("nhưng theo mình thấy thì không phải vậy"). Đánh số từng cách. Câu 8-12 từ, xưng mình/bạn, từ nối: vì vậy, nói cách khác, ví dụ. Mỗi ý chốt bằng một câu ngắn dễ nhớ.'
+learned: '2026-12-29'
+source: https://www.tiktok.com/@tramdungtrithuc/video/7710948905504410888
+measured:
+  words_per_s: 4.5
+  wps_when_speaking: 4.9
+  pitch_hz: 163
+  pause_s: 0.2-0.3, không có khoảng > 0.6

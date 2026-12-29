@@ -1,0 +1,19 @@
+# Học CÁCH ĐỌC từ video mẫu (không nhân bản giọng người thật). status: thu = chờ người dùng nghe và duyệt.
+name: Nam Bắc tỉnh bơ, hài khô (Gemini)
+status: thu
+engine: gemini
+gemini_model: gemini-3.8-flash-tts
+gemini_voice: vi-vn-assistant-2
+style: Giọng nam miền Bắc, trầm, tỉnh bơ, kể chuyện hài mà mặt không cười. Đọc nhanh, đều, liền một mạch, cao độ phẳng, không nhấn vào chỗ gây cười, không cười, không diễn. Nghiêm túc như đang đọc báo cáo tài chính của gia đình.
+lang: vi
+max_pause: 0.15
+speed: 0.94
+script_tips: 'Hài nằm ở chữ, không ở giọng: tả chuyện vặt trong nhà bằng từ tài chính/hành chính (lợi nhuận, cổ đông, năng lực). Kể ngôi thứ nhất, thoại lồng trong câu kể. Câu trước dựng logic, câu sau phá. Gọi lại chi tiết cũ ở cuối. Bản thương hiệu: bỏ chửi thề, bỏ đùa hạ thấp vợ/phụ nữ.'
+learned: '2026-12-29'
+source: https://www.tiktok.com/@tacgiasuthatman/video/7722115199112711444
+measured:
+  words_per_s: 4.95
+  wps_when_speaking: 5.2
+  pitch_hz: 125
+  pitch_range_semitone: 9
+  pause_s: gần như không nghỉ

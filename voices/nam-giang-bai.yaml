@@ -1,0 +1,18 @@
+# Học CÁCH ĐỌC từ video mẫu (không nhân bản giọng người thật). status: thu = chờ người dùng nghe và duyệt.
+name: Nam giảng bài rõ, gọn (Gemini)
+status: thu
+engine: gemini
+gemini_model: gemini-3.8-flash-tts
+gemini_voice: vi-vn-training-7
+style: Giọng nam thầy giáo trẻ, sáng, rõ từng chữ, thân thiện và chắc chắn. Nhịp vừa hơi nhanh, nghỉ gọn sau mỗi ý, nhấn vào thuật ngữ và vào từ tạo sự đối lập. Không kịch tính, không cường điệu.
+lang: vi
+max_pause: 0.4
+speed: 1.12
+script_tips: 'Vào thẳng: "Đây là A. Đây là B. Khác nhau ở đâu?". Giải thích A, rồi B, rồi "Nói đơn giản", rồi một câu đối "một bên..., một bên...". 180-200 từ cho 43 giây. Không nhạc nền cũng được.'
+learned: '2026-12-29'
+source: https://www.facebook.com/reel/4254180104872658
+measured:
+  words_per_s: 4.4
+  wps_when_speaking: 5.5
+  pitch_hz: 151
+  pause_s: 0.4 giữa ý; 0.7-0.8 khi đổi vế so sánh
