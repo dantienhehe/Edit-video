@@ -40,6 +40,7 @@ Repo này biến Claude thành một **agent dựng video**: video giải thích
 | Toán/khoa học động phức tạp (đồ thị hàm, hình học, biến đổi) | Viết Manim scene riêng | `manim` + `file: my_scene.py` + `scene: TênClass` |
 | **B-roll kiểu video giải thích nền giấy** (sticker tiêu đề, biểu đồ động, mũi tên vẽ tay, mascot nói, trích dẫn) | Remotion explainer kit | `remotion` + `composition: SectionCard / MascotSay / Bars / Donut / Lines / TermEquation / QuoteCard / IconCards / StatChips / ImageCallout / EndCard` (props mẫu: `templates/remotion/src/Root.tsx`) |
 | **Giải thích học thuật / cấu trúc văn bản** (6 phần → 3 câu hỏi, nhãn + câu ví dụ có highlight, phát hiện → hàm ý, checklist) | Remotion academic kit | `remotion` + `composition: SixToThree / AbstractPart / FindingsMap / CheckChain` (mẫu: `projects/abstract-uniwrite/project.yaml`) |
+| **Mascot Uni diễn hoạt** (chạy, nhảy, khóc, choáng; tự diễn ẩn dụ, nhép miệng theo giọng) | Remotion + `vagent/uni`, recipe `uni-giai-dap-40s`, xem `docs/UNI.md` | `remotion` + `composition: UniScene` |
 | Chữ động kiểu kinetic typography, số liệu đếm, lower-third | Remotion | `remotion` + `composition: KineticTitle/StatReveal/LowerThird` |
 | Video giải thích dài kiểu YouTube (người dẫn + đồ hoạ) | skill `paper-explainer` | xen kẽ `video` (A-roll) và `remotion` (B-roll) |
 | Motion graphics mới / phức tạp (React) | Remotion + skill `remotion:*` | thêm composition vào `templates/remotion/src/` |
