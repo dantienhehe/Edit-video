@@ -1,0 +1,33 @@
+name: phim-hoat-hinh-doi-di-lam
+title: Phim hoạt hình đời đi làm
+description: Truyện ngắn ngôi "bạn", nhân vật phẳng viền đậm diễn trong các phòng dùng lại, xen thẻ giấy tờ, tin nhắn, bảng tiền; đổi cảnh khoảng 2,3 giây, kết bằng cú lật.
+source: https://www.tiktok.com/@topapi.tech/video/7723932037043752210
+voice: nam-tinh-bo
+defaults:
+  format: vertical
+  transition: cut
+  camera: push_in
+  typo: pop
+  caption_style: tiktok
+  music:
+    style: curious
+    gain: -26
+compositions:
+- StickScene
+- IconCards
+- StatReveal
+- EndCard
+pacing:
+  avg_shot_s: 2.3
+  max_shot_s: 5
+  words_per_s: 5.1
+  card_ratio: 0.35
+  total_s: 60-197
+sfx:
+  appear: pop
+  message: notification
+  shock: impact
+needs:
+  composition: 'RoomScene (2 nhân vật, biển tên phòng, ánh sáng ngày/ép/đêm, cỡ toàn/trung/cận) + thẻ: DocCard, BudgetBars, PhoneChat, ClockCard, CounterCard, VideoCall, BankApp, EmailCard, MoneyFlow'
+notes: '8 chặng: nghịch lý có số, trò gian, hoàn cảnh bằng tiền, biến cố, ép và dụ, thử thách, thắng giả, hai cú lật. Mỗi nhân vật khoá một màu áo trong brand kit. Nhãn vàng/đỏ bật khi nói số. Phụ đề không đè nhân vật. Truyện hư cấu phải ghi tình huống minh hoạ. Chỉ học cách dựng, không dùng lại nhân vật, lời, tình tiết của video mẫu.'
+learned: '2026-12-30'
