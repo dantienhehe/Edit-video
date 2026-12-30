@@ -17,6 +17,7 @@ Dùng: `style: <tên>` trong project.yaml hoặc trong recipe. Thứ tự ghi đ
 | giong-ke-canh-tinh ★ | Chỉ giọng kể và cảnh thiên nhiên quay chậm, phụ đề nhỏ 2 dòng tô từng từ; toàn bộ sức hút nằm ở kịch bản. | KineticTitle, EndCard · giọng `nam-tinh-bo` |
 | collage-tap-chi ★ | Ảnh cắt viền trắng, nền tia hoặc giấy, nhãn băng dính nghiêng, đạo cụ theo chủ đề; đổi khung mỗi 2-3 giây, xen clip gốc. | KineticTitle, ImageCallout, IconCards, QuoteCard · giọng `nam-binh-luan` |
 | thay-giao-so-sanh ★ | Một mascot thầy giáo cầm que chỉ, hai vật thể A và B phía trên; đang nói vế nào thì vế đó sáng màu, vế kia tối đi. | MascotSay, IconCards, EndCard · giọng `nam-giang-bai` |
+| phim-hoat-hinh-doi-di-lam ★ | Truyện ngắn ngôi "bạn", nhân vật phẳng viền đậm diễn trong các phòng dùng lại, xen thẻ giấy tờ, tin nhắn, bảng tiền; đổi cảnh khoảng 2,3 giây, kết bằng cú lật. | StickScene, IconCards, StatReveal, EndCard (cần thêm RoomScene) · giọng `nam-tinh-bo` |
 
 
 ## Phong cách học từ video tham khảo
